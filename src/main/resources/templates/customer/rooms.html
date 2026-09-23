@@ -5,6 +5,8 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title th:text="${(searchRequest.destination != null && !searchRequest.destination.isEmpty() ? searchRequest.destination + ' — ' : '') + 'Tìm kiếm phòng | HTD Hotel'}">Tìm kiếm | HTD Hotel</title>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Leaflet CSS -->
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin=""/>
     <style>
         *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
         body { font-family: 'Inter', sans-serif; background: #f5f7fa; color: #1a2332; }
@@ -75,42 +77,110 @@
         }
 
         /* FILTER SIDEBAR */
-        .filter-sidebar { }
+        .filter-sidebar { position: sticky; top: 24px; }
         .filter-card {
-            background: #fff; border-radius: 14px;
-            border: 1px solid #e5e7eb;
+            background: rgba(255, 255, 255, 0.85);
+            backdrop-filter: blur(12px);
+            border-radius: 16px;
+            border: 1px solid rgba(255, 255, 255, 0.5);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.04), 0 1px 3px rgba(0,0,0,0.02);
             overflow: hidden; margin-bottom: 16px;
         }
         .filter-card-title {
-            font-size: 14px; font-weight: 700; color: #1a2332;
-            padding: 16px 20px 12px;
-            border-bottom: 1px solid #f0f0f0;
+            font-size: 16px; font-weight: 800; color: #0f1f3d;
+            padding: 20px 20px 16px;
+            border-bottom: 1px solid rgba(0,0,0,0.05);
+            display: flex; justify-content: space-between; align-items: center;
         }
-        .filter-section { padding: 16px 20px; border-bottom: 1px solid #f0f0f0; }
+        .filter-card-clear {
+            font-size: 12px; color: #2563eb; font-weight: 600;
+            cursor: pointer; background: none; border: none;
+            transition: color 0.2s;
+        }
+        .filter-card-clear:hover { color: #1d4ed8; text-decoration: underline; }
+        .filter-section { padding: 20px; border-bottom: 1px solid rgba(0,0,0,0.05); }
         .filter-section:last-child { border-bottom: none; }
-        .filter-sec-label {
-            font-size: 12px; font-weight: 700; color: #6b7280;
-            text-transform: uppercase; letter-spacing: 0.5px;
-            margin-bottom: 12px;
-        }
-        .filter-range { display: flex; gap: 8px; align-items: center; }
-        .filter-range input {
-            flex: 1; padding: 8px 10px;
-            border: 1.5px solid #e5e7eb; border-radius: 8px;
-            font-size: 13px; outline: none; color: #1a2332;
-            transition: border-color 0.2s;
-        }
-        .filter-range input:focus { border-color: #2563eb; }
-        .filter-range-sep { color: #9ca3af; font-size: 13px; }
-        .filter-check {
-            display: flex; align-items: center; gap: 10px;
-            margin-bottom: 10px; cursor: pointer;
-        }
-        .filter-check input[type="checkbox"] {
-            width: 16px; height: 16px; accent-color: #2563eb;
+        
+        details.filter-group summary {
+            list-style: none;
+            display: flex; justify-content: space-between; align-items: center;
+            font-size: 14px; font-weight: 800; color: #1a2332;
             cursor: pointer;
         }
-        .filter-check-label { font-size: 13.5px; color: #374151; font-weight: 500; }
+        details.filter-group summary::-webkit-details-marker { display: none; }
+        details.filter-group summary::after {
+            content: '';
+            width: 16px; height: 16px;
+            background: url('data:image/svg+xml;utf8,<svg viewBox="0 0 24 24" fill="none" stroke="%236b7280" stroke-width="2"><path d="M19 9l-7 7-7-7"/></svg>') no-repeat center;
+            transition: transform 0.2s;
+        }
+        details.filter-group[open] summary::after { transform: rotate(180deg); }
+        .filter-group-content { margin-top: 16px; }
+
+        .filter-range { display: flex; gap: 8px; align-items: center; }
+        .filter-range input {
+            flex: 1; padding: 10px 12px;
+            min-width: 0; width: 100%;
+            background: #f8fafc;
+            border: 1.5px solid #e2e8f0; border-radius: 8px;
+            font-size: 13.5px; font-weight: 600; outline: none; color: #1a2332;
+            transition: all 0.2s;
+        }
+        .filter-range input:focus { border-color: #3b82f6; background: #fff; box-shadow: 0 0 0 3px rgba(59,130,246,0.1); }
+        .filter-range input::placeholder { color: #94a3b8; font-weight: 400; }
+        .filter-range-sep { color: #94a3b8; font-size: 13px; font-weight: 600; }
+        
+        /* Custom Checkbox */
+        .filter-check {
+            display: flex; align-items: center; gap: 12px;
+            margin-bottom: 12px; cursor: pointer;
+        }
+        .filter-check:last-child { margin-bottom: 0; }
+        .filter-check input[type="checkbox"], .filter-check input[type="radio"] {
+            appearance: none; -webkit-appearance: none;
+            width: 20px; height: 20px;
+            border: 2px solid #cbd5e1; border-radius: 6px;
+            background-color: #fff;
+            cursor: pointer; position: relative;
+            transition: all 0.2s; flex-shrink: 0;
+        }
+        .filter-check input[type="radio"] { border-radius: 50%; }
+        .filter-check input:hover { border-color: #94a3b8; }
+        .filter-check input:checked { background-color: #2563eb; border-color: #2563eb; }
+        .filter-check input[type="checkbox"]:checked::after {
+            content: ''; position: absolute; left: 5px; top: 1px;
+            width: 5px; height: 10px;
+            border: solid white; border-width: 0 2px 2px 0; transform: rotate(45deg);
+        }
+        .filter-check input[type="radio"]:checked::after {
+            content: ''; position: absolute; left: 5px; top: 5px;
+            width: 6px; height: 6px; background: white; border-radius: 50%;
+        }
+        .filter-check-label { font-size: 14px; color: #475569; font-weight: 500; transition: color 0.2s; }
+        .filter-check:hover .filter-check-label { color: #0f1f3d; }
+        
+        /* Star Rating Filter */
+        .star-filter-row {
+            display: flex; gap: 8px; margin-bottom: 12px;
+        }
+        .star-box {
+            flex: 1; text-align: center; padding: 8px 0;
+            border: 1px solid #e5e7eb; border-radius: 8px;
+            font-size: 13px; font-weight: 600; color: #475569;
+            cursor: pointer; transition: all 0.2s;
+        }
+        .star-box:hover { border-color: #cbd5e1; background: #f8fafc; }
+        .star-box.active { border-color: #f59e0b; background: #fffbeb; color: #b45309; }
+
+        .filter-apply-btn {
+            display: block; width: calc(100% - 40px); margin: 0 20px 20px;
+            padding: 12px 0; text-align: center;
+            background: linear-gradient(135deg, #0f1f3d, #1a2332);
+            color: #fff; font-size: 14px; font-weight: 700;
+            border: none; border-radius: 8px; cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        .filter-apply-btn:hover { background: linear-gradient(135deg, #1a2332, #2563eb); transform: translateY(-1px); box-shadow: 0 4px 12px rgba(37,99,235,0.2); }
 
         /* RESULTS AREA */
         .results-area { }
@@ -231,10 +301,31 @@
         .empty-title { font-size: 20px; font-weight: 700; color: #1a2332; margin-bottom: 8px; }
         .empty-desc { font-size: 14px; color: #6b7280; }
 
+        /* PAGINATION */
+        .pagination-container {
+            display: flex; justify-content: center; gap: 8px;
+            margin-top: 32px; padding-top: 24px; border-top: 1px solid #e5e7eb;
+        }
+        .page-btn {
+            background: #fff; border: 1px solid #d1d5db;
+            color: #374151; font-weight: 600; font-size: 14px;
+            min-width: 40px; height: 40px; border-radius: 8px;
+            display: flex; align-items: center; justify-content: center;
+            cursor: pointer; transition: all 0.2s;
+            font-family: inherit; padding: 0 12px;
+        }
+        .page-btn:hover:not(:disabled) { background: #f3f4f6; border-color: #9ca3af; }
+        .page-btn.active { background: #2563eb; color: #fff; border-color: #2563eb; }
+        .page-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+
         @media (max-width: 900px) {
-            .page-layout { grid-template-columns: 1fr; }
-            .filter-sidebar { display: none; }
+            .page-layout { grid-template-columns: 1fr; padding: 16px; }
+            .filter-sidebar { position: static; margin-bottom: 24px; }
             .result-card-img img { width: 180px; height: 180px; }
+            .search-topbar-inner { flex-direction: column; align-items: stretch; padding: 16px; }
+            .stb-divider { display: none; }
+            .stb-btn { width: 100%; justify-content: center; }
+            .guest-popover { position: static; box-shadow: none; border: 1px solid #e5e7eb; margin-top: 10px; width: 100%; }
         }
         @media (max-width: 600px) {
             .result-card { flex-direction: column; }
@@ -252,7 +343,7 @@
 <!-- TOP SEARCH BAR -->
 <div class="search-topbar">
     <div class="search-topbar-inner">
-        <form th:action="@{/rooms}" method="get" th:object="${searchRequest}" style="display:contents;">
+        <form th:action="@{/rooms}" method="get" th:object="${searchRequest}" id="search-form" style="display:flex; flex:1; align-items:center; justify-content:space-between; gap:10px; width:100%;">
             <div class="stb-field">
                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
                 <input type="text" name="destination" th:value="${searchRequest.destination}" placeholder="Điểm đến" id="stb-dest">
@@ -269,6 +360,9 @@
             </div>
             <div class="stb-divider">|</div>
             <div class="stb-field" style="position: relative;">
+                <input type="hidden" name="adults" id="hi-adults" th:value="${searchRequest.adults}">
+                <input type="hidden" name="children" id="hi-children" th:value="${searchRequest.children}">
+                <input type="hidden" name="roomCount" id="hi-roomCount" th:value="${searchRequest.roomCount}">
                 <div style="display:flex; align-items:center; gap:8px; width:100%; cursor:pointer;" id="guest-trigger">
                     <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg>
                     <input type="text" value="2 Khách, 1 Phòng" readonly id="inp-guests" style="cursor:pointer;">
@@ -321,28 +415,106 @@
     <!-- FILTER SIDEBAR -->
     <aside class="filter-sidebar">
         <div class="filter-card">
-            <div class="filter-card-title">Bộ lọc tìm kiếm</div>
-            <div class="filter-section">
-                <div class="filter-sec-label">Giá mỗi đêm (VNĐ)</div>
-                <div class="filter-range">
-                    <input type="number" placeholder="Tối thiểu" id="f-price-min">
-                    <span class="filter-range-sep">—</span>
-                    <input type="number" placeholder="Tối đa" id="f-price-max">
+            <div class="filter-card-title">
+                <span>Bộ lọc tìm kiếm</span>
+                <button type="button" class="filter-card-clear" onclick="document.querySelectorAll('.filter-sidebar input[type=text], .filter-sidebar input[type=number]').forEach(i => i.value=''); document.querySelectorAll('.filter-sidebar input[type=radio][value=all]').forEach(r => r.checked=true); document.getElementById('search-form').submit();">Xóa lọc</button>
+            </div>
+            
+            <details class="filter-group filter-section" open>
+                <summary>
+                    <div style="display:flex; align-items:center; gap:8px;">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="6" width="20" height="12" rx="2"/><path d="M12 12h.01"/><path d="M17 12h.01"/><path d="M7 12h.01"/></svg>
+                        Mức giá mỗi đêm
+                    </div>
+                </summary>
+                <div class="filter-group-content">
+                    <div class="filter-range">
+                        <input type="number" name="minPrice" form="search-form" th:value="${searchRequest.minPrice}" placeholder="Tối thiểu (₫)" id="f-price-min">
+                        <span class="filter-range-sep">—</span>
+                        <input type="number" name="maxPrice" form="search-form" th:value="${searchRequest.maxPrice}" placeholder="Tối đa (₫)" id="f-price-max">
+                    </div>
                 </div>
+            </details>
+            
+            <details class="filter-group filter-section" open>
+                <summary>
+                    <div style="display:flex; align-items:center; gap:8px;">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+                        Hạng phòng
+                    </div>
+                </summary>
+                <div class="filter-group-content">
+                    <label class="filter-check"><input type="radio" name="roomType" form="search-form" value="all" onchange="document.getElementById('search-form').submit();" th:checked="${searchRequest.roomType == null || searchRequest.roomType == 'all'}"><span class="filter-check-label">Tất cả</span></label>
+                    <label class="filter-check"><input type="radio" name="roomType" form="search-form" value="standard" onchange="document.getElementById('search-form').submit();" th:checked="${searchRequest.roomType == 'standard'}"><span class="filter-check-label">Tiêu chuẩn</span></label>
+                    <label class="filter-check"><input type="radio" name="roomType" form="search-form" value="deluxe" onchange="document.getElementById('search-form').submit();" th:checked="${searchRequest.roomType == 'deluxe'}"><span class="filter-check-label">Deluxe</span></label>
+                    <label class="filter-check"><input type="radio" name="roomType" form="search-form" value="suite" onchange="document.getElementById('search-form').submit();" th:checked="${searchRequest.roomType == 'suite'}"><span class="filter-check-label">Suite</span></label>
+                    <label class="filter-check"><input type="radio" name="roomType" form="search-form" value="family" onchange="document.getElementById('search-form').submit();" th:checked="${searchRequest.roomType == 'family'}"><span class="filter-check-label">Gia đình</span></label>
+                    <label class="filter-check"><input type="radio" name="roomType" form="search-form" value="penthouse" onchange="document.getElementById('search-form').submit();" th:checked="${searchRequest.roomType == 'penthouse'}"><span class="filter-check-label">Penthouse</span></label>
+                    <label class="filter-check"><input type="radio" name="roomType" form="search-form" value="presidential" onchange="document.getElementById('search-form').submit();" th:checked="${searchRequest.roomType == 'presidential'}"><span class="filter-check-label">Presidential Suite</span></label>
+                </div>
+            </details>
+            
+            <details class="filter-group filter-section" open>
+                <summary>
+                    <div style="display:flex; align-items:center; gap:8px;">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2v20"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+                        Tiện nghi được ưa chuộng
+                    </div>
+                </summary>
+                <div class="filter-group-content">
+                    <label class="filter-check"><input type="checkbox" id="f-wifi" checked><span class="filter-check-label">WiFi miễn phí</span></label>
+                    <label class="filter-check"><input type="checkbox" id="f-pool"><span class="filter-check-label">Hồ bơi ngoài trời</span></label>
+                    <label class="filter-check"><input type="checkbox" id="f-parking"><span class="filter-check-label">Bãi đỗ xe an toàn</span></label>
+                    <label class="filter-check"><input type="checkbox" id="f-breakfast"><span class="filter-check-label">Bao gồm bữa sáng</span></label>
+                </div>
+            </details>
+            
+            <details class="filter-group filter-section">
+                <summary>
+                    <div style="display:flex; align-items:center; gap:8px;">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+                        Xếp hạng khách sạn
+                    </div>
+                </summary>
+                <div class="filter-group-content">
+                    <div class="star-filter-row">
+                        <div class="star-box">3 ⭐</div>
+                        <div class="star-box active">4 ⭐</div>
+                        <div class="star-box">5 ⭐</div>
+                    </div>
+                </div>
+            </details>
+
+            <details class="filter-group filter-section">
+                <summary>
+                    <div style="display:flex; align-items:center; gap:8px;">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"/><line x1="7" y1="7" x2="7.01" y2="7"/></svg>
+                        Mã ưu đãi
+                    </div>
+                </summary>
+                <div class="filter-group-content">
+                    <div class="filter-range">
+                        <input type="text" name="promoCode" form="search-form" th:value="${searchRequest.promoCode}" placeholder="Nhập mã ưu đãi..." style="width:100%; text-transform:uppercase;">
+                    </div>
+                </div>
+            </details>
+
+            <button type="submit" form="search-form" class="filter-apply-btn" style="margin-top:20px;">Áp dụng bộ lọc</button>
+        </div>
+        
+        <!-- Khung MAP View Toggle -->
+        <div class="filter-card" style="padding: 20px;">
+            <div style="font-weight: 800; color: #0f1f3d; margin-bottom: 12px; display:flex; justify-content:space-between; align-items:center;">
+                Chế độ xem
+                <label style="position:relative; display:inline-block; width:44px; height:24px;">
+                    <input type="checkbox" id="map-toggle" onchange="toggleMap()" style="opacity:0; width:0; height:0;">
+                    <span style="position:absolute; cursor:pointer; top:0; left:0; right:0; bottom:0; background-color:#ccc; transition:.4s; border-radius:34px;" id="map-slider">
+                        <span style="position:absolute; content:''; height:16px; width:16px; left:4px; bottom:4px; background-color:white; transition:.4s; border-radius:50%;" id="map-knob"></span>
+                    </span>
+                </label>
             </div>
-            <div class="filter-section">
-                <div class="filter-sec-label">Loại phòng</div>
-                <label class="filter-check"><input type="checkbox" id="f-standard"><span class="filter-check-label">Tiêu chuẩn</span></label>
-                <label class="filter-check"><input type="checkbox" id="f-deluxe" checked><span class="filter-check-label">Deluxe</span></label>
-                <label class="filter-check"><input type="checkbox" id="f-suite" checked><span class="filter-check-label">Suite</span></label>
-                <label class="filter-check"><input type="checkbox" id="f-penthouse"><span class="filter-check-label">Penthouse</span></label>
-            </div>
-            <div class="filter-section">
-                <div class="filter-sec-label">Tiện nghi</div>
-                <label class="filter-check"><input type="checkbox" id="f-wifi" checked><span class="filter-check-label">WiFi miễn phí</span></label>
-                <label class="filter-check"><input type="checkbox" id="f-pool"><span class="filter-check-label">Hồ bơi</span></label>
-                <label class="filter-check"><input type="checkbox" id="f-parking"><span class="filter-check-label">Bãi đỗ xe</span></label>
-                <label class="filter-check"><input type="checkbox" id="f-breakfast"><span class="filter-check-label">Bữa sáng</span></label>
+            <div id="map-container" style="display:none; width:100%; height:300px; border-radius:12px; overflow:hidden; border:1px solid #e5e7eb;">
+                <div id="map" style="width:100%; height:100%;"></div>
             </div>
         </div>
     </aside>
@@ -365,10 +537,17 @@
                 <div class="results-count" th:text="${rooms.size() + ' chỗ nghỉ tìm thấy'}">0 chỗ nghỉ</div>
                 <div class="results-sub" th:text="${'Đang hiển thị kết quả' + (searchRequest.destination != null && !searchRequest.destination.isEmpty() ? ' tại ' + searchRequest.destination : '')}"></div>
             </div>
-            <button class="sort-btn" id="sort-btn">
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="16" y2="12"/><line x1="11" y1="18" x2="13" y2="18"/></svg>
-                Sắp xếp: Đề xuất
-            </button>
+            <div style="display:flex; align-items:center; gap:12px;">
+                <div style="display:flex; align-items:center; gap:8px; font-size:13px; color:#6b7280;">
+                    <span>Hiển thị:</span>
+                    <button id="btn-per-10" onclick="changePerPage(10)" style="border:1.5px solid #2563eb; background:#2563eb; color:#fff; border-radius:8px; padding:5px 14px; font-size:13px; font-weight:700; cursor:pointer; transition:all .2s;">10 phòng</button>
+                    <button id="btn-per-15" onclick="changePerPage(15)" style="border:1.5px solid #e5e7eb; background:#fff; color:#374151; border-radius:8px; padding:5px 14px; font-size:13px; font-weight:700; cursor:pointer; transition:all .2s;">15 phòng</button>
+                </div>
+                <button class="sort-btn" id="sort-btn">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="16" y2="12"/><line x1="11" y1="18" x2="13" y2="18"/></svg>
+                    Sắp xếp: Đề xuất
+                </button>
+            </div>
         </div>
 
         <!-- Empty state -->
@@ -382,34 +561,73 @@
         <div th:each="r, iterStat : ${rooms}" class="result-card" th:id="'room-result-' + ${r.id}">
             <div class="result-card-img">
                 <a th:href="@{/rooms/{id}(id=${r.id})}">
-                    <img th:src="${iterStat.index % 4 == 0 ? 'https://images.unsplash.com/photo-1631049307264-da0ec9d70304?w=600&q=80' : (iterStat.index % 4 == 1 ? 'https://images.unsplash.com/photo-1611892440504-42a792e24d32?w=600&q=80' : (iterStat.index % 4 == 2 ? 'https://images.unsplash.com/photo-1582719478250-c89cae4dc85b?w=600&q=80' : 'https://images.unsplash.com/photo-1590490360182-c33d57733427?w=600&q=80'))}"
+                    <img th:src="${iterStat.index % 6 == 0 ? 'https://images.unsplash.com/photo-1631049307264-da0ec9d70304?w=600&q=80' : (iterStat.index % 6 == 1 ? 'https://images.unsplash.com/photo-1611892440504-42a792e24d32?w=600&q=80' : (iterStat.index % 6 == 2 ? 'https://images.unsplash.com/photo-1582719478250-c89cae4dc85b?w=600&q=80' : (iterStat.index % 6 == 3 ? 'https://images.unsplash.com/photo-1590490360182-c33d57733427?w=600&q=80' : (iterStat.index % 6 == 4 ? 'https://images.unsplash.com/photo-1566665797739-1674de7a421a?w=600&q=80' : 'https://images.unsplash.com/photo-1578683010236-d716f9a3f461?w=600&q=80'))))}"
                          alt="Room image">
                 </a>
                 <button class="result-fav-btn">
                     <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
                 </button>
-                <span th:if="${iterStat.index % 4 == 0}" class="popular-badge">Phổ biến</span>
+                <span th:if="${iterStat.index % 4 == 0}" class="popular-badge">🔥 Phổ biến</span>
+                <span th:if="${iterStat.index % 4 == 2}" class="popular-badge" style="background:#16a34a;">✓ Còn phòng</span>
             </div>
 
             <div class="result-card-body">
                 <div class="result-info">
                     <a th:href="@{/rooms/{id}(id=${r.id})}" class="result-name" th:text="${r.roomTypeName + ' — Phòng ' + r.roomNumber}"></a>
+
+                    <!-- Address/Location -->
+                    <div style="font-size: 13px; color: #6b7280; margin-bottom: 8px;">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="vertical-align: text-bottom; margin-right: 4px;"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+                        <span th:text="${r.location != null ? r.location : 'Đang cập nhật địa chỉ'}">Hà Nội</span>
+                    </div>
+
+                    <!-- Quick specs row -->
+                    <div style="display:flex; gap:16px; font-size:12.5px; color:#6b7280; margin-bottom:10px; flex-wrap:wrap;">
+                        <span>🏢 Tầng <strong th:text="${r.floor}">1</strong></span>
+                        <span>👥 <strong th:text="${r.capacity}">2</strong> người</span>
+                        <span th:if="${r.area != null}">📐 <strong th:text="${r.area}">25</strong> m²</span>
+                        <span>🛏️ <strong th:text="${r.capacity > 2 ? '2 giường đôi' : '1 giường Queen'}">1 giường Queen</strong></span>
+                        <span>🚪 <strong th:text="${'Phòng ' + r.roomNumber}"></strong></span>
+                    </div>
+
+                    <!-- Tag badges -->
                     <div class="result-tags">
                         <span class="result-tag">
                             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12.55a11 11 0 0 1 14.08 0"/><path d="M1.42 9a16 16 0 0 1 21.16 0"/><path d="M8.53 16.11a6 6 0 0 1 6.95 0"/><line x1="12" y1="20" x2="12.01" y2="20"/></svg>
                             WiFi miễn phí
                         </span>
                         <span class="result-tag">
-                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 7V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2"/></svg>
-                            <span th:text="${'Sức chứa ' + r.capacity + ' người'}"></span>
-                        </span>
-                        <span class="result-tag">
                             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>
                             Smart TV
                         </span>
+                        <span class="result-tag" style="background:#fef3c7; color:#92400e;">❄️ Điều hòa</span>
+                        <span class="result-tag" style="background:#f0fdf4; color:#15803d;">🚿 Phòng tắm riêng</span>
+                        <span class="result-tag" th:if="${iterStat.index % 3 == 0}" style="background:#fdf2f8; color:#9333ea;">🏊 Hồ bơi</span>
                     </div>
-                    <p class="result-desc" th:text="${r.roomTypeName + ' — Phòng cao cấp với đầy đủ tiện nghi, phù hợp cho ' + r.capacity + ' khách. Thiết kế hiện đại, thoải mái và sang trọng.'}"></p>
-                    <div class="result-cancel">✓ Miễn phí hủy · Không cần thẻ tín dụng</div>
+
+                    <!-- Description -->
+                    <p class="result-desc" th:text="${(r.description != null && !r.description.isEmpty()) ? r.description : (r.roomTypeName + ' – ' + (r.capacity > 2 ? 'Phòng rộng rãi phù hợp cho gia đình, với 2 giường đôi, ban công view thành phố' : 'Phòng cao cấp với 1 giường Queen, ban công view vườn hoặc biển') + '. Đầy đủ tiện nghi hiện đại: tivi, minibar, phòng tắm sang trọng.')}"></p>
+
+                    <!-- Free perks -->
+                    <div style="display:flex; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
+                        <span style="font-size:12.5px; color:#16a34a; font-weight:600;">✓ Bữa sáng miễn phí</span>
+                        <span style="font-size:12.5px; color:#9ca3af; margin: 0 4px;">·</span>
+                        <span style="font-size:12.5px; color:#16a34a; font-weight:600;">✓ Miễn phí hủy</span>
+                        <span style="font-size:12.5px; color:#9ca3af; margin: 0 4px;">·</span>
+                        <span style="font-size:12.5px; color:#2563eb; font-weight:600;">Không cần thẻ tín dụng</span>
+                    </div>
+
+                    <!-- Status indicator -->
+                    <div style="display:flex; align-items:center; gap:8px;">
+                        <span th:if="${r.status == 'AVAILABLE'}" style="display:inline-flex; align-items:center; gap:4px; font-size:12px; color:#16a34a; font-weight:700;">
+                            <span style="width:7px; height:7px; background:#16a34a; border-radius:50%; display:inline-block;"></span>
+                            Còn phòng trống
+                        </span>
+                        <span th:unless="${r.status == 'AVAILABLE'}" style="display:inline-flex; align-items:center; gap:4px; font-size:12px; color:#ef4444; font-weight:700;">
+                            <span style="width:7px; height:7px; background:#ef4444; border-radius:50%; display:inline-block;"></span>
+                            <span th:text="${r.status}"></span>
+                        </span>
+                    </div>
                 </div>
 
                 <div class="result-aside">
@@ -421,10 +639,17 @@
                         <div class="rating-badge" th:text="${iterStat.index % 2 == 0 ? '9,0' : '8,5'}"></div>
                     </div>
                     <div class="result-price-box">
-                        <div class="price-per-night">1 đêm, <span th:text="${r.capacity}"></span> khách</div>
-                        <div class="price-total" th:text="${#numbers.formatDecimal(r.price, 0, 'COMMA', 0, 'POINT')}"></div>
-                        <div class="price-currency">₫/đêm</div>
-                        <div class="price-tax">+ phí &amp; thuế</div>
+                        <div class="price-per-night"><span th:text="${nights}"></span> đêm, <span th:text="${searchRequest.adults + searchRequest.children}"></span> khách, <span th:text="${roomsNeeded}"></span> phòng</div>
+                        
+                        <div th:if="${r.promoMessage != null}" style="margin-bottom: 4px;">
+                            <span style="font-size: 11px; background: #ef4444; color: #fff; padding: 2px 6px; border-radius: 4px; font-weight: bold;" th:text="${r.promoMessage}"></span>
+                        </div>
+                        <div th:if="${r.originalPrice != null}" style="text-decoration: line-through; color: #9ca3af; font-size: 14px;" th:text="${#numbers.formatDecimal(r.originalPrice * nights * roomsNeeded, 0, 'COMMA', 0, 'POINT')} + ' ₫'"></div>
+                        
+                        <div class="price-total" th:text="${#numbers.formatDecimal(r.price * nights * roomsNeeded, 0, 'COMMA', 0, 'POINT')}"></div>
+                        <div class="price-currency">₫ tổng cộng</div>
+                        <div class="price-tax">bao gồm phí &amp; thuế</div>
+                        <a th:href="@{/rooms/{id}(id=${r.id})}" style="display:block; text-align:center; font-size:12.5px; color:#2563eb; font-weight:600; margin-bottom:8px; text-decoration:none; padding:6px; border:1.5px solid #2563eb; border-radius:8px; transition: all .2s;" onmouseover="this.style.background='#eff6ff'" onmouseout="this.style.background='transparent'">Xem chi tiết</a>
                         <form th:action="@{/customer/bookings/create}" method="get">
                             <input type="hidden" name="roomId" th:value="${r.id}">
                             <input type="hidden" name="checkIn" th:value="${searchRequest.checkIn}">
@@ -435,84 +660,84 @@
                 </div>
             </div>
         </div>
+        
+        <!-- Pagination Container -->
+        <div th:if="${roomPage != null && roomPage.totalPages > 1}" class="pagination-container">
+            <!-- Prev Button -->
+            <a th:href="@{/rooms(page=${roomPage.number - 1}, size=${roomPage.size}, checkIn=${searchRequest.checkIn}, checkOut=${searchRequest.checkOut}, destination=${searchRequest.destination}, adults=${searchRequest.adults}, children=${searchRequest.children}, roomCount=${searchRequest.roomCount}, minPrice=${searchRequest.minPrice}, maxPrice=${searchRequest.maxPrice}, roomType=${searchRequest.roomType}, promoCode=${searchRequest.promoCode})}" 
+               th:class="${roomPage.first ? 'page-btn disabled' : 'page-btn'}"
+               th:style="${roomPage.first ? 'pointer-events: none; opacity: 0.5;' : ''}">
+               &#8592;
+            </a>
+
+            <!-- Page Numbers -->
+            <a th:each="pageNumber : ${#numbers.sequence(0, roomPage.totalPages - 1)}"
+               th:href="@{/rooms(page=${pageNumber}, size=${roomPage.size}, checkIn=${searchRequest.checkIn}, checkOut=${searchRequest.checkOut}, destination=${searchRequest.destination}, adults=${searchRequest.adults}, children=${searchRequest.children}, roomCount=${searchRequest.roomCount}, minPrice=${searchRequest.minPrice}, maxPrice=${searchRequest.maxPrice}, roomType=${searchRequest.roomType}, promoCode=${searchRequest.promoCode})}"
+               th:text="${pageNumber + 1}"
+               th:class="${pageNumber == roomPage.number ? 'page-btn active' : 'page-btn'}">
+            </a>
+
+            <!-- Next Button -->
+            <a th:href="@{/rooms(page=${roomPage.number + 1}, size=${roomPage.size}, checkIn=${searchRequest.checkIn}, checkOut=${searchRequest.checkOut}, destination=${searchRequest.destination}, adults=${searchRequest.adults}, children=${searchRequest.children}, roomCount=${searchRequest.roomCount}, minPrice=${searchRequest.minPrice}, maxPrice=${searchRequest.maxPrice}, roomType=${searchRequest.roomType}, promoCode=${searchRequest.promoCode})}" 
+               th:class="${roomPage.last ? 'page-btn disabled' : 'page-btn'}"
+               th:style="${roomPage.last ? 'pointer-events: none; opacity: 0.5;' : ''}">
+               &#8594;
+            </a>
+        </div>
     </div>
 </div>
 
 <div th:replace="~{fragments/footer :: footer}"></div>
 
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
 <script>
-(function () {
-    const typeMap = {
-        'f-standard': 'standard',
-        'f-deluxe':   'deluxe',
-        'f-suite':    'suite',
-        'f-penthouse':'family' // Use 'family' for Penthouse/Family checkbox
-    };
-
-    function applyFilter() {
-        const checkedTypes = Object.keys(typeMap).filter(id => {
-            const el = document.getElementById(id);
-            return el && el.checked;
-        });
-        const filterByType = checkedTypes.length > 0;
-
-        const minPriceStr = document.getElementById('f-price-min').value;
-        const maxPriceStr = document.getElementById('f-price-max').value;
-        const minPrice = minPriceStr ? parseFloat(minPriceStr) : 0;
-        const maxPrice = maxPriceStr ? parseFloat(maxPriceStr) : Infinity;
-
-        // Amenities filter
-        const wifiChecked = document.getElementById('f-wifi')?.checked;
-        const poolChecked = document.getElementById('f-pool')?.checked;
-        const parkingChecked = document.getElementById('f-parking')?.checked;
-        const breakfastChecked = document.getElementById('f-breakfast')?.checked;
-
-        const cards = document.querySelectorAll('.result-card');
-        let visibleCount = 0;
-
-        cards.forEach(function (card) {
-            const nameEl = card.querySelector('.result-name');
-            const cardText = nameEl ? nameEl.textContent.toLowerCase() : '';
-
-            // Get price from card
-            const priceEl = card.querySelector('.price-total');
-            const price = priceEl ? parseFloat(priceEl.textContent.replace(/,/g, '')) : 0;
+    let map = null;
+    let marker = null;
+    
+    function changePerPage(n) {
+        let form = document.getElementById('search-form');
+        let sizeInput = document.createElement('input');
+        sizeInput.type = 'hidden';
+        sizeInput.name = 'size';
+        sizeInput.value = n;
+        form.appendChild(sizeInput);
+        form.submit();
+    }
+    
+    function toggleMap() {
+        const isMap = document.getElementById('map-toggle').checked;
+        const mapContainer = document.getElementById('map-container');
+        const knob = document.getElementById('map-knob');
+        const slider = document.getElementById('map-slider');
+        
+        if (isMap) {
+            mapContainer.style.display = 'block';
+            slider.style.backgroundColor = '#2563eb';
+            knob.style.transform = 'translateX(20px)';
             
-            // For amenities, we might need to check tags or desc if they exist, but for now we filter conditionally.
-            // As a simple demo, we just assume tags are present in `.result-tag` texts.
-            const tags = Array.from(card.querySelectorAll('.result-tag')).map(t => t.textContent.toLowerCase());
-            
-            let show = true;
-
-            // Type filter
-            if (filterByType) {
-                show = show && checkedTypes.some(id => cardText.includes(typeMap[id]));
-            }
-
-            // Price filter
-            if (show) {
-                show = show && (price >= minPrice && price <= maxPrice);
-            }
-
-            // Amenities filter (basic matching if we had tags, but we'll skip strict filtering for now since the mock HTML only has limited tags)
-            // If they are strictly needed, we would check the HTML text content.
-            // if (wifiChecked && !tags.some(t => t.includes('wifi'))) show = false;
-
-            if (show) {
-                card.style.display = '';
-                visibleCount++;
+            if (!map) {
+                // Initialize map (using a default coordinate for Da Nang for demonstration)
+                const lat = 16.0544;
+                const lng = 108.2022;
+                map = L.map('map').setView([lat, lng], 13);
+                L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+                    maxZoom: 19,
+                    attribution: '© OpenStreetMap'
+                }).addTo(map);
+                
+                marker = L.marker([lat, lng]).addTo(map)
+                    .bindPopup('<b>HTD Hotel</b><br>Khu vực tìm kiếm').openPopup();
             } else {
-                card.style.display = 'none';
+                map.invalidateSize();
             }
-        });
-
-        const countEl = document.querySelector('.results-count');
-        if (countEl) {
-            countEl.textContent = visibleCount + ' chỗ nghỉ tìm thấy';
+        } else {
+            mapContainer.style.display = 'none';
+            slider.style.backgroundColor = '#ccc';
+            knob.style.transform = 'translateX(0)';
         }
     }
 
-    // Make entire card clickable
+(function () {
     document.querySelectorAll('.result-card').forEach(card => {
         card.addEventListener('click', function(e) {
             // Prevent navigation if clicking on a button, form, or existing link
@@ -528,34 +753,27 @@
         card.style.cursor = 'pointer';
     });
 
-    // Attach listeners
-    ['f-standard', 'f-deluxe', 'f-suite', 'f-penthouse', 'f-wifi', 'f-pool', 'f-parking', 'f-breakfast'].forEach(function(id) {
-        const el = document.getElementById(id);
-        if (el) el.addEventListener('change', applyFilter);
-    });
-    
-    document.getElementById('f-price-min').addEventListener('input', applyFilter);
-    document.getElementById('f-price-max').addEventListener('input', applyFilter);
-
-    // Uncheck all by default to show all rooms on first load, or just apply whatever is checked.
-    // If the HTML has 'checked' by default for deluxe/suite, it will hide standard.
-    // Let's just remove the 'checked' state from HTML by unchecking them via JS on load, 
-    // OR we can leave them and let it filter. It's better to show all by default!
-    document.querySelectorAll('.filter-check input[type="checkbox"]').forEach(cb => cb.checked = false);
-
-    applyFilter();
+    // Bỏ filter listeners (vì đã dùng server-side form submit)
     
     // Guest Popover Logic for rooms.html
     const guestTrigger = document.getElementById('guest-trigger');
     const guestPopover = document.getElementById('guest-popover');
     const inpGuests = document.getElementById('inp-guests');
 
-    let counts = { adult: 2, child: 0, room: 1 };
+    let counts = { 
+        adult: parseInt(document.getElementById('hi-adults').value) || 2, 
+        child: parseInt(document.getElementById('hi-children').value) || 0, 
+        room: parseInt(document.getElementById('hi-roomCount').value) || 1 
+    };
 
     function updateGuests() {
         document.getElementById('count-adult').textContent = counts.adult;
         document.getElementById('count-child').textContent = counts.child;
         document.getElementById('count-room').textContent = counts.room;
+
+        document.getElementById('hi-adults').value = counts.adult;
+        document.getElementById('hi-children').value = counts.child;
+        document.getElementById('hi-roomCount').value = counts.room;
 
         document.getElementById('btn-adult-minus').disabled = counts.adult <= 1;
         document.getElementById('btn-child-minus').disabled = counts.child <= 0;
@@ -568,6 +786,9 @@
         const rhGuests = document.querySelector('.rh-guests');
         if (rhGuests) rhGuests.textContent = `${totalGuests} Khách, ${counts.room} Phòng`;
     }
+    
+    // Call once to initialize values properly on load
+    updateGuests();
 
     guestTrigger.addEventListener('click', (e) => {
         e.stopPropagation();
@@ -590,6 +811,11 @@
         });
     });
 })();
+    document.querySelectorAll('.star-box').forEach(box => {
+        box.addEventListener('click', () => {
+            box.classList.toggle('active');
+        });
+    });
 </script>
 </body>
 </html>

@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<body>
+<div th:fragment="chat-widget">
+    <style>
+        /* Chat Widget Styles */
+        .chat-widget-btn {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            width: 60px;
+            height: 60px;
+            background: #2563eb;
+            color: white;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+            cursor: pointer;
+            box-shadow: 0 4px 12px rgba(37,99,235,0.4);
+            z-index: 9999;
+            transition: transform 0.2s;
+        }
+        .chat-widget-btn:hover {
+            transform: scale(1.05);
+        }
+        .chat-widget-box {
+            position: fixed;
+            bottom: 100px;
+            right: 30px;
+            width: 350px;
+            height: 450px;
+            background: #fff;
+            border-radius: 12px;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.15);
+            display: none;
+            flex-direction: column;
+            z-index: 9999;
+            overflow: hidden;
+        }
+        .chat-header {
+            background: #2563eb;
+            color: white;
+            padding: 15px;
+            font-weight: bold;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .chat-header button {
+            background: none;
+            border: none;
+            color: white;
+            font-size: 20px;
+            cursor: pointer;
+        }
+        .chat-messages {
+            flex: 1;
+            padding: 15px;
+            overflow-y: auto;
+            background: #f9fafb;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+        .chat-input-area {
+            padding: 15px;
+            border-top: 1px solid #e5e7eb;
+            display: flex;
+            gap: 10px;
+            background: #fff;
+        }
+        .chat-input-area input {
+            flex: 1;
+            padding: 10px;
+            border: 1px solid #d1d5db;
+            border-radius: 20px;
+            outline: none;
+            color: #374151;
+        }
+        .chat-input-area button {
+            background: #2563eb;
+            color: white;
+            border: none;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+        }
+        .chat-msg {
+            max-width: 80%;
+            display: flex;
+            flex-direction: column;
+        }
+        .msg-mine {
+            align-self: flex-end;
+            align-items: flex-end;
+        }
+        .msg-admin {
+            align-self: flex-start;
+            align-items: flex-start;
+        }
+        .msg-bubble {
+            padding: 10px 14px;
+            border-radius: 18px;
+            font-size: 14px;
+            color: #374151;
+        }
+        .msg-mine .msg-bubble {
+            background: #2563eb;
+            color: white;
+            border-bottom-right-radius: 4px;
+        }
+        .msg-admin .msg-bubble {
+            background: #e5e7eb;
+            border-bottom-left-radius: 4px;
+        }
+        .msg-time {
+            font-size: 11px;
+            color: #9ca3af;
+            margin-top: 4px;
+        }
+    </style>
+
+    <!-- Chat Widget HTML (Only shown if user is logged in) -->
+    <div sec:authorize="isAuthenticated()">
+        <input type="hidden" id="chatCustomerId" th:value="${#authentication.principal.id}" />
+        <div class="chat-widget-btn" id="chatWidgetBtn">
+            <i class="bi bi-chat-dots-fill"></i>
+        </div>
+        <div class="chat-widget-box" id="chatWidgetBox">
+            <div class="chat-header">
+                <div><i class="bi bi-headset me-2"></i> Lễ tân HTD Hotel</div>
+                <button id="closeChatBtn"><i class="bi bi-x-lg"></i></button>
+            </div>
+            <div class="chat-messages" id="chatMessagesArea">
+                <div class="text-center text-muted small my-2">Xin chào! Chúng tôi có thể giúp gì cho bạn?</div>
+            </div>
+            <div class="chat-input-area">
+                <input type="text" id="chatInput" placeholder="Nhập tin nhắn..." autocomplete="off"/>
+                <button id="sendChatBtn"><i class="bi bi-send-fill"></i></button>
+            </div>
+        </div>
+        
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/sockjs-client/1.5.1/sockjs.min.js"></script>
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/stomp.js/2.3.3/stomp.min.js"></script>
+        <script th:src="@{/js/chat-customer.js}"></script>
+    </div>
+</div>
+</body>
+</html>

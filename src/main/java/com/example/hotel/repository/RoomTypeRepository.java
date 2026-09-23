@@ -7,4 +7,5 @@ import java.util.List;
 
 public interface RoomTypeRepository extends JpaRepository<RoomType, String> {
     List<RoomType> findByStatus(String status);
+    org.springframework.data.domain.Page<RoomType> findByNameContainingIgnoreCase(String name, org.springframework.data.domain.Pageable pageable);
 }

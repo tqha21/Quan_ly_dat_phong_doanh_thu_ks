@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>500 - Lỗi Máy Chủ | HTD Hotel</title>
+    <style>
+        body { font-family: 'Inter', sans-serif; text-align: center; padding-top: 100px; background: #fef2f2; color: #7f1d1d; }
+        .error-code { font-size: 80px; font-weight: 900; color: #b91c1c; }
+        .error-message { font-size: 24px; margin-bottom: 10px; }
+        .error-sub { font-size: 16px; margin-bottom: 24px; color: #991b1b; }
+        .btn { display: inline-block; padding: 12px 24px; background: #b91c1c; color: #fff; text-decoration: none; border-radius: 8px; font-weight: bold; }
+        .btn:hover { background: #991b1b; }
+    </style>
+</head>
+<body>
+    <div class="error-code">500</div>
+    <div class="error-message">Đã xảy ra lỗi không xác định từ phía máy chủ.</div>
+    <div class="error-sub" th:text="${errorMessage != null ? errorMessage : 'Chúng tôi đang nỗ lực khắc phục. Vui lòng thử lại sau.'}"></div>
+    <a href="/home" class="btn">Về Trang Chủ</a>
+</body>
+</html>

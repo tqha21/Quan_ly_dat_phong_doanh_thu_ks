@@ -5,151 +5,255 @@
     <!-- Brand -->
     <div class="sidebar-brand">
         <div class="sidebar-logo">
-            <div class="sidebar-logo-icon">🏨</div>
-            <div>
-                <div class="sidebar-logo-name">HTD Hotel</div>
-                <div class="sidebar-logo-sub">Quản lý Doanh thu</div>
+            <div class="sidebar-logo-icon">
+                <i class="fa-solid fa-building"></i>
+            </div>
+            <div class="sidebar-logo-text">
+                <div class="sidebar-logo-name">HTD HOTEL <span class="badge-lux">LUX</span></div>
+                <div class="sidebar-logo-sub">Luxury Management</div>
             </div>
         </div>
     </div>
 
     <!-- Navigation -->
-    <nav class="sidebar-nav">
-        <a href="/admin/dashboard" class="sidebar-link" id="sl-dashboard">
-            <svg class="sl-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
-            <span>Tổng quan</span>
-        </a>
-        <a href="/admin/rooms" class="sidebar-link" id="sl-rooms">
-            <svg class="sl-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
-            <span>Quản lý Khách sạn</span>
-        </a>
-        <a href="/admin/bookings" class="sidebar-link" id="sl-bookings">
-            <svg class="sl-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
-            <span>Quản lý Đặt phòng</span>
-        </a>
-        <a href="/admin/customers" class="sidebar-link" id="sl-customers">
-            <svg class="sl-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
-            <span>Quản lý Khách hàng</span>
-        </a>
-        <a href="/admin/payments" class="sidebar-link" id="sl-payments">
-            <svg class="sl-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="1" y="4" width="22" height="16" rx="2"/><line x1="1" y1="10" x2="23" y2="10"/></svg>
-            <span>Quản lý Thanh toán</span>
-        </a>
-        <a href="/admin/promotions" class="sidebar-link" id="sl-promotions">
-            <svg class="sl-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"/><line x1="7" y1="7" x2="7.01" y2="7"/></svg>
-            <span>Quản lý Khuyến mãi</span>
-        </a>
-        <a href="/admin/reviews" class="sidebar-link" id="sl-reviews">
-            <svg class="sl-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
-            <span>Quản lý Đánh giá</span>
-        </a>
-        <a href="/admin/revenue" class="sidebar-link" id="sl-revenue">
-            <svg class="sl-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
-            <span>Doanh thu & Báo cáo</span>
-        </a>
+    <div class="sidebar-scroll">
+        <div class="nav-section-title">VẬN HÀNH & KINH DOANH</div>
+        <nav class="sidebar-nav">
+            <a href="/admin/dashboard" class="sidebar-link" id="sl-dashboard">
+                <i class="fa-solid fa-border-all sl-icon"></i>
+                <span class="link-text">Tổng quan</span>
+                <div class="active-dot"></div>
+            </a>
+            <a href="/admin/rooms" class="sidebar-link" id="sl-rooms">
+                <i class="fa-solid fa-hotel sl-icon"></i>
+                <span class="link-text">Quản lý Khách sạn</span>
+                <span class="badge-dark">300 phòng</span>
+            </a>
+            <a href="/admin/bookings" class="sidebar-link" id="sl-bookings">
+                <i class="fa-solid fa-calendar-check sl-icon"></i>
+                <span class="link-text">Quản lý Đặt phòng</span>
+                <span class="badge-blue">+8</span>
+            </a>
+            <a href="/admin/customers" class="sidebar-link" id="sl-customers">
+                <i class="fa-solid fa-users sl-icon"></i>
+                <span class="link-text">Quản lý Khách hàng</span>
+            </a>
+            <a href="/admin/payments" class="sidebar-link" id="sl-payments">
+                <i class="fa-solid fa-credit-card sl-icon"></i>
+                <span class="link-text">Quản lý Thanh toán</span>
+            </a>
+            <a href="/admin/promotions" class="sidebar-link" id="sl-promotions">
+                <i class="fa-solid fa-tag sl-icon"></i>
+                <span class="link-text">Quản lý Khuyến mãi</span>
+            </a>
+            <a href="/admin/reviews" class="sidebar-link" id="sl-reviews">
+                <i class="fa-solid fa-star sl-icon"></i>
+                <span class="link-text">Quản lý Đánh giá</span>
+                <span class="badge-gold">4.9 <i class="fa-solid fa-star" style="font-size:8px;"></i></span>
+            </a>
 
-        <div class="sidebar-divider"></div>
+            <a href="/admin/expenses" class="sidebar-link" id="sl-expenses">
+                <i class="fa-solid fa-file-invoice-dollar sl-icon"></i>
+                <span class="link-text">Quản lý Chi phí</span>
+            </a>
+            <a href="/investor/dashboard" class="sidebar-link" id="sl-investor" sec:authorize="hasAnyRole('ADMIN', 'INVESTOR')">
+                <i class="fa-solid fa-chart-pie sl-icon"></i>
+                <span class="link-text">Cổng Cổ đông</span>
+            </a>
+        </nav>
 
-        <a href="/admin/users" class="sidebar-link" id="sl-users">
-            <svg class="sl-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M6 20v-2a4 4 0 0 1 4-4h4a4 4 0 0 1 4 4v2"/></svg>
-            <span>Người dùng</span>
-        </a>
-        <a href="/admin/settings" class="sidebar-link" id="sl-settings">
-            <svg class="sl-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
-            <span>Cài đặt</span>
-        </a>
-
-        <div class="sidebar-divider"></div>
-
-        <a href="/" class="sidebar-link sidebar-link-home" id="sl-homepage" target="_blank">
-            <svg class="sl-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
-            <span>Về trang chủ</span>
-            <svg style="width:12px;height:12px;margin-left:auto;opacity:0.5;" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
-        </a>
-    </nav>
+        <div class="nav-section-title mt-4" sec:authorize="hasRole('ADMIN')">HỆ THỐNG</div>
+        <nav class="sidebar-nav" sec:authorize="hasRole('ADMIN')">
+            <a href="/admin/users" class="sidebar-link" id="sl-users">
+                <i class="fa-solid fa-user-shield sl-icon"></i>
+                <span class="link-text">Phân quyền & User</span>
+            </a>
+            <a href="/admin/staff" class="sidebar-link" id="sl-staff">
+                <i class="fa-solid fa-user-tie sl-icon"></i>
+                <span class="link-text">Quản lý Nhân viên</span>
+            </a>
+            <a href="/admin/settings" class="sidebar-link" id="sl-settings">
+                <i class="fa-solid fa-gear sl-icon"></i>
+                <span class="link-text">Cấu hình PMS</span>
+            </a>
+        </nav>
+    </div>
 
     <!-- User Profile at bottom -->
     <div class="sidebar-footer">
-        <div class="sidebar-user">
-            <div class="sidebar-user-avatar">
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M12 12c2.7 0 4.8-2.1 4.8-4.8S14.7 2.4 12 2.4 7.2 4.5 7.2 7.2 9.3 12 12 12zm0 2.4c-3.2 0-9.6 1.6-9.6 4.8v2.4h19.2v-2.4c0-3.2-6.4-4.8-9.6-4.8z"/></svg>
-            </div>
-            <div class="sidebar-user-info">
-                <div class="sidebar-user-name" sec:authentication="principal.fullName">Admin</div>
-                <div class="sidebar-user-role">Quản trị viên</div>
+        <div class="user-card">
+            <div class="user-avatar">SA</div>
+            <div class="user-info">
+                <div class="user-name">System Admin <span class="badge-hq">HQ</span></div>
+                <div class="user-email">admin.htd@grandresort.vn</div>
             </div>
         </div>
-        <form th:action="@{/logout}" method="post" style="margin-top:12px;">
-            <button type="submit" class="sidebar-logout-btn" id="sidebar-logout">
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
-                Đăng xuất
-            </button>
-        </form>
+        <div class="footer-actions">
+            <button class="action-btn" onclick="window.location.href='/'"><i class="fa-solid fa-house"></i> Ra trang chủ</button>
+            <form th:action="@{/logout}" method="post" style="flex:1;">
+                <button type="submit" class="action-btn text-danger"><i class="fa-solid fa-arrow-right-from-bracket"></i> Đăng xuất</button>
+            </form>
+        </div>
     </div>
 
     <style>
         @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
+        @import url('https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css');
+
         .stayora-sidebar {
-            width: 240px;
-            min-height: 100vh;
-            background: #0f1f3d;
+            width: 280px;
+            background: #181824; /* Very dark navy/grey */
             display: flex;
             flex-direction: column;
             flex-shrink: 0;
-            position: sticky;
-            top: 0;
             height: 100vh;
-            overflow-y: auto;
+            border-right: 1px solid rgba(255,255,255,0.05);
+            font-family: 'Inter', sans-serif;
+            color: #a1a1aa;
         }
         .sidebar-brand {
-            padding: 24px 20px 16px;
-            border-bottom: 1px solid rgba(255,255,255,0.08);
+            padding: 30px 24px;
         }
-        .sidebar-logo { display: flex; align-items: center; gap: 10px; }
-        .sidebar-logo-icon { font-size: 28px; }
-        .sidebar-logo-name { font-size: 16px; font-weight: 800; color: #fff; letter-spacing: -0.3px; }
-        .sidebar-logo-sub { font-size: 11px; color: rgba(255,255,255,0.45); margin-top: 1px; text-transform: uppercase; letter-spacing: 0.5px; }
-        .sidebar-nav { flex: 1; padding: 16px 12px; }
-        .sidebar-link {
-            display: flex; align-items: center; gap: 10px;
-            padding: 10px 12px; border-radius: 8px;
-            text-decoration: none; color: rgba(255,255,255,0.6);
-            font-size: 13.5px; font-weight: 500;
-            margin-bottom: 2px;
-            transition: all 0.2s;
-        }
-        .sidebar-link:hover { background: rgba(255,255,255,0.08); color: #fff; }
-        .sidebar-link.active { background: #2563eb; color: #fff; font-weight: 600; }
-        .sl-icon { width: 17px; height: 17px; flex-shrink: 0; }
-        .sidebar-divider { height: 1px; background: rgba(255,255,255,0.08); margin: 12px 0; }
-        .sidebar-footer { padding: 16px 12px 20px; border-top: 1px solid rgba(255,255,255,0.08); }
-        .sidebar-user { display: flex; align-items: center; gap: 10px; padding: 8px 4px; }
-        .sidebar-user-avatar {
-            width: 36px; height: 36px;
-            background: linear-gradient(135deg, #2563eb, #7c3aed);
-            border-radius: 10px;
+        .sidebar-logo { display: flex; align-items: center; gap: 12px; }
+        .sidebar-logo-icon { 
+            width: 40px; height: 40px; 
+            background: linear-gradient(135deg, #6366f1, #4f46e5);
+            border-radius: 12px;
             display: flex; align-items: center; justify-content: center;
-            color: #fff; flex-shrink: 0;
+            color: #fff; font-size: 20px;
         }
-        .sidebar-user-name { font-size: 13px; font-weight: 700; color: #fff; }
-        .sidebar-user-role { font-size: 11px; color: rgba(255,255,255,0.45); }
-        .sidebar-logout-btn {
-            width: 100%;
-            display: flex; align-items: center; gap: 8px;
-            padding: 9px 12px;
-            border: 1px solid rgba(239,68,68,0.3);
-            border-radius: 8px;
-            background: transparent;
-            color: #f87171; font-size: 13px; font-weight: 500;
-            cursor: pointer; text-align: left;
+        .sidebar-logo-name { font-size: 16px; font-weight: 800; color: #fff; display: flex; align-items: center; gap: 6px; letter-spacing: 0.5px;}
+        .badge-lux { background: #eab308; color: #181824; font-size: 9px; padding: 2px 6px; border-radius: 4px; font-weight: 800; }
+        .sidebar-logo-sub { font-size: 12px; color: #71717a; margin-top: 2px; }
+
+        .sidebar-scroll { flex: 1; overflow-y: auto; padding: 0 16px; }
+        .sidebar-scroll::-webkit-scrollbar { width: 4px; }
+        .sidebar-scroll::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.1); border-radius: 4px; }
+
+        .nav-section-title { font-size: 11px; font-weight: 700; color: #71717a; letter-spacing: 1px; margin-bottom: 12px; padding-left: 12px; }
+        .mt-4 { margin-top: 30px; }
+
+        .sidebar-nav { display: flex; flex-direction: column; gap: 4px; }
+        .sidebar-link {
+            display: flex; align-items: center;
+            padding: 12px 16px; border-radius: 12px;
+            text-decoration: none; color: #a1a1aa;
+            font-size: 14px; font-weight: 500;
             transition: all 0.2s;
+            position: relative;
         }
-        .sidebar-logout-btn:hover { background: rgba(239,68,68,0.1); border-color: rgba(239,68,68,0.5); color: #ef4444; }
-        .sidebar-link-home:hover { background: rgba(96,165,250,0.12); color: #60a5fa; }
+        .sidebar-link:hover { background: rgba(255,255,255,0.05); color: #fff; }
+        .sidebar-link.active { background: #4f46e5; color: #fff; font-weight: 600; box-shadow: 0 4px 15px rgba(79, 70, 229, 0.4); }
+        .sl-icon { width: 20px; font-size: 16px; margin-right: 12px; opacity: 0.8; }
+        .sidebar-link.active .sl-icon { opacity: 1; }
+        .link-text { flex: 1; }
+        
+        .active-dot { display: none; width: 6px; height: 6px; background: #fff; border-radius: 50%; position: absolute; right: 16px; }
+        .sidebar-link.active .active-dot { display: block; }
+
+        .badge-dark { background: rgba(255,255,255,0.1); font-size: 11px; padding: 2px 8px; border-radius: 100px; color: #d4d4d8; }
+        .badge-blue { background: #3b82f6; font-size: 11px; padding: 2px 8px; border-radius: 100px; color: #fff; font-weight: 700; }
+        .badge-gold { background: rgba(234, 179, 8, 0.15); border: 1px solid #eab308; font-size: 11px; padding: 2px 8px; border-radius: 100px; color: #eab308; font-weight: 700; display: flex; align-items: center; gap: 4px; }
+
+        /* FOOTER */
+        .sidebar-footer { padding: 20px; border-top: 1px solid rgba(255,255,255,0.05); }
+        .user-card {
+            display: flex; align-items: center; gap: 12px; padding: 12px;
+            background: #1e1e2d; border-radius: 12px; border: 1px solid rgba(255,255,255,0.05);
+            margin-bottom: 12px;
+        }
+        .user-avatar {
+            width: 36px; height: 36px;
+            background: #f59e0b;
+            border-radius: 50%;
+            display: flex; align-items: center; justify-content: center;
+            color: #000; font-weight: 800; font-size: 14px;
+        }
+        .user-info { flex: 1; overflow: hidden; }
+        .user-name { font-size: 13px; font-weight: 700; color: #fff; display: flex; align-items: center; gap: 6px; }
+        .badge-hq { background: rgba(255,255,255,0.2); font-size: 9px; padding: 2px 4px; border-radius: 4px; color: #fff; }
+        .user-email { font-size: 11px; color: #71717a; white-space: nowrap; text-overflow: ellipsis; overflow: hidden; margin-top: 2px; }
+
+        .footer-actions { display: flex; gap: 8px; }
+        .action-btn {
+            flex: 1; display: flex; align-items: center; justify-content: center; gap: 6px;
+            background: transparent; border: 1px solid rgba(255,255,255,0.1);
+            color: #a1a1aa; padding: 10px 0; border-radius: 8px;
+            font-size: 12px; font-weight: 600; cursor: pointer; transition: 0.2s;
+            width: 100%;
+        }
+        .action-btn:hover { background: rgba(255,255,255,0.05); color: #fff; }
+        .text-danger { color: #f87171; }
+        .text-danger:hover { background: rgba(248, 113, 113, 0.1); border-color: rgba(248, 113, 113, 0.3); color: #fca5a5; }
+
+        /* RESPONSIVE STYLES */
+        .admin-mobile-overlay {
+            position: fixed; top: 0; left: 0; width: 100vw; height: 100vh;
+            background: rgba(0,0,0,0.5); z-index: 1040; display: none;
+        }
+        .admin-mobile-overlay.show { display: block; }
+        
+        .mobile-menu-toggle {
+            display: none !important;
+            margin-right: 12px;
+            font-size: 18px;
+            width: 38px; height: 38px;
+            background: #f5f7fa;
+            border-radius: 10px;
+            border: none;
+            align-items: center; justify-content: center;
+            color: #1a2332; cursor: pointer;
+        }
+
+        @media (max-width: 992px) {
+            html, body { overflow-x: hidden !important; max-width: 100vw; }
+            
+            .stayora-sidebar {
+                position: fixed; left: -280px; top: 0; bottom: 0;
+                z-index: 1050; transition: left 0.3s ease;
+                box-shadow: 4px 0 24px rgba(0,0,0,0.2);
+            }
+            .stayora-sidebar.show-mobile { left: 0; }
+            
+            .mobile-menu-toggle { display: flex !important; }
+            
+            /* Fix page content overflowing on mobile */
+            .admin-content { min-width: 0; width: 100vw !important; overflow-x: hidden !important; }
+            .admin-main { padding: 16px !important; }
+            .admin-topbar { padding: 0 16px !important; gap: 8px !important; }
+            .page-title { font-size: 22px !important; }
+            .page-header { flex-direction: column !important; gap: 12px; align-items: flex-start !important; }
+            
+            .table-toolbar { flex-direction: column; align-items: stretch !important; gap: 12px; }
+            .search-inline { width: 100% !important; }
+            .table-toolbar > div:last-child { width: 100%; justify-content: space-between; flex-wrap: wrap; }
+            
+            .table-card { overflow-x: auto; width: 100%; -webkit-overflow-scrolling: touch; }
+            .table-card table { min-width: 800px; } /* Ensures table doesn't squish */
+            
+            .dashboard-stats { grid-template-columns: 1fr 1fr !important; }
+            .dashboard-charts { grid-template-columns: 1fr !important; }
+            
+            /* Hide topbar search input on very small screens, only show icon or keep it flex */
+            .topbar-search { margin-left: auto !important; max-width: 150px; }
+            .topbar-title { display: none; } /* Hide title to save space on mobile */
+        }
+
+        @media (max-width: 576px) {
+            .dashboard-stats { grid-template-columns: 1fr !important; }
+        }
+
     </style>
 
+    <div class="admin-mobile-overlay" id="adminMobileOverlay"></div>
+
+    <!-- Toast Container for Notifications -->
+    <div id="toast-container" class="toast-container position-fixed bottom-0 end-0 p-3" style="z-index: 1055; bottom: 20px !important; right: 20px !important;">
+    </div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/sockjs-client/1.6.1/sockjs.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/stomp.js/2.3.3/stomp.min.js"></script>
     <script>
-        // Auto-highlight active sidebar link
         (function() {
             var path = window.location.pathname;
             var links = document.querySelectorAll('.sidebar-link');
@@ -161,6 +265,63 @@
                     }
                 }
             });
+
+            // Mobile menu toggle logic
+            var topbar = document.querySelector('.admin-topbar');
+            if (topbar) {
+                var toggleBtn = document.createElement('button');
+                toggleBtn.className = 'tb-icon mobile-menu-toggle';
+                toggleBtn.innerHTML = '<i class="fa-solid fa-bars"></i>';
+                topbar.insertBefore(toggleBtn, topbar.firstChild);
+
+                var sidebar = document.querySelector('.stayora-sidebar');
+                var overlay = document.getElementById('adminMobileOverlay');
+
+                toggleBtn.addEventListener('click', function() {
+                    sidebar.classList.add('show-mobile');
+                    overlay.classList.add('show');
+                });
+
+                overlay.addEventListener('click', function() {
+                    sidebar.classList.remove('show-mobile');
+                    overlay.classList.remove('show');
+                });
+            }
+
+            // WebSocket Connection
+            var socket = new SockJS('/ws-hotel');
+            var stompClient = Stomp.over(socket);
+            stompClient.debug = null; // Disable debug logs
+
+            stompClient.connect({}, function (frame) {
+                console.log('Connected to WebSocket: ' + frame);
+                stompClient.subscribe('/topic/admin-notifications', function (notification) {
+                    showToastNotification(JSON.parse(notification.body));
+                });
+            });
+
+            function showToastNotification(data) {
+                var container = document.getElementById('toast-container');
+                var toastId = 'toast-' + Date.now();
+                var html = `
+                    <div id="${toastId}" class="toast align-items-center text-white bg-success border-0 show" role="alert" aria-live="assertive" aria-atomic="true" style="margin-bottom: 10px; box-shadow: 0 4px 12px rgba(0,0,0,0.15); border-radius: 8px; overflow: hidden; min-width: 300px;">
+                        <div class="d-flex">
+                            <div class="toast-body" style="font-family: 'Inter', sans-serif; font-size: 14px; padding: 12px 16px;">
+                                <strong><i class="fa-solid fa-bell me-2"></i> ${data.title}</strong><br>
+                                <span style="font-size: 13px; opacity: 0.9; margin-top: 4px; display: block;">${data.message}</span>
+                            </div>
+                            <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast" aria-label="Close" onclick="this.closest('.toast').remove()"></button>
+                        </div>
+                    </div>
+                `;
+                container.insertAdjacentHTML('beforeend', html);
+                
+                // Auto remove after 5 seconds
+                setTimeout(function() {
+                    var t = document.getElementById(toastId);
+                    if (t) t.remove();
+                }, 5000);
+            }
         })();
     </script>
 </aside>

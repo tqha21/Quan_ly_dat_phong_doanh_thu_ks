@@ -6,6 +6,7 @@ import org.springframework.context.annotation.Configuration;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.dao.DaoAuthenticationProvider;
 import org.springframework.security.config.annotation.authentication.configuration.AuthenticationConfiguration;
+import org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
@@ -15,10 +16,12 @@ import org.springframework.security.web.util.matcher.AntPathRequestMatcher;
 
 @Configuration
 @EnableWebSecurity
+@EnableMethodSecurity
 @RequiredArgsConstructor
 public class SecurityConfig {
 
     private final CustomUserDetailsService customUserDetailsService;
+    private final CustomOAuth2SuccessHandler customOAuth2SuccessHandler;
 
     @Bean
     public PasswordEncoder passwordEncoder() {
@@ -41,13 +44,14 @@ public class SecurityConfig {
     @Bean
     public SecurityFilterChain filterChain(HttpSecurity http) throws Exception {
         http
+            .csrf(csrf -> csrf.disable()) // Disable CSRF to allow STOMP/WebSocket without CSRF token
             .authorizeHttpRequests(authorize -> authorize
                 // Các trang công khai
-                .requestMatchers("/", "/home", "/rooms", "/rooms/**", "/register", "/login", "/css/**", "/js/**", "/images/**", "/debug/**").permitAll()
+                .requestMatchers("/", "/home", "/rooms", "/rooms/**", "/register", "/login", "/css/**", "/js/**", "/images/**", "/debug/**", "/api/v1/payment/**", "/ws-hotel/**").permitAll()
                 // Phân quyền theo Role (Ưu tiên khai báo các đường dẫn cụ thể trước)
                 .requestMatchers("/customer/**").hasAnyRole("CUSTOMER", "ADMIN")
-                .requestMatchers("/admin/bookings", "/admin/bookings/**").hasAnyRole("STAFF", "ADMIN")
-                .requestMatchers("/admin/**").hasRole("ADMIN")
+                .requestMatchers("/admin/users", "/admin/users/**", "/admin/settings", "/admin/settings/**").hasRole("ADMIN")
+                .requestMatchers("/admin/**").hasAnyRole("STAFF", "ADMIN")
                 .anyRequest().authenticated()
             )
             .formLogin(form -> form
@@ -63,10 +67,8 @@ public class SecurityConfig {
                     System.out.println("DEBUG REDIRECT: User authorities = " + authentication.getAuthorities());
                     System.out.println("DEBUG REDIRECT: isAdmin = " + isAdmin + ", isStaff = " + isStaff);
                     
-                    if (isAdmin) {
+                    if (isAdmin || isStaff) {
                         response.sendRedirect("/admin/dashboard");
-                    } else if (isStaff) {
-                        response.sendRedirect("/admin/bookings");
                     } else {
                         response.sendRedirect("/");
                     }
@@ -80,6 +82,10 @@ public class SecurityConfig {
                 .invalidateHttpSession(true)
                 .deleteCookies("JSESSIONID")
                 .permitAll()
+            )
+            .oauth2Login(oauth2 -> oauth2
+                .loginPage("/login")
+                .successHandler(customOAuth2SuccessHandler)
             )
             .exceptionHandling(config -> config
                 .accessDeniedPage("/403") // Trang hiển thị khi không có quyền truy cập

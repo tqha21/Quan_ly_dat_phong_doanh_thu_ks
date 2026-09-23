@@ -131,6 +131,7 @@
                             <th>Khách hàng</th>
                             <th>Phòng</th>
                             <th>Ngày nhận – Trả</th>
+                            <th>Thời gian đặt</th>
                             <th>Tổng tiền</th>
                             <th>Trạng thái</th>
                             <th>Cập nhật</th>
@@ -162,6 +163,15 @@
                                 <div class="date-cell">
                                     <div class="date-main" th:text="${#temporals.format(b.checkInDate, 'dd/MM/yyyy')}"></div>
                                     <div class="date-to">→ <span th:text="${#temporals.format(b.checkOutDate, 'dd/MM/yyyy')}"></span></div>
+                                </div>
+                            </td>
+                            <td>
+                                <div class="date-cell" th:if="${b.createdAt != null}">
+                                    <div class="date-main" th:text="${#temporals.format(b.createdAt, 'dd/MM/yyyy')}"></div>
+                                    <div class="date-to" th:text="${#temporals.format(b.createdAt, 'HH:mm')}"></div>
+                                </div>
+                                <div class="date-cell" th:if="${b.createdAt == null}">
+                                    <span style="color:#9ca3af; font-size:13px;">N/A</span>
                                 </div>
                             </td>
                             <td class="amount" th:text="${#numbers.formatDecimal(b.totalAmount, 0, 'COMMA', 0, 'POINT') + '₫'}"></td>

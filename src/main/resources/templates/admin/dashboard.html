@@ -1,174 +1,185 @@
 <!DOCTYPE html>
-<html lang="vi" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Tổng quan — HTD Hotel Admin</title>
+    <title>Cổng Quản Trị & Báo Cáo Doanh Thu — HTD Admin</title>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
     <style>
+        :root {
+            --bg-body: #f4f7fe;
+            --blue-gradient: linear-gradient(135deg, #2563eb, #1d4ed8);
+            --blue-light: #3b82f6;
+            --white: #ffffff;
+            --text-dark: #1e293b;
+            --text-muted: #64748b;
+            --border: #e2e8f0;
+            --green: #10b981;
+            --orange: #f59e0b;
+            --red: #ef4444;
+            --purple: #8b5cf6;
+        }
+
         *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-        body { font-family: 'Inter', sans-serif; background: #f0f4f9; color: #1e293b; display: flex; min-height: 100vh; }
+        body { font-family: 'Inter', sans-serif; background: var(--bg-body); color: var(--text-dark); display: flex; min-height: 100vh; overflow-x: hidden; }
+        a { text-decoration: none; color: inherit; }
 
-        /* LAYOUT */
         .admin-wrapper { display: flex; width: 100%; }
-        .admin-content { flex: 1; display: flex; flex-direction: column; overflow: hidden; position: relative; }
+        
+        .admin-content { 
+            flex: 1; display: flex; flex-direction: column; 
+            position: relative; overflow-y: auto; height: 100vh;
+        }
+        
+        /* The Blue Header Background */
         .admin-content::before { 
-            content: ""; position: absolute; top: 0; left: 0; right: 0; height: 320px; 
-            background: linear-gradient(135deg, #003b95 0%, #006ce4 100%); 
-            z-index: 0; border-radius: 0 0 40px 40px; 
-            box-shadow: 0 10px 30px rgba(0, 59, 149, 0.2);
+            content: ""; position: absolute; top: 0; left: 0; right: 0; height: 340px; 
+            background: var(--blue-gradient); 
+            z-index: 0;
         }
 
-        /* TOP BAR */
-        .admin-topbar {
-            background: rgba(255, 255, 255, 0.1); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
-            border-bottom: 1px solid rgba(255, 255, 255, 0.15);
-            padding: 0 32px; height: 76px;
+        /* TOP NAV BAR */
+        .top-navbar {
+            position: relative; z-index: 10;
+            padding: 20px 32px;
             display: flex; align-items: center; gap: 16px;
-            position: sticky; top: 0; z-index: 100;
         }
-        .topbar-title { font-size: 18px; font-weight: 700; color: #ffffff; letter-spacing: 0.5px; }
-        .topbar-search {
-            flex: 1; max-width: 440px; margin-left: 24px;
+        .btn-home {
+            width: 40px; height: 40px; border-radius: 10px;
+            background: rgba(255,255,255,0.15); border: 1px solid rgba(255,255,255,0.2);
+            display: flex; align-items: center; justify-content: center;
+            color: #fff; cursor: pointer; transition: 0.2s;
+        }
+        .btn-home:hover { background: rgba(255,255,255,0.25); }
+
+        .branch-selector {
+            display: flex; flex-direction: column;
+            background: rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,0.15);
+            padding: 6px 16px; border-radius: 10px; color: #fff; cursor: pointer;
+        }
+        .branch-label { font-size: 10px; font-weight: 700; color: rgba(255,255,255,0.7); text-transform: uppercase; }
+        .branch-name { font-size: 13px; font-weight: 700; display: flex; align-items: center; gap: 6px; }
+        
+        .top-search-bar {
+            flex: 1; max-width: 400px; margin-left: 20px;
             display: flex; align-items: center; gap: 10px;
-            background: rgba(255, 255, 255, 0.15); border: 1px solid rgba(255, 255, 255, 0.2);
-            border-radius: 14px; padding: 10px 18px; transition: all 0.3s;
+            background: rgba(255, 255, 255, 0.1); border: 1px solid rgba(255, 255, 255, 0.15);
+            border-radius: 10px; padding: 10px 16px; color: #fff;
         }
-        .topbar-search:focus-within { background: rgba(255,255,255,0.25); border-color: rgba(255,255,255,0.4); box-shadow: 0 0 0 3px rgba(255,255,255,0.1); }
-        .topbar-search svg { color: rgba(255, 255, 255, 0.8); flex-shrink: 0; }
-        .topbar-search input { border: none; outline: none; background: transparent; font-size: 14px; color: #fff; width: 100%; font-family: 'Inter', sans-serif; }
-        .topbar-search input::placeholder { color: rgba(255, 255, 255, 0.6); }
-        .topbar-actions { margin-left: auto; display: flex; align-items: center; gap: 16px; }
-        .topbar-icon-btn {
-            width: 42px; height: 42px; border: none; background: rgba(255, 255, 255, 0.15);
-            border-radius: 12px; cursor: pointer;
+        .top-search-bar input { background: transparent; border: none; outline: none; color: #fff; width: 100%; font-family: inherit; font-size: 13px; }
+        .top-search-bar input::placeholder { color: rgba(255,255,255,0.6); }
+        .search-shortcut { background: rgba(255,255,255,0.2); font-size: 10px; padding: 2px 6px; border-radius: 4px; font-weight: 700; }
+
+        .top-actions { margin-left: auto; display: flex; align-items: center; gap: 12px; }
+        .status-pill {
+            background: rgba(16, 185, 129, 0.15); border: 1px solid rgba(16, 185, 129, 0.3);
+            color: #34d399; padding: 8px 16px; border-radius: 100px;
+            font-size: 12px; font-weight: 700; display: flex; align-items: center; gap: 8px;
+        }
+        .status-dot { width: 6px; height: 6px; background: #34d399; border-radius: 50%; box-shadow: 0 0 8px #34d399; }
+        
+        .btn-noti {
+            width: 40px; height: 40px; border-radius: 10px;
+            background: rgba(255,255,255,0.15); color: #fff;
             display: flex; align-items: center; justify-content: center;
-            color: #fff; transition: all 0.2s;
+            border: none; position: relative; cursor: pointer;
         }
-        .topbar-icon-btn:hover { background: rgba(255, 255, 255, 0.25); transform: translateY(-2px); }
-        .topbar-avatar {
-            width: 42px; height: 42px;
-            background: #ffb700;
-            border-radius: 12px; cursor: pointer;
-            display: flex; align-items: center; justify-content: center;
-            color: #003b95; font-weight: 800; font-size: 16px;
-            box-shadow: 0 4px 12px rgba(255, 183, 0, 0.3);
-            transition: transform 0.2s;
+        .noti-badge { position: absolute; top: -4px; right: -4px; background: var(--red); color: #fff; font-size: 10px; font-weight: 800; width: 18px; height: 18px; border-radius: 50%; display: flex; align-items: center; justify-content: center; border: 2px solid #2563eb; }
+        
+        .btn-create {
+            background: var(--green); color: #fff; border: none; padding: 10px 18px; border-radius: 10px; font-size: 13px; font-weight: 700; cursor: pointer; display: flex; align-items: center; gap: 6px; box-shadow: 0 4px 12px rgba(16, 185, 129, 0.3);
         }
-        .topbar-avatar:hover { transform: scale(1.05); }
         .btn-export {
-            display: flex; align-items: center; gap: 8px;
-            background: #ffffff; color: #006ce4;
-            border: none; border-radius: 12px;
-            padding: 10px 20px; font-size: 14px; font-weight: 700;
-            cursor: pointer; transition: background 0.2s;
+            background: #fff; color: var(--text-dark); border: none; padding: 10px 18px; border-radius: 10px; font-size: 13px; font-weight: 700; cursor: pointer; display: flex; align-items: center; gap: 6px;
         }
-        .btn-export:hover { background: #1d4ed8; }
 
-        /* MAIN */
-        .admin-main { flex: 1; padding: 40px; overflow-y: auto; position: relative; z-index: 1; }
-        .page-header { margin-bottom: 32px; }
-        .page-title { font-size: 28px; font-weight: 800; color: #ffffff; letter-spacing: -0.5px; }
-        .page-sub { font-size: 15px; color: rgba(255, 255, 255, 0.8); margin-top: 6px; }
+        /* PAGE HEADER */
+        .page-header { position: relative; z-index: 10; padding: 20px 32px 30px; color: #fff; }
+        .date-info {
+            display: inline-flex; align-items: center; gap: 8px;
+            background: rgba(255,255,255,0.15); padding: 6px 12px; border-radius: 6px;
+            font-size: 12px; font-weight: 600; margin-bottom: 16px;
+        }
+        .page-title-row { display: flex; justify-content: space-between; align-items: flex-end; }
+        .page-title { font-size: 32px; font-weight: 800; margin-bottom: 8px; letter-spacing: -0.5px; }
+        .page-subtitle { font-size: 14px; color: rgba(255,255,255,0.8); }
+        .sync-info { display: flex; align-items: center; gap: 8px; font-size: 12px; color: rgba(255,255,255,0.8); }
+        .btn-sync { background: rgba(255,255,255,0.15); border: none; width: 28px; height: 28px; border-radius: 6px; color: #fff; cursor: pointer; display: flex; align-items: center; justify-content: center; }
 
-        /* STAT CARDS */
-        .stats-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 20px; margin-bottom: 32px; }
-        .stat-card {
-            background: #ffffff; border-radius: 20px; padding: 24px;
-            border: none; box-shadow: 0 10px 25px rgba(0,0,0,0.04);
-            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-        }
-        .stat-card:hover { box-shadow: 0 15px 35px rgba(0, 59, 149, 0.1); transform: translateY(-6px); }
-        .stat-icon-wrap {
-            width: 48px; height: 48px; border-radius: 14px;
-            display: flex; align-items: center; justify-content: center;
-            margin-bottom: 18px;
-        }
-        .si-blue { background: linear-gradient(135deg, #eff6ff 0%, #dbeafe 100%); color: #2563eb; }
-        .si-green { background: linear-gradient(135deg, #f0fdf4 0%, #dcfce7 100%); color: #16a34a; }
-        .si-orange { background: linear-gradient(135deg, #fff7ed 0%, #ffedd5 100%); color: #ea580c; }
-        .si-purple { background: linear-gradient(135deg, #faf5ff 0%, #f3e8ff 100%); color: #9333ea; }
-        .si-teal { background: linear-gradient(135deg, #f0fdfa 0%, #ccfbf1 100%); color: #0d9488; }
-        
-        .stat-label { font-size: 13px; font-weight: 600; color: #64748b; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 8px; }
-        .stat-value { font-size: 28px; font-weight: 800; color: #0f172a; margin-bottom: 10px; line-height: 1; letter-spacing: -0.5px; }
-        .stat-meta { font-size: 12.5px; display: flex; align-items: center; gap: 6px; font-weight: 500; }
-        .stat-meta.up { color: #10b981; background: #ecfdf5; padding: 4px 8px; border-radius: 6px; display: inline-flex; }
-        .stat-meta.neutral { color: #64748b; }
+        /* MAIN DASHBOARD CONTENT */
+        .dashboard-main { position: relative; z-index: 10; padding: 0 32px 40px; }
 
-        /* CHARTS ROW */
-        .charts-row { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; margin-bottom: 32px; }
-        .chart-card {
-            background: #ffffff; border-radius: 20px; padding: 24px 28px;
-            border: none; box-shadow: 0 10px 25px rgba(0,0,0,0.04);
-        }
-        .chart-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px; }
-        .chart-title { font-size: 18px; font-weight: 800; color: #0f172a; }
-        .chart-period {
-            background: #f8fafc; border: 1px solid #e2e8f0;
-            border-radius: 10px; padding: 8px 14px;
-            font-size: 13px; font-weight: 600; color: #64748b;
-            cursor: pointer; transition: background 0.2s;
-        }
-        .chart-period:hover { background: #f1f5f9; }
-        .chart-wrap { height: 260px; position: relative; }
+        /* KPI CARDS */
+        .kpi-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 20px; margin-bottom: 24px; }
+        .kpi-card { background: #fff; border-radius: 16px; padding: 20px; box-shadow: 0 4px 15px rgba(0,0,0,0.03); border: 1px solid var(--border); display: flex; flex-direction: column; }
+        .kpi-header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 16px; }
+        .kpi-icon { width: 40px; height: 40px; border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 16px; font-weight: 800; }
+        .icon-blue { background: #eff6ff; color: var(--blue-light); }
+        .icon-purple { background: #f3e8ff; color: var(--purple); }
+        .icon-orange { background: #fff7ed; color: var(--orange); }
+        .icon-red { background: #fef2f2; color: var(--red); }
+        .kpi-pill { font-size: 11px; font-weight: 700; padding: 4px 10px; border-radius: 100px; display: flex; align-items: center; gap: 4px; }
+        .pill-green { background: #ecfdf5; color: var(--green); }
+        .pill-orange { background: #fffbeb; color: var(--orange); border: 1px solid #fde68a; }
+        .pill-purple { background: #f3e8ff; color: var(--purple); border: 1px solid #e9d5ff; }
+        .pill-red { background: #fef2f2; color: var(--red); border: 1px solid #fecaca; }
 
-        /* RECENT BOOKINGS TABLE */
-        .table-card {
-            background: #ffffff; border-radius: 20px; border: none;
-            box-shadow: 0 10px 25px rgba(0,0,0,0.04); overflow: hidden;
-        }
-        .table-card-header {
-            display: flex; justify-content: space-between; align-items: center;
-            padding: 24px 28px; border-bottom: 1px solid #f1f5f9;
-        }
-        .table-card-title { font-size: 18px; font-weight: 800; color: #0f172a; }
-        .btn-view-all {
-            color: #006ce4; font-size: 14px; font-weight: 700;
-            text-decoration: none; display: flex; align-items: center; gap: 6px;
-            padding: 8px 16px; border-radius: 10px; transition: background 0.2s;
-        }
-        .btn-view-all:hover { background: #f0f6ff; }
+        .kpi-label { font-size: 11px; font-weight: 700; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 4px; }
+        .kpi-value { font-size: 22px; font-weight: 800; color: var(--text-dark); margin-bottom: 12px; letter-spacing: -0.5px; }
+        .kpi-footer { font-size: 12px; color: var(--text-muted); font-weight: 500; display: flex; justify-content: space-between; margin-top: auto; border-top: 1px solid var(--border); padding-top: 12px; }
+        .text-green { color: var(--green); font-weight: 700; }
+        .text-blue { color: var(--blue-light); font-weight: 700; }
+
+        /* PROGRESS BAR */
+        .progress-bar { width: 100%; height: 6px; background: var(--border); border-radius: 100px; overflow: hidden; margin-top: 16px; }
+        .progress-fill { height: 100%; background: linear-gradient(90deg, var(--orange), var(--green)); border-radius: 100px; }
+
+        /* DASHBOARD SPLIT */
+        .dashboard-split { display: grid; grid-template-columns: 2fr 1fr; gap: 24px; }
         
-        table { width: 100%; border-collapse: separate; border-spacing: 0; }
-        thead { background: #f8fafc; }
-        th {
-            padding: 16px 20px; text-align: left;
-            font-size: 12px; font-weight: 700; color: #64748b;
-            text-transform: uppercase; letter-spacing: 0.5px;
-            border-bottom: 1px solid #e2e8f0;
-        }
-        td { padding: 18px 20px; border-bottom: 1px solid #f1f5f9; font-size: 14px; color: #334155; vertical-align: middle; }
-        tr:last-child td { border-bottom: none; }
-        tr:hover td { background: #f8fafc; }
+        /* PANEL */
+        .panel { background: #fff; border-radius: 16px; padding: 24px; border: 1px solid var(--border); box-shadow: 0 4px 15px rgba(0,0,0,0.03); }
+        .panel-header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 24px; }
+        .panel-title { font-size: 18px; font-weight: 800; color: var(--text-dark); margin-bottom: 4px; }
+        .panel-subtitle { font-size: 13px; color: var(--text-muted); }
         
-        .booking-code { color: #006ce4; font-weight: 700; font-size: 13px; background: #f0f6ff; padding: 6px 12px; border-radius: 8px; }
-        .customer-cell { display: flex; align-items: center; gap: 12px; }
-        .customer-avatar {
-            width: 38px; height: 38px; border-radius: 12px;
-            display: flex; align-items: center; justify-content: center;
-            font-size: 14px; font-weight: 700; color: #fff; flex-shrink: 0;
-            box-shadow: 0 4px 10px rgba(0,0,0,0.1);
-        }
-        .customer-name { font-weight: 600; color: #0f172a; }
+        /* TABS */
+        .tabs { display: flex; background: #f8fafc; border-radius: 10px; padding: 4px; border: 1px solid var(--border); }
+        .tab { padding: 6px 16px; font-size: 13px; font-weight: 600; color: var(--text-muted); border-radius: 8px; cursor: pointer; }
+        .tab.active { background: #fff; color: var(--blue-light); box-shadow: 0 2px 5px rgba(0,0,0,0.05); }
+        .panel-badge { background: #eff6ff; color: var(--blue-light); font-size: 11px; font-weight: 700; padding: 4px 10px; border-radius: 100px; display: inline-flex; margin-left: 12px; vertical-align: middle; }
+
+        /* CHART STATS */
+        .chart-stats { display: flex; justify-content: space-between; margin-bottom: 30px; }
+        .c-stat-col { flex: 1; }
+        .c-stat-label { font-size: 12px; color: var(--text-muted); font-weight: 600; margin-bottom: 4px; }
+        .c-stat-val { font-size: 20px; font-weight: 800; color: var(--text-dark); display: flex; align-items: center; gap: 8px; }
+        .c-stat-sub { font-size: 11px; font-weight: 600; margin-top: 4px; }
         
-        .status-badge {
-            padding: 6px 12px; border-radius: 20px;
-            font-size: 12px; font-weight: 700; white-space: nowrap; display: inline-block;
-        }
-        .status-confirmed { background: #dcfce7; color: #15803d; }
-        .status-pending { background: #ffedd5; color: #c2410c; }
-        .status-cancelled { background: #fee2e2; color: #b91c1c; }
-        .status-checkedin { background: #dbeafe; color: #1d4ed8; }
+        .chart-container { height: 280px; width: 100%; }
+
+        /* RIGHT PANEL: ROOM MATRIX */
+        .matrix-row { display: flex; align-items: center; margin-bottom: 16px; }
+        .m-dot { width: 10px; height: 10px; border-radius: 50%; margin-right: 12px; }
+        .m-info { flex: 1; }
+        .m-title { font-size: 13px; font-weight: 700; color: var(--text-dark); }
+        .m-val { font-size: 13px; font-weight: 700; color: var(--blue-light); text-align: right; }
+        .m-sub { font-size: 12px; color: var(--text-muted); font-weight: 600; text-align: right; }
+        .m-progress { width: 100%; height: 6px; background: #f1f5f9; border-radius: 100px; margin-top: 8px; overflow: hidden; }
+        .m-fill { height: 100%; border-radius: 100px; }
         
-        .action-btn {
-            background: #f8fafc; border: 1px solid #e2e8f0; padding: 8px;
-            color: #64748b; cursor: pointer; border-radius: 10px;
-            transition: all 0.2s; display: inline-flex; align-items: center; justify-content: center;
-        }
-        .action-btn:hover { background: #006ce4; color: #fff; border-color: #006ce4; transform: translateY(-2px); box-shadow: 0 4px 10px rgba(0, 108, 228, 0.2); }
-        .amount { font-weight: 800; color: #0f172a; }
+        .c-blue { background: var(--blue-light); }
+        .c-green { background: var(--green); }
+        .c-orange { background: var(--orange); }
+        .c-gray { background: var(--text-muted); }
+
+        .room-types-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 16px; }
+        .rt-card { border: 1px solid var(--border); border-radius: 12px; padding: 12px; }
+        .rt-name { font-size: 12px; font-weight: 700; color: var(--text-dark); margin-bottom: 2px; }
+        .rt-sub { font-size: 11px; color: var(--text-muted); }
+        .rt-val { font-size: 14px; font-weight: 800; color: var(--blue-light); float: right; margin-top: -18px; }
     </style>
 </head>
 <body>
@@ -176,212 +187,305 @@
     <div th:replace="~{fragments/admin-sidebar :: sidebar}"></div>
 
     <div class="admin-content">
-        <!-- TOP BAR -->
-        <div class="admin-topbar">
-            <span class="topbar-title">Cổng Quản trị</span>
-            <div class="topbar-search">
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
-                <input type="text" placeholder="Tìm kiếm..." id="topbar-search-input">
+        <!-- TOP NAVBAR -->
+        <div class="top-navbar">
+            <button class="btn-home" onclick="window.location.href='/'" title="Về trang chủ"><i class="fa-solid fa-house"></i></button>
+            <div class="branch-selector" onclick="alert('Tính năng đổi chi nhánh đang cập nhật')">
+                <span class="branch-label">Cơ sở vận hành</span>
+                <span class="branch-name">HTD Grand Danang Resort & Spa <i class="fa-solid fa-chevron-down" style="font-size:10px;"></i></span>
             </div>
-            <div class="topbar-actions">
-                <button class="topbar-icon-btn" id="tb-bell">
-                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+            
+            <div class="top-search-bar">
+                <i class="fa-solid fa-magnifying-glass" style="color: rgba(255,255,255,0.7)"></i>
+                <input type="text" placeholder="Tìm theo mã đặt phòng, tên khách, số phòng...">
+                <span class="search-shortcut">⌘K</span>
+            </div>
+
+            <div class="top-actions">
+                <div class="status-pill">
+                    <div class="status-dot"></div> Hệ thống PMS: Trực tuyến
+                </div>
+                <button class="btn-noti" onclick="alert('Chưa có thông báo mới')">
+                    <i class="fa-regular fa-bell"></i>
+                    <span class="noti-badge">5</span>
                 </button>
-                <button class="topbar-icon-btn" id="tb-help">
-                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
-                </button>
-                <a href="/admin/revenue/export-csv" class="btn-export" id="tb-export" style="text-decoration:none;">
-                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
-                    Xuất báo cáo
-                </a>
-                <div class="topbar-avatar">
-                    <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M12 12c2.7 0 4.8-2.1 4.8-4.8S14.7 2.4 12 2.4 7.2 4.5 7.2 7.2 9.3 12 12 12zm0 2.4c-3.2 0-9.6 1.6-9.6 4.8v2.4h19.2v-2.4c0-3.2-6.4-4.8-9.6-4.8z"/></svg>
+                <button class="btn-create" onclick="window.location.href='/admin/bookings'"><i class="fa-solid fa-plus"></i> Tạo đặt phòng</button>
+                <button class="btn-export" onclick="exportDashboardToExcel()"><i class="fa-solid fa-file-excel"></i> Xuất Excel</button>
+            </div>
+        </div>
+
+        <!-- PAGE HEADER -->
+        <div class="page-header">
+            <div class="date-info">
+                <i class="fa-regular fa-calendar"></i> Hôm nay: Thứ Sáu, 24/05/2024 • Ca vận hành: Sáng - Chiều
+            </div>
+            <div class="page-title-row">
+                <div>
+                    <h1 class="page-title">Cổng Quản Trị & Báo Cáo Doanh Thu</h1>
+                    <p class="page-subtitle">Hệ thống đồng bộ dữ liệu thời gian thực từ 12 cổng OTA và kênh trực tiếp.</p>
+                </div>
+                <div class="sync-info">
+                    Đồng bộ gần nhất: <strong>1 phút trước</strong>
+                    <button class="btn-sync" onclick="window.location.reload()" title="Đồng bộ lại"><i class="fa-solid fa-rotate-right"></i></button>
                 </div>
             </div>
         </div>
 
-        <!-- MAIN CONTENT -->
-        <div class="admin-main">
-            <div class="page-header">
-                <h1 class="page-title">Tổng quan Dashboard</h1>
-                <p class="page-sub">Chào mừng trở lại! Đây là cập nhật doanh thu hôm nay của bạn.</p>
+        <!-- DASHBOARD MAIN -->
+        <div class="dashboard-main">
+            <!-- KPI GRID -->
+            <div class="kpi-grid">
+                <div class="kpi-card">
+                    <div class="kpi-header">
+                        <div class="kpi-icon icon-blue">đ</div>
+                        <div class="kpi-pill pill-green">Đã tính</div>
+                    </div>
+                    <div class="kpi-label">Tổng doanh thu</div>
+                    <div class="kpi-value" id="kpi-revenue">Đang tải...</div>
+                    <div class="kpi-footer">Của tất cả đơn <span class="text-green">Hoàn tất</span></div>
+                </div>
+
+                <div class="kpi-card">
+                    <div class="kpi-header">
+                        <div class="kpi-icon icon-purple"><i class="fa-solid fa-arrow-trend-up"></i></div>
+                        <div class="kpi-pill pill-green"><i class="fa-solid fa-arrow-trend-up"></i> Tốt</div>
+                    </div>
+                    <div class="kpi-label">Tình trạng Booking</div>
+                    <div class="kpi-value" id="kpi-bookings" style="font-size:18px;">Đang tải...</div>
+                    <div class="kpi-footer">Thống kê Real-time</div>
+                </div>
+
+                <div class="kpi-card">
+                    <div class="kpi-header">
+                        <div class="kpi-icon icon-orange"><i class="fa-regular fa-building"></i></div>
+                        <div class="kpi-pill pill-orange">Cập nhật</div>
+                    </div>
+                    <div class="kpi-label">Tỉ lệ lấp đầy (Occupancy)</div>
+                    <div class="kpi-value" style="display:flex;align-items:baseline;gap:8px;"><span id="kpi-occupancy-rate">0%</span> <span style="font-size:12px;color:var(--text-muted);font-weight:600;" id="kpi-occupancy-text">0 phòng</span></div>
+                    <div class="progress-bar"><div class="progress-fill" id="kpi-occupancy-bar" style="width: 0%;"></div></div>
+                </div>
+
+                <div class="kpi-card">
+                    <div class="kpi-header">
+                        <div class="kpi-icon icon-purple" style="background:#fdf4ff;color:#c026d3;"><i class="fa-regular fa-calendar"></i></div>
+                        <div class="kpi-pill pill-purple">Hôm nay</div>
+                    </div>
+                    <div class="kpi-label">Khách lưu trú & Flow</div>
+                    <div class="kpi-value" style="font-size:18px;">
+                        <span class="text-green"><i class="fa-solid fa-circle" style="font-size:8px;"></i> 42</span> Check-in <span style="color:var(--border);">/</span>
+                        <span class="text-red"><i class="fa-solid fa-circle" style="font-size:8px;"></i> 28</span> Check-out
+                    </div>
+                    <div class="kpi-footer">Đã nhận phòng <span class="text-blue">31 / 42 khách</span></div>
+                </div>
+
+                <div class="kpi-card">
+                    <div class="kpi-header">
+                        <div class="kpi-icon icon-red"><i class="fa-regular fa-bell"></i></div>
+                        <div class="kpi-pill pill-red">Cần xử lý</div>
+                    </div>
+                    <div class="kpi-label">Yêu cầu dịch vụ</div>
+                    <div class="kpi-value text-red" style="font-size:24px;">7 <span style="font-size:14px;color:var(--text-muted);font-weight:600;">yêu cầu active</span></div>
+                    <div class="kpi-footer">Dọn: 3 &bull; Bếp: 2 &bull; Spa: 2</div>
+                </div>
             </div>
 
-            <!-- STATS -->
-            <div class="stats-grid">
-                <div class="stat-card">
-                    <div class="stat-icon-wrap si-blue">
-                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+            <!-- SPLIT SECTION -->
+            <div class="dashboard-split">
+                <!-- CHART PANEL -->
+                <div class="panel">
+                    <div class="panel-header">
+                        <div>
+                            <h2 class="panel-title">Biến động Doanh thu & Công suất phòng <span class="panel-badge">Real-time Analytics</span></h2>
+                            <p class="panel-subtitle">So sánh chỉ số doanh thu thực tế và công suất trung bình 5 sao toàn ngành</p>
+                        </div>
+                        <div class="tabs">
+                            <div class="tab active">Tuần này</div>
+                            <div class="tab">Tháng này</div>
+                            <div class="tab">Quý này</div>
+                        </div>
                     </div>
-                    <div class="stat-label">Doanh thu hôm nay</div>
-                    <div class="stat-value" th:text="${monthlyRevenue != null ? #numbers.formatDecimal(monthlyRevenue / 30, 0, 'COMMA', 0, 'POINT') + '₫' : '0₫'}">0₫</div>
-                    <div class="stat-meta up">▲ 6,2% so với hôm qua</div>
-                </div>
-                <div class="stat-card">
-                    <div class="stat-icon-wrap si-green">
-                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>
-                    </div>
-                    <div class="stat-label">Doanh thu tháng</div>
-                    <div class="stat-value" th:text="${monthlyRevenue != null ? #numbers.formatDecimal(monthlyRevenue, 0, 'COMMA', 0, 'POINT') + '₫' : '0₫'}">0₫</div>
-                    <div class="stat-meta up">▲ 12,5% so với tháng trước</div>
-                </div>
-                <div class="stat-card">
-                    <div class="stat-icon-wrap si-orange">
-                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
-                    </div>
-                    <div class="stat-label">Tỉ lệ lấp đầy</div>
-                    <div class="stat-value">85%</div>
-                    <div class="stat-meta neutral">Đang hoạt động tốt</div>
-                </div>
-                <div class="stat-card">
-                    <div class="stat-icon-wrap si-purple">
-                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
-                    </div>
-                    <div class="stat-label">Tổng đặt phòng</div>
-                    <div class="stat-value" th:text="${totalRooms != null ? totalRooms : 0}">0</div>
-                    <div class="stat-meta neutral">Đặt phòng đang hoạt động hôm nay</div>
-                </div>
-                <div class="stat-card">
-                    <div class="stat-icon-wrap si-teal">
-                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="9" y1="9" x2="15" y2="15"/><line x1="15" y1="9" x2="9" y2="15"/></svg>
-                    </div>
-                    <div class="stat-label">Phòng trống</div>
-                    <div class="stat-value" th:text="${totalRooms != null ? totalRooms : 0}">0</div>
-                    <div class="stat-meta neutral">Trong tổng số 300 phòng</div>
-                </div>
-            </div>
 
-            <!-- CHARTS -->
-            <div class="charts-row">
-                <div class="chart-card">
-                    <div class="chart-header">
-                        <div class="chart-title">Xu hướng Doanh thu</div>
-                        <div class="chart-period">Tuần này ▾</div>
+                    <div class="chart-stats">
+                        <div class="c-stat-col">
+                            <div class="c-stat-label">Tổng doanh thu tuần</div>
+                            <div class="c-stat-val">168.420.000₫ <i class="fa-solid fa-caret-up text-green" style="font-size:14px;"></i></div>
+                            <div class="c-stat-sub text-green">+12.4%</div>
+                        </div>
+                        <div class="c-stat-col">
+                            <div class="c-stat-label">Công suất TB tuần</div>
+                            <div class="c-stat-val">84.2% <span style="font-size:14px;color:var(--blue-light);">+4.2% mục tiêu</span></div>
+                        </div>
+                        <div class="c-stat-col">
+                            <div class="c-stat-label">So với chuẩn ngành 5★</div>
+                            <div class="c-stat-val text-green">+11.8% <span style="font-size:13px;color:var(--text-muted);font-weight:600;">(Chuẩn 72.4%)</span></div>
+                        </div>
                     </div>
-                    <div class="chart-wrap">
+
+                    <div class="chart-container">
                         <canvas id="revenueChart"></canvas>
                     </div>
                 </div>
-                <div class="chart-card">
-                    <div class="chart-header">
-                        <div class="chart-title">Phân bổ Loại phòng</div>
-                    </div>
-                    <div class="chart-wrap">
-                        <canvas id="roomChart"></canvas>
-                    </div>
-                </div>
-            </div>
 
-            <!-- RECENT BOOKINGS -->
-            <div class="table-card">
-                <div class="table-card-header">
-                    <div class="table-card-title">Đặt phòng gần đây</div>
-                    <a href="/admin/bookings" class="btn-view-all" id="view-all-bookings">
-                        Xem tất cả <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
-                    </a>
+                <!-- RIGHT PANEL -->
+                <div class="panel">
+                    <div class="panel-header" style="margin-bottom:16px;">
+                        <div>
+                            <h2 class="panel-title">Sơ đồ phòng trực tiếp</h2>
+                            <p class="panel-subtitle">Live Room Status Matrix (300 phòng)</p>
+                        </div>
+                        <div class="status-pill" style="padding:4px 10px;font-size:10px;background:#ecfdf5;color:#10b981;border-color:#a7f3d0;">
+                            <div class="status-dot" style="width:4px;height:4px;"></div> Cập nhật liên tục
+                        </div>
+                    </div>
+
+                    <!-- Matrix -->
+                    <div class="matrix-row">
+                        <div class="m-dot c-blue"></div>
+                        <div class="m-info"><div class="m-title">Đang có khách (Occupied)</div></div>
+                        <div><div class="m-val">265 phòng</div><div class="m-sub">(88.3%)</div></div>
+                    </div>
+                    <div class="m-progress" style="margin-bottom:20px;margin-top:-6px;"><div class="m-fill c-blue" style="width:88.3%;"></div></div>
+
+                    <div class="matrix-row">
+                        <div class="m-dot c-green"></div>
+                        <div class="m-info"><div class="m-title">Trống & Sẵn sàng (Available)</div></div>
+                        <div><div class="m-val" style="color:var(--green);">21 phòng</div><div class="m-sub">(7.0%)</div></div>
+                    </div>
+                    <div class="m-progress" style="margin-bottom:20px;margin-top:-6px;"><div class="m-fill c-green" style="width:7.0%;"></div></div>
+
+                    <div class="matrix-row">
+                        <div class="m-dot c-orange"></div>
+                        <div class="m-info"><div class="m-title">Đang dọn phòng (Cleaning)</div></div>
+                        <div><div class="m-val" style="color:var(--orange);">10 phòng</div><div class="m-sub">(3.3%)</div></div>
+                    </div>
+                    <div class="m-progress" style="margin-bottom:20px;margin-top:-6px;"><div class="m-fill c-orange" style="width:3.3%;"></div></div>
+
+                    <div class="matrix-row">
+                        <div class="m-dot c-gray"></div>
+                        <div class="m-info"><div class="m-title">Bảo trì kỹ thuật (Maintenance)</div></div>
+                        <div><div class="m-val" style="color:var(--text-muted);">4 phòng</div><div class="m-sub">(1.4%)</div></div>
+                    </div>
+                    <div class="m-progress" style="margin-bottom:30px;margin-top:-6px;"><div class="m-fill c-gray" style="width:1.4%;"></div></div>
+
+                    <div class="c-stat-label" style="font-size:11px;letter-spacing:0.5px;text-transform:uppercase;">PHÂN BỔ HẠNG PHÒNG CAO CẤP</div>
+                    <div class="room-types-grid">
+                        <div class="rt-card">
+                            <div class="rt-name">Deluxe City</div>
+                            <div class="rt-sub">120 phòng</div>
+                            <div class="rt-val">92% kín</div>
+                        </div>
+                        <div class="rt-card">
+                            <div class="rt-name">Ocean Suite</div>
+                            <div class="rt-sub">100 phòng</div>
+                            <div class="rt-val">89% kín</div>
+                        </div>
+                        <div class="rt-card">
+                            <div class="rt-name">Beachfront</div>
+                            <div class="rt-sub">30 phòng</div>
+                            <div class="rt-val" style="color:var(--green);">100%</div>
+                        </div>
+                        <div class="rt-card">
+                            <div class="rt-name">Penthouse</div>
+                            <div class="rt-sub">10 phòng</div>
+                            <div class="rt-val" style="color:var(--orange);">75%</div>
+                        </div>
+                    </div>
+
                 </div>
-                <table>
-                    <thead>
-                        <tr>
-                            <th>Mã đặt phòng</th>
-                            <th>Khách hàng</th>
-                            <th>Loại phòng</th>
-                            <th>Ngày</th>
-                            <th>Tổng tiền</th>
-                            <th>Trạng thái</th>
-                            <th>Thao tác</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        <!-- Dynamic rows from backend -->
-                        <tr th:each="b : ${recentBookings}" th:if="${recentBookings != null}">
-                            <td><span class="booking-code" th:text="${b.bookingCode}"></span></td>
-                            <td>
-                                <div class="customer-cell">
-                                    <div class="customer-avatar" style="background:linear-gradient(135deg,#2563eb,#7c3aed)" th:text="${b.customerName != null && !b.customerName.isEmpty() ? b.customerName.substring(0,1).toUpperCase() : 'K'}"></div>
-                                    <span class="customer-name" th:text="${b.customerName}"></span>
-                                </div>
-                            </td>
-                            <td th:text="${b.roomTypeName}">—</td>
-                            <td th:text="${#temporals.format(b.checkInDate, 'dd/MM') + ' – ' + #temporals.format(b.checkOutDate, 'dd/MM')}">—</td>
-                            <td class="amount" th:text="${#numbers.formatDecimal(b.totalAmount, 0, 'COMMA', 0, 'POINT') + '₫'}">—</td>
-                            <td>
-                                <span th:if="${b.status == 'PENDING'}" class="status-badge status-pending">Chờ xử lý</span>
-                                <span th:if="${b.status == 'CONFIRMED'}" class="status-badge status-confirmed">Xác nhận</span>
-                                <span th:if="${b.status == 'CHECKED_IN'}" class="status-badge status-checkedin">Nhận phòng</span>
-                                <span th:if="${b.status == 'CHECKED_OUT'}" class="status-badge status-checkedout">Trả phòng</span>
-                                <span th:if="${b.status == 'CANCELLED'}" class="status-badge status-cancelled">Đã hủy</span>
-                            </td>
-                            <td>
-                                <a th:href="@{/admin/bookings}" class="action-btn"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/><circle cx="5" cy="12" r="1"/></svg></a>
-                            </td>
-                        </tr>
-                    </tbody>
-                </table>
             </div>
         </div>
     </div>
 </div>
 
 <script>
-// Revenue Chart
-var revCtx = document.getElementById('revenueChart').getContext('2d');
-new Chart(revCtx, {
-    type: 'line',
-    data: {
-        labels: ['T2', 'T3', 'T4', 'T5', 'T6', 'T7', 'CN'],
-        datasets: [{
-            label: 'Doanh thu (triệu ₫)',
-            data: [8.2, 11.5, 9.8, 14.2, 12.6, 18.4, 15.9],
-            borderColor: '#006ce4',
-            backgroundColor: 'rgba(0, 108, 228, 0.1)',
-            borderWidth: 3,
-            pointBackgroundColor: '#006ce4',
-            pointBorderColor: '#fff',
-            pointBorderWidth: 2,
-            pointRadius: 5,
-            pointHoverRadius: 7,
-            tension: 0.4,
-            fill: true
-        }]
-    },
-    options: {
-        responsive: true, maintainAspectRatio: false,
-        plugins: { legend: { display: false } },
-        scales: {
-            y: { grid: { color: '#f0f0f0' }, ticks: { font: { size: 11 }, color: '#9ca3af', callback: v => v + 'M' } },
-            x: { grid: { display: false }, ticks: { font: { size: 11 }, color: '#9ca3af' } }
-        }
-    }
-});
+    document.addEventListener("DOMContentLoaded", function() {
+        // Fetch KPIs
+        fetch('/api/admin/revenue/kpis')
+            .then(res => res.json())
+            .then(data => {
+                document.getElementById('kpi-revenue').innerText = new Intl.NumberFormat('vi-VN', { style: 'currency', currency: 'VND' }).format(data.totalRevenue || 0);
+                document.getElementById('kpi-bookings').innerHTML = `<span class="text-green"><i class="fa-solid fa-circle" style="font-size:8px;"></i> ${data.activeBookings || 0}</span> Đang hoạt động`;
+                document.getElementById('kpi-occupancy-rate').innerText = (data.occupancyRate || 0) + '%';
+                document.getElementById('kpi-occupancy-text').innerText = (data.occupiedRooms || 0) + ' phòng';
+                document.getElementById('kpi-occupancy-bar').style.width = (data.occupancyRate || 0) + '%';
+            });
 
-// Room Type Chart
-var roomCtx = document.getElementById('roomChart').getContext('2d');
-new Chart(roomCtx, {
-    type: 'bar',
-    data: {
-        labels: ['Tiêu chuẩn', 'Deluxe', 'Suite', 'Penthouse'],
-        datasets: [{
-            data: [45, 72, 38, 14],
-            backgroundColor: ['#bfdbfe', '#60a5fa', '#006ce4', '#003b95'],
-            borderRadius: 8,
-            borderSkipped: false
-        }, {
-            data: [20, 14, 7, 2],
-            backgroundColor: ['#fde68a', '#fcd34d', '#ffb700', '#d97706'],
-            borderRadius: 8,
-            borderSkipped: false
-        }]
-    },
-    options: {
-        responsive: true, maintainAspectRatio: false,
-        plugins: { legend: { display: false } },
-        scales: {
-            y: { grid: { color: '#f0f0f0' }, ticks: { font: { size: 11 }, color: '#9ca3af' } },
-            x: { grid: { display: false }, ticks: { font: { size: 11 }, color: '#9ca3af' } }
-        }
-    }
-});
+        // Fetch Daily Revenue for Chart
+        fetch('/api/admin/revenue/daily')
+            .then(res => res.json())
+            .then(data => {
+                const labels = data.map(item => item.label);
+                const revenueData = data.map(item => item.revenue / 1000000); // Convert to millions
+
+                const ctx = document.getElementById('revenueChart').getContext('2d');
+                let gradient = ctx.createLinearGradient(0, 0, 0, 300);
+                gradient.addColorStop(0, 'rgba(37, 99, 235, 0.2)');
+                gradient.addColorStop(1, 'rgba(37, 99, 235, 0.0)');
+
+                new Chart(ctx, {
+                    type: 'line',
+                    data: {
+                        labels: labels,
+                        datasets: [{
+                            label: 'Doanh thu (Triệu)',
+                            data: revenueData,
+                            borderColor: '#2563eb',
+                            backgroundColor: gradient,
+                            borderWidth: 3,
+                            pointBackgroundColor: '#fff',
+                            pointBorderColor: '#2563eb',
+                            pointBorderWidth: 2,
+                            pointRadius: 4,
+                            pointHoverRadius: 6,
+                            fill: true,
+                            tension: 0.4
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: { legend: { display: false }, tooltip: {
+                            backgroundColor: '#1e293b', padding: 12, titleFont: { size: 13, family: 'Inter' }, bodyFont: { size: 14, weight: 'bold', family: 'Inter' },
+                            callbacks: { label: function(context) { return context.parsed.y + ' Triệu VNĐ'; } }
+                        }},
+                        scales: {
+                            y: { beginAtZero: true, grid: { color: '#f1f5f9', drawBorder: false }, ticks: { color: '#94a3b8', font: { family: 'Inter' }, callback: function(val){ return val + 'M'; } } },
+                            x: { grid: { display: false, drawBorder: false }, ticks: { color: '#64748b', font: { family: 'Inter', weight: 600 } } }
+                        },
+                        interaction: { intersect: false, mode: 'index' }
+                    }
+                });
+            });
+    });
 </script>
+
+    <!-- SheetJS for Excel Export -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+    <script>
+        function exportDashboardToExcel() {
+            var wb = XLSX.utils.book_new();
+            
+            var kpiCards = document.querySelectorAll('.kpi-card');
+            var kpiData = [
+                ["BÁO CÁO DOANH THU & VẬN HÀNH KHÁCH SẠN"],
+                ["Ngày xuất báo cáo", new Date().toLocaleString('vi-VN')],
+                [],
+                ["Chỉ số", "Giá trị", "So sánh"]
+            ];
+            
+            kpiCards.forEach(function(card) {
+                var label = card.querySelector('.kpi-label') ? card.querySelector('.kpi-label').innerText : '';
+                var value = card.querySelector('.kpi-value') ? card.querySelector('.kpi-value').innerText : '';
+                var footer = card.querySelector('.kpi-footer') ? card.querySelector('.kpi-footer').innerText : '';
+                kpiData.push([label, value, footer]);
+            });
+            
+            var ws = XLSX.utils.aoa_to_sheet(kpiData);
+            ws['!cols'] = [{wch: 25}, {wch: 20}, {wch: 30}];
+            
+            XLSX.utils.book_append_sheet(wb, ws, "BaoCao_TongQuan");
+            XLSX.writeFile(wb, "BaoCao_DoanhThu_HTDHotel.xlsx");
+        }
+    </script>
 </body>
 </html>

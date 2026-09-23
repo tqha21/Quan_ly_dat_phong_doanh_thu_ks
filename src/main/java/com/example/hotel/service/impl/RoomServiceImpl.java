@@ -13,6 +13,11 @@ import org.springframework.transaction.annotation.Transactional;
 import java.util.List;
 import java.util.UUID;
 import java.util.stream.Collectors;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+import com.example.hotel.dto.RoomSearchRequest;
+import com.example.hotel.entity.Promotion;
+import com.example.hotel.repository.PromotionRepository;
 
 @Service
 @RequiredArgsConstructor
@@ -20,6 +25,7 @@ public class RoomServiceImpl implements RoomService {
 
     private final RoomRepository roomRepository;
     private final RoomTypeRepository roomTypeRepository;
+    private final PromotionRepository promotionRepository;
 
     @Override
     @Transactional(readOnly = true)
@@ -82,13 +88,74 @@ public class RoomServiceImpl implements RoomService {
 
     @Override
     @Transactional(readOnly = true)
-    public List<RoomDTO> searchAvailableRooms(java.time.LocalDate checkIn, java.time.LocalDate checkOut) {
+    public List<RoomDTO> searchAvailableRooms(java.time.LocalDate checkIn, java.time.LocalDate checkOut, int minCapacity) {
         if (checkIn == null || checkOut == null) return java.util.Collections.emptyList();
         if (checkOut.isBefore(checkIn) || checkOut.isEqual(checkIn)) {
             throw new IllegalArgumentException("Ngày trả phòng phải lớn hơn ngày nhận phòng");
         }
-        return roomRepository.findAvailableRooms(checkIn, checkOut)
+        return roomRepository.findAvailableRooms(checkIn, checkOut, minCapacity)
                 .stream().map(this::mapToDTO).collect(Collectors.toList());
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public Page<RoomDTO> searchAvailableRoomsWithFilters(RoomSearchRequest request, Pageable pageable) {
+        if (request.getCheckIn() == null || request.getCheckOut() == null) {
+            return Page.empty();
+        }
+        if (request.getCheckOut().isBefore(request.getCheckIn()) || request.getCheckOut().isEqual(request.getCheckIn())) {
+            throw new IllegalArgumentException("Ngày trả phòng phải lớn hơn ngày nhận phòng");
+        }
+
+        int totalGuests = (request.getAdults() != null ? request.getAdults() : 2) + 
+                          (request.getChildren() != null ? request.getChildren() : 0);
+        int roomsNeeded = (request.getRoomCount() != null && request.getRoomCount() > 0) ? request.getRoomCount() : 1;
+        int minCapacity = (int) Math.ceil((double) totalGuests / roomsNeeded);
+
+        Page<Room> roomPage = roomRepository.searchRoomsWithFilters(
+            request.getCheckIn(),
+            request.getCheckOut(),
+            minCapacity,
+            request.getRoomType(),
+            request.getDestination(),
+            request.getMinPrice(),
+            request.getMaxPrice(),
+            pageable
+        );
+
+        Promotion activePromotion = null;
+        if (request.getPromoCode() != null && !request.getPromoCode().trim().isEmpty()) {
+            // Dùng ngày checkIn để xem promo có hiệu lực không
+            activePromotion = promotionRepository.findActivePromotionByCodeAndDate(request.getPromoCode().trim(), request.getCheckIn())
+                    .orElse(null);
+        }
+
+        final Promotion promo = activePromotion; // effectively final
+        return roomPage.map(room -> {
+            RoomDTO dto = mapToDTO(room);
+            if (promo != null) {
+                java.math.BigDecimal originalPrice = dto.getPrice();
+                java.math.BigDecimal discount = java.math.BigDecimal.ZERO;
+                
+                if (promo.getDiscountPercentage() != null && promo.getDiscountPercentage().compareTo(java.math.BigDecimal.ZERO) > 0) {
+                    discount = originalPrice.multiply(promo.getDiscountPercentage()).divide(new java.math.BigDecimal("100"));
+                } else if (promo.getDiscountAmount() != null && promo.getDiscountAmount().compareTo(java.math.BigDecimal.ZERO) > 0) {
+                    discount = promo.getDiscountAmount();
+                }
+
+                if (discount.compareTo(originalPrice) > 0) {
+                    discount = originalPrice; // Không giảm quá giá gốc
+                }
+
+                if (discount.compareTo(java.math.BigDecimal.ZERO) > 0) {
+                    dto.setOriginalPrice(originalPrice);
+                    dto.setDiscountAmount(discount);
+                    dto.setPrice(originalPrice.subtract(discount));
+                    dto.setPromoMessage("🔥 Khuyến mãi: " + promo.getDescription());
+                }
+            }
+            return dto;
+        });
     }
 
     private RoomDTO mapToDTO(Room room) {
@@ -103,6 +170,7 @@ public class RoomServiceImpl implements RoomService {
         dto.setDescription(room.getDescription());
         dto.setStatus(room.getStatus());
         dto.setArea(room.getRoomType().getArea());
+        dto.setLocation(room.getLocation());
         
         if (room.getImages() != null && !room.getImages().isEmpty()) {
             dto.setImageUrls(room.getImages().stream().map(img -> img.getImageUrl()).collect(Collectors.toList()));

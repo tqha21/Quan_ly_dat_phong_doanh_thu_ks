@@ -11,7 +11,9 @@ import java.time.LocalDateTime;
 import java.util.List;
 
 @Entity
-@Table(name = "bookings")
+@Table(name = "bookings", indexes = {
+    @Index(name = "idx_booking_status_dates", columnList = "status, check_in_date, check_out_date")
+})
 @Getter
 @Setter
 @NoArgsConstructor
@@ -36,8 +38,14 @@ public class Booking {
     @Column(name = "total_amount", precision = 15, scale = 2)
     private BigDecimal totalAmount;
 
+    @Column(name = "discount_amount", precision = 15, scale = 2)
+    private BigDecimal discountAmount = BigDecimal.ZERO;
+
     @Column(length = 30)
     private String status = "PENDING"; // PENDING, CONFIRMED, CHECKED_IN, CHECKED_OUT, CANCELLED
+
+    @Column(name = "customer_address", length = 255)
+    private String customerAddress;
 
     @Column(length = 500)
     private String note;

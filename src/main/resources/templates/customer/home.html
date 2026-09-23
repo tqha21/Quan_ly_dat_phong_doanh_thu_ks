@@ -3,208 +3,386 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>HTD Hotel | Đặt phòng khách sạn trực tuyến</title>
+    <title>Trang Chủ | HTD Hotel</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
     <style>
-        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-        body { font-family: 'Inter', sans-serif; background: #fff; color: #1a2332; line-height: 1.5; }
-
-        /* ===== HERO ===== */
-        .hero-section {
-            position: relative;
-            height: 520px;
-            background: linear-gradient(135deg, #0f1f3d 0%, #1e3a6e 50%, #2563eb 100%);
-            display: flex; align-items: center;
-            overflow: hidden;
+        :root {
+            --primary: #006ce4;
+            --primary-hover: #0056b3;
+            --secondary: #ffb700;
+            --text-main: #1a2332;
+            --text-muted: #6b7280;
+            --bg-light: #f8faff;
+            --white: #ffffff;
+            --border: #e5e7eb;
         }
-        .hero-bg-img {
-            position: absolute; inset: 0;
-            background: url('https://images.unsplash.com/photo-1542314831-068cd1dbfeeb?w=1400&q=80') center/cover;
-            opacity: 0.35;
+
+        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+        body { font-family: 'Inter', sans-serif; background: var(--bg-light); color: var(--text-main); line-height: 1.6; overflow-x: hidden; }
+        a { text-decoration: none; color: inherit; }
+
+        /* HERO SECTION */
+        .hero {
+            position: relative;
+            height: 65vh;
+            min-height: 550px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: url('https://images.unsplash.com/photo-1542314831-068cd1dbfeeb?w=1920&q=80') center/cover no-repeat;
+            color: var(--white);
+            padding-top: 60px; /* Offset for navbar */
+        }
+        .hero::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(135deg, rgba(10,20,40,0.85) 0%, rgba(10,20,40,0.5) 100%);
         }
         .hero-content {
-            position: relative; z-index: 2;
-            max-width: 1200px; margin: 0 auto; padding: 0 24px;
+            position: relative;
+            z-index: 1;
+            text-align: center;
             width: 100%;
+            max-width: 1100px;
+            padding: 0 24px;
+        }
+        .hero-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            background: rgba(255,255,255,0.1);
+            border: 1px solid rgba(255,255,255,0.2);
+            padding: 6px 16px;
+            border-radius: 100px;
+            font-size: 14px;
+            font-weight: 500;
+            margin-bottom: 24px;
+            backdrop-filter: blur(4px);
+            animation: fadeInDown 1s ease;
+        }
+        .hero-pill-dot {
+            width: 8px; height: 8px; background: #22c55e; border-radius: 50%;
+            box-shadow: 0 0 10px #22c55e;
         }
         .hero-title {
-            font-size: 48px; font-weight: 800; color: #fff;
-            line-height: 1.15; margin-bottom: 12px;
+            font-size: 64px;
+            font-weight: 800;
+            line-height: 1.2;
+            margin-bottom: 24px;
             letter-spacing: -1px;
+            animation: fadeInUp 1s ease 0.2s both;
         }
-        .hero-sub { font-size: 18px; color: rgba(255,255,255,0.8); margin-bottom: 36px; }
+        .hero-title .highlight {
+            color: #ffd250;
+            position: relative;
+        }
+        .hero-subtitle {
+            font-size: 20px;
+            font-weight: 400;
+            color: rgba(255,255,255,0.9);
+            max-width: 700px;
+            margin: 0 auto 50px;
+            animation: fadeInUp 1s ease 0.4s both;
+        }
 
-        /* ===== SEARCH BOX ===== */
-        .search-box {
-            background: #fff;
-            border-radius: 16px;
-            padding: 20px 24px;
-            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
-            display: flex; gap: 12px; align-items: flex-end;
+        /* SEARCH BAR */
+        .search-container {
+            background: var(--white);
+            padding: 12px;
+            border-radius: 100px;
+            display: flex;
+            align-items: center;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.2);
+            animation: fadeInUp 1s ease 0.6s both;
+            margin: 0 auto;
+            max-width: 900px;
+            color: var(--text-main);
         }
-        .search-field { flex: 1; }
-        .search-field label { display: block; font-size: 12px; font-weight: 600; color: #6b7280; margin-bottom: 6px; text-transform: uppercase; letter-spacing: 0.5px; }
-        .search-input-wrap {
-            display: flex; align-items: center; gap: 10px;
-            border: 1.5px solid #e5e7eb;
-            border-radius: 10px; padding: 10px 14px;
-            background: #fff; transition: border-color 0.2s;
+        .search-item {
+            flex: 1;
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            padding: 12px 24px;
+            border-right: 1px solid var(--border);
         }
-        .search-input-wrap:focus-within { border-color: #2563eb; box-shadow: 0 0 0 3px rgba(37,99,235,0.1); }
-        .search-input-wrap svg { color: #9ca3af; flex-shrink: 0; }
-        .search-input-wrap input {
-            border: none; outline: none; width: 100%;
-            font-size: 14px; font-weight: 500; color: #1a2332;
+        .search-item:last-child {
+            border-right: none;
+            flex: 0 0 auto;
+            padding: 0;
+            padding-left: 12px;
+        }
+        .search-icon-wrap {
+            color: var(--primary);
+            font-size: 20px;
+        }
+        .search-input-group {
+            display: flex;
+            flex-direction: column;
+            text-align: left;
+            width: 100%;
+        }
+        .search-label {
+            font-size: 12px;
+            font-weight: 700;
+            text-transform: uppercase;
+            color: var(--text-muted);
+            margin-bottom: 4px;
+        }
+        .search-input {
+            border: none;
             background: transparent;
-        }
-        .search-input-wrap input::placeholder { color: #9ca3af; }
-        .search-field-date { display: flex; gap: 8px; }
-        .search-field-date input {
-            border: none; outline: none; font-size: 14px; font-weight: 500;
-            color: #1a2332; background: transparent; width: 100%;
-        }
-        .btn-search-main {
-            background: #2563eb; color: #fff;
-            border: none; border-radius: 10px;
-            padding: 12px 28px;
-            font-size: 15px; font-weight: 700;
-            cursor: pointer; white-space: nowrap;
-            transition: background 0.2s; height: fit-content;
-            display: flex; align-items: center; gap: 8px;
-        }
-        .btn-search-main:hover { background: #1d4ed8; }
-
-        /* ===== GUEST POPOVER ===== */
-        .guest-popover {
-            position: absolute; top: calc(100% + 10px); right: 0;
-            background: #fff; border-radius: 12px;
-            box-shadow: 0 10px 40px rgba(0,0,0,0.2);
-            padding: 20px; width: 300px; z-index: 100;
-            display: none; flex-direction: column; gap: 16px;
-        }
-        .guest-popover.active { display: flex; }
-        .guest-row { display: flex; justify-content: space-between; align-items: center; }
-        .guest-row-text .g-title { font-size: 14px; font-weight: 700; color: #1a2332; }
-        .guest-row-text .g-desc { font-size: 12px; color: #6b7280; }
-        .guest-controls { display: flex; align-items: center; gap: 12px; }
-        .guest-btn {
-            width: 32px; height: 32px; border-radius: 50%;
-            border: 1px solid #e5e7eb; background: #fff;
-            color: #2563eb; font-size: 18px; line-height: 1;
-            cursor: pointer; display: flex; align-items: center; justify-content: center;
-        }
-        .guest-btn:disabled { color: #9ca3af; border-color: #f3f4f6; cursor: not-allowed; }
-        .guest-count { font-size: 14px; font-weight: 600; width: 20px; text-align: center; }
-
-
-        /* ===== SECTION ===== */
-        .section { max-width: 1200px; margin: 0 auto; padding: 60px 24px; }
-        .section-header { margin-bottom: 32px; }
-        .section-title { font-size: 28px; font-weight: 800; color: #1a2332; margin-bottom: 6px; }
-        .section-sub { font-size: 15px; color: #6b7280; }
-        .section-sub a { color: #2563eb; text-decoration: none; }
-        .section-sub a:hover { text-decoration: underline; }
-
-        /* ===== ROOM CARDS ===== */
-        .rooms-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; }
-        .room-card {
-            border-radius: 16px; overflow: hidden;
-            box-shadow: 0 2px 12px rgba(0,0,0,0.06);
-            border: 1px solid #f0f0f0;
-            transition: transform 0.3s, box-shadow 0.3s;
+            font-size: 15px;
+            font-weight: 600;
+            color: var(--text-main);
+            outline: none;
+            width: 100%;
             cursor: pointer;
-            text-decoration: none; color: inherit;
-            display: block;
+            font-family: inherit;
         }
-        .room-card:hover { transform: translateY(-4px); box-shadow: 0 16px 40px rgba(0,0,0,0.12); }
-        .room-card-img {
-            position: relative; height: 220px; overflow: hidden;
+        .search-btn {
+            background: var(--primary);
+            color: var(--white);
+            border: none;
+            padding: 16px 36px;
+            font-size: 16px;
+            font-weight: 700;
+            border-radius: 100px;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            height: 56px;
         }
-        .room-card-img img { width: 100%; height: 100%; object-fit: cover; transition: transform 0.4s; }
-        .room-card:hover .room-card-img img { transform: scale(1.05); }
-        .room-card-badge {
-            position: absolute; top: 14px; left: 14px;
-            background: rgba(255,255,255,0.95);
-            border-radius: 6px; padding: 4px 10px;
-            font-size: 10px; font-weight: 700;
-            color: #6b7280; text-transform: uppercase; letter-spacing: 0.5px;
+        .search-btn:hover {
+            background: var(--primary-hover);
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(0, 108, 228, 0.3);
         }
-        .room-card-rating {
-            position: absolute; top: 14px; right: 14px;
-            background: rgba(15,31,61,0.85);
-            border-radius: 6px; padding: 4px 8px;
-            font-size: 12px; font-weight: 700; color: #fff;
-            display: flex; align-items: center; gap: 4px;
-        }
-        .room-card-body { padding: 18px 20px 20px; }
-        .room-card-type { font-size: 11px; font-weight: 700; color: #2563eb; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 6px; }
-        .room-card-name { font-size: 18px; font-weight: 700; color: #1a2332; margin-bottom: 8px; line-height: 1.3; }
-        .room-card-desc { font-size: 13px; color: #6b7280; line-height: 1.5; margin-bottom: 16px; }
-        .room-card-footer { display: flex; align-items: center; justify-content: space-between; }
-        .room-card-price { }
-        .price-amount { font-size: 22px; font-weight: 800; color: #1a2332; }
-        .price-unit { font-size: 13px; color: #6b7280; }
-        .btn-view-room {
-            display: flex; align-items: center; gap: 6px;
-            color: #2563eb; font-size: 13px; font-weight: 600;
-            text-decoration: none; transition: gap 0.2s;
-        }
-        .room-card:hover .btn-view-room { gap: 10px; }
 
-        /* ===== DESTINATIONS ===== */
-        .dest-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
-        .dest-card {
-            position: relative; border-radius: 12px; overflow: hidden;
-            height: 200px; text-decoration: none; display: block;
-            transition: transform 0.3s;
+        /* HIGHLIGHTS STRIP */
+        .highlights-strip {
+            background: var(--white);
+            padding: 24px 0;
+            border-bottom: 1px solid var(--border);
         }
-        .dest-card:hover { transform: translateY(-4px); }
-        .dest-card img { width: 100%; height: 100%; object-fit: cover; transition: transform 0.4s; }
-        .dest-card:hover img { transform: scale(1.08); }
-        .dest-overlay {
-            position: absolute; inset: 0;
-            background: linear-gradient(transparent 30%, rgba(0,0,0,0.7));
+        .highlights-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0 24px;
+            flex-wrap: wrap;
+            gap: 20px;
         }
-        .dest-info { position: absolute; bottom: 14px; left: 14px; right: 14px; }
-        .dest-name { font-size: 18px; font-weight: 700; color: #fff; }
-        .dest-count { font-size: 12px; color: rgba(255,255,255,0.7); margin-top: 2px; }
+        .highlight-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        .highlight-icon {
+            width: 40px; height: 40px;
+            background: rgba(0, 108, 228, 0.05);
+            color: var(--primary);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 18px;
+        }
+        .highlight-text {
+            font-size: 14px;
+            font-weight: 600;
+            color: var(--text-main);
+        }
+        .highlight-subtext {
+            font-size: 12px;
+            color: var(--text-muted);
+        }
 
-        /* ===== WHY US ===== */
-        .why-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 20px; }
-        .why-card {
-            background: #f8faff; border-radius: 14px; padding: 28px 22px;
-            border: 1px solid #e5e9f5; transition: all 0.2s;
+        /* SECTION HEADERS */
+        .section-wrapper { padding: 100px 24px; }
+        .container { max-width: 1200px; margin: 0 auto; }
+        .section-header { text-align: center; margin-bottom: 60px; }
+        .section-pill {
+            display: inline-block;
+            background: rgba(0, 108, 228, 0.1);
+            color: var(--primary);
+            padding: 6px 16px;
+            border-radius: 100px;
+            font-size: 12px;
+            font-weight: 700;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            margin-bottom: 16px;
         }
-        .why-card:hover { background: #fff; box-shadow: 0 8px 24px rgba(37,99,235,0.1); transform: translateY(-2px); }
-        .why-icon { font-size: 32px; margin-bottom: 14px; }
-        .why-title { font-size: 15px; font-weight: 700; color: #1a2332; margin-bottom: 6px; }
-        .why-text { font-size: 13px; color: #6b7280; line-height: 1.5; }
+        .section-title { font-size: 40px; font-weight: 800; color: var(--text-main); margin-bottom: 16px; letter-spacing: -0.5px; }
+        .section-desc { font-size: 16px; color: var(--text-muted); max-width: 650px; margin: 0 auto; }
 
-        /* ===== PROMO BANNER ===== */
-        .promo-banner {
-            background: linear-gradient(135deg, #0f1f3d 0%, #2563eb 100%);
-            border-radius: 20px; padding: 48px 56px;
-            display: flex; align-items: center; justify-content: space-between; gap: 32px;
+        /* AMENITIES */
+        .amenities-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 30px; }
+        .amenity-card {
+            background: var(--white);
+            border-radius: 24px;
+            padding: 50px 30px;
+            text-align: center;
+            transition: all 0.4s ease;
+            border: 1px solid var(--border);
+            position: relative;
+            overflow: hidden;
         }
-        .promo-text .promo-title { font-size: 28px; font-weight: 800; color: #fff; margin-bottom: 8px; }
-        .promo-text .promo-desc { font-size: 15px; color: rgba(255,255,255,0.75); }
-        .btn-promo {
-            background: #fff; color: #2563eb;
-            padding: 14px 28px; border-radius: 12px;
-            font-size: 15px; font-weight: 700;
-            text-decoration: none; white-space: nowrap;
-            transition: all 0.2s; flex-shrink: 0;
+        .amenity-card:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 20px 40px rgba(0,0,0,0.06);
+            border-color: transparent;
         }
-        .btn-promo:hover { background: #eff6ff; transform: scale(1.02); }
+        .amenity-icon-wrap {
+            width: 80px; height: 80px;
+            background: var(--bg-light);
+            border-radius: 20px;
+            display: flex; align-items: center; justify-content: center;
+            margin: 0 auto 24px;
+            transition: all 0.4s ease;
+        }
+        .amenity-card:hover .amenity-icon-wrap { background: var(--primary); transform: rotate(10deg) scale(1.1); }
+        .amenity-card:hover .amenity-icon-wrap img { filter: brightness(0) invert(1); }
+        .amenity-icon-wrap img { width: 40px; height: 40px; transition: 0.4s; }
+        .amenity-title { font-size: 24px; font-weight: 700; margin-bottom: 16px; }
+        .amenity-desc { font-size: 15px; color: var(--text-muted); margin-bottom: 30px; line-height: 1.6; }
+        .amenity-link { font-size: 15px; font-weight: 600; color: var(--primary); display: inline-flex; align-items: center; gap: 8px; transition: 0.3s; }
+        .amenity-link:hover { gap: 12px; }
 
-        @media (max-width: 768px) {
-            .hero-title { font-size: 30px; }
-            .search-box { flex-direction: column; }
-            .rooms-grid { grid-template-columns: 1fr; }
-            .dest-grid { grid-template-columns: repeat(2, 1fr); }
-            .why-grid { grid-template-columns: repeat(2, 1fr); }
-            .promo-banner { flex-direction: column; text-align: center; padding: 32px 24px; }
+        /* FEATURED ROOMS */
+        .rooms-wrapper { background: var(--white); }
+        .filter-tabs { display: flex; justify-content: center; gap: 12px; margin-bottom: 40px; flex-wrap: wrap; }
+        .filter-tab {
+            padding: 10px 24px;
+            border-radius: 100px;
+            border: 1px solid var(--border);
+            background: var(--white);
+            font-size: 14px; font-weight: 600; color: var(--text-muted);
+            cursor: pointer; transition: all 0.3s;
+        }
+        .filter-tab.active, .filter-tab:hover { background: var(--text-main); color: var(--white); border-color: var(--text-main); }
+        
+        .rooms-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 30px; margin-bottom: 50px; }
+        .room-card {
+            background: var(--white);
+            border-radius: 24px;
+            overflow: hidden;
+            border: 1px solid var(--border);
+            transition: all 0.4s;
+            display: flex;
+            flex-direction: column;
+        }
+        .room-card:hover { transform: translateY(-8px); box-shadow: 0 20px 40px rgba(0,0,0,0.08); }
+        
+        .room-img { position: relative; height: 260px; overflow: hidden; }
+        .room-img img { width: 100%; height: 100%; object-fit: cover; transition: 0.5s; }
+        .room-card:hover .room-img img { transform: scale(1.05); }
+        
+        .room-badge-top { position: absolute; top: 16px; left: 16px; padding: 6px 14px; border-radius: 100px; font-size: 11px; font-weight: 700; color: #fff; letter-spacing: 0.5px; z-index: 2; box-shadow: 0 4px 10px rgba(0,0,0,0.2); }
+        .badge-purple { background: linear-gradient(135deg, #a855f7, #7e22ce); }
+        .badge-blue { background: linear-gradient(135deg, #3b82f6, #1d4ed8); }
+        .badge-orange { background: linear-gradient(135deg, #f59e0b, #d97706); }
+        
+        .room-price-overlay { position: absolute; bottom: 16px; right: 16px; background: rgba(255,255,255,0.95); padding: 8px 16px; border-radius: 12px; font-weight: 800; font-size: 16px; color: var(--text-main); z-index: 2; backdrop-filter: blur(4px); box-shadow: 0 4px 15px rgba(0,0,0,0.1); display: flex; align-items: center; gap: 4px; }
+        .room-price-overlay i { color: var(--secondary); font-size: 14px; }
+
+        .room-content { padding: 30px; flex: 1; display: flex; flex-direction: column; }
+        .room-title { font-size: 22px; font-weight: 700; margin-bottom: 16px; color: var(--text-main); transition: 0.3s; }
+        .room-title:hover { color: var(--primary); }
+        
+        .room-meta { display: flex; gap: 20px; margin-bottom: 24px; padding-bottom: 20px; border-bottom: 1px solid var(--border); }
+        .meta-item { display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--text-muted); font-weight: 500; }
+        .meta-item i { color: var(--primary); font-size: 16px; }
+        
+        .room-features { list-style: none; margin-bottom: 30px; }
+        .room-features li { display: flex; align-items: center; gap: 10px; font-size: 14px; color: var(--text-muted); margin-bottom: 10px; }
+        .room-features li i { color: #22c55e; font-size: 14px; }
+
+        .room-footer { margin-top: auto; display: flex; justify-content: space-between; align-items: flex-end; }
+        .room-price-block .price-label { font-size: 12px; color: var(--text-muted); margin-bottom: 4px; display: block; }
+        .room-price-block .price-current { font-size: 24px; font-weight: 800; color: var(--primary); }
+        .room-price-block .price-unit { font-size: 14px; font-weight: 500; color: var(--text-muted); }
+        
+        .btn-book { background: var(--primary); color: var(--white); padding: 12px 24px; border-radius: 12px; font-weight: 600; transition: 0.3s; display: inline-flex; align-items: center; gap: 8px; }
+        .btn-book:hover { background: var(--primary-hover); box-shadow: 0 8px 15px rgba(0, 108, 228, 0.25); }
+
+        .btn-view-all { display: inline-flex; align-items: center; gap: 10px; border: 1px solid var(--border); padding: 14px 32px; border-radius: 100px; font-weight: 600; color: var(--text-main); transition: 0.3s; background: var(--white); }
+        .btn-view-all:hover { border-color: var(--text-main); background: var(--text-main); color: var(--white); }
+
+        /* OFFER BANNER */
+        .offer-wrapper { padding: 40px 24px 100px; }
+        .offer-banner {
+            background: #0b1426 url('https://images.unsplash.com/photo-1566073771259-6a8506099945?w=1200&q=80') center/cover no-repeat;
+            border-radius: 30px;
+            padding: 80px 60px;
+            color: var(--white);
+            position: relative;
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+        }
+        .offer-banner::before {
+            content: ''; position: absolute; inset: 0;
+            background: linear-gradient(90deg, #0b1426 0%, rgba(11,20,38,0.9) 50%, rgba(11,20,38,0.2) 100%);
+        }
+        .offer-content { position: relative; z-index: 1; max-width: 550px; }
+        .offer-pill {
+            display: inline-flex; align-items: center; gap: 8px; background: rgba(255, 183, 0, 0.15); color: var(--secondary);
+            padding: 6px 16px; border-radius: 100px; font-size: 12px; font-weight: 700; text-transform: uppercase; margin-bottom: 20px;
+        }
+        .offer-title { font-size: 42px; font-weight: 800; margin-bottom: 20px; line-height: 1.2; }
+        .offer-desc { font-size: 16px; color: rgba(255,255,255,0.8); margin-bottom: 30px; line-height: 1.6; }
+        
+        .offer-features { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 40px; }
+        .offer-features li { display: flex; align-items: center; gap: 10px; font-size: 14px; font-weight: 500; }
+        .offer-features li i { color: var(--secondary); }
+
+        .btn-yellow { background: var(--secondary); color: #1a2332; padding: 16px 32px; border-radius: 12px; font-weight: 700; transition: 0.3s; display: inline-block; }
+        .btn-yellow:hover { background: #ffc123; transform: translateY(-2px); box-shadow: 0 10px 20px rgba(255, 183, 0, 0.3); }
+
+        /* TESTIMONIAL */
+        .testimonial-section { text-align: center; padding: 60px 24px 100px; }
+        .stars { color: var(--secondary); font-size: 20px; margin-bottom: 24px; display: flex; justify-content: center; gap: 4px; }
+        .quote { font-size: 24px; font-weight: 500; font-style: italic; color: var(--text-main); max-width: 800px; margin: 0 auto 40px; line-height: 1.6; }
+        .author-info { display: flex; align-items: center; justify-content: center; gap: 16px; }
+        .author-avatar { width: 56px; height: 56px; border-radius: 50%; background: var(--primary); color: var(--white); display: flex; align-items: center; justify-content: center; font-size: 20px; font-weight: 700; }
+        .author-details { text-align: left; }
+        .author-name { font-weight: 700; font-size: 16px; color: var(--text-main); }
+        .author-role { font-size: 13px; color: var(--text-muted); }
+
+        /* REGISTRATION CTA */
+        .registration-cta { background: #003b95; padding: 60px 24px; color: #fff; text-align: center; }
+        .registration-cta h2 { font-size: 28px; font-weight: 800; margin-bottom: 12px; }
+        .registration-cta p { font-size: 16px; color: rgba(255,255,255,0.85); margin-bottom: 30px; }
+        .registration-form { display: flex; gap: 10px; max-width: 500px; margin: 0 auto; justify-content: center; }
+        .registration-form input { flex: 1; padding: 14px 20px; border-radius: 8px; border: none; font-size: 15px; outline: none; font-family: inherit; }
+        .registration-form button { background: var(--secondary); color: var(--text-main); font-weight: 700; padding: 14px 28px; border: none; border-radius: 8px; cursor: pointer; transition: 0.3s; font-family: inherit; }
+        .registration-form button:hover { background: #e5a400; transform: translateY(-2px); }
+        .registration-links { margin-top: 20px; font-size: 14.5px; }
+        .registration-links a { color: #fff; font-weight: 600; text-decoration: underline; margin-left: 6px; }
+
+        @keyframes fadeInDown { from { opacity: 0; transform: translateY(-30px); } to { opacity: 1; transform: translateY(0); } }
+        @keyframes fadeInUp { from { opacity: 0; transform: translateY(30px); } to { opacity: 1; transform: translateY(0); } }
+
+        @media (max-width: 992px) {
+            .registration-form { flex-direction: column; width: 100%; }
+            .search-container { flex-direction: column; border-radius: 24px; padding: 24px; }
+            .search-item { width: 100%; border-right: none; border-bottom: 1px solid var(--border); padding: 16px 0; }
+            .search-item:last-child { border-bottom: none; padding: 24px 0 0 0; }
+            .search-btn { width: 100%; justify-content: center; }
+            .amenities-grid, .rooms-grid { grid-template-columns: 1fr; }
+            .hero-title { font-size: 42px; }
+            .offer-banner { padding: 40px 30px; }
+            .offer-features { grid-template-columns: 1fr; }
+            .quote { font-size: 18px; }
         }
     </style>
 </head>
@@ -213,279 +391,260 @@
 <div th:replace="~{fragments/navbar :: navbar}"></div>
 
 <!-- HERO -->
-<div class="hero-section">
-    <div class="hero-bg-img"></div>
+<section class="hero">
     <div class="hero-content">
-        <h1 class="hero-title">Kỳ nghỉ hoàn hảo<br>bắt đầu từ đây.</h1>
-        <p class="hero-sub">Khám phá sự thoải mái và dịch vụ đẳng cấp tại hệ thống khách sạn HTD Hotel.</p>
-
-        <div th:if="${errorMessage}" style="background:rgba(239,68,68,0.9);color:#fff;padding:12px 20px;border-radius:10px;margin-bottom:16px;font-weight:600;" th:text="${errorMessage}"></div>
-
-        <div class="search-box">
-            <form th:action="@{/rooms}" method="get" th:object="${searchRequest}" style="display:contents;">
-                <div class="search-field">
-                    <label>Điểm đến</label>
-                    <div class="search-input-wrap">
-                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
-                        <input type="text" name="destination" placeholder="Bạn muốn đến đâu?" id="inp-destination">
-                    </div>
+        <div class="hero-pill">
+            <span class="hero-pill-dot"></span> Đang hoạt động, không gian lưu trú số 1
+        </div>
+        <h1 class="hero-title">Trải Nghiệm Nghỉ Dưỡng <span class="highlight">Đẳng Cấp</span></h1>
+        <p class="hero-subtitle">Khám phá không gian sang trọng và dịch vụ hoàn hảo tại HTD Hotel. Nơi mọi khoảnh khắc đều trở nên đáng nhớ.</p>
+        
+        <form action="/rooms" method="GET" class="search-container">
+            <div class="search-item">
+                <div class="search-icon-wrap"><i class="fa-regular fa-calendar"></i></div>
+                <div class="search-input-group">
+                    <label class="search-label">Ngày Nhận Phòng</label>
+                    <input type="date" name="checkIn" class="search-input" th:value="${#dates.format(#dates.createNow(), 'yyyy-MM-dd')}" required>
                 </div>
-                <div class="search-field">
-                    <label>Nhận phòng</label>
-                    <div class="search-input-wrap">
-                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
-                        <input type="date" th:field="*{checkIn}" required id="inp-checkin">
-                    </div>
+            </div>
+            <div class="search-item">
+                <div class="search-icon-wrap"><i class="fa-regular fa-calendar-check"></i></div>
+                <div class="search-input-group">
+                    <label class="search-label">Ngày Trả Phòng</label>
+                    <input type="date" name="checkOut" class="search-input" required id="checkOutInput">
                 </div>
-                <div class="search-field">
-                    <label>Trả phòng</label>
-                    <div class="search-input-wrap">
-                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
-                        <input type="date" th:field="*{checkOut}" required id="inp-checkout">
-                    </div>
+            </div>
+            <div class="search-item">
+                <div class="search-icon-wrap"><i class="fa-solid fa-user-group"></i></div>
+                <div class="search-input-group">
+                    <label class="search-label">Số Khách & Phòng</label>
+                    <input type="hidden" name="adults" value="2">
+                    <input type="hidden" name="children" value="0">
+                    <input type="hidden" name="roomCount" value="1">
+                    <input type="text" class="search-input" value="2 Người lớn, 0 Trẻ em" readonly>
                 </div>
-                <div class="search-field" style="position: relative;">
-                    <label>Khách & Phòng</label>
-                    <div class="search-input-wrap" style="cursor:pointer;" id="guest-trigger">
-                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/></svg>
-                        <input type="text" value="2 Khách, 1 Phòng" readonly id="inp-guests" style="cursor:pointer;">
-                    </div>
-                    <div class="guest-popover" id="guest-popover">
-                        <div class="guest-row">
-                            <div class="guest-row-text">
-                                <div class="g-title">Người lớn</div>
-                                <div class="g-desc">Từ 13 tuổi trở lên</div>
-                            </div>
-                            <div class="guest-controls">
-                                <button type="button" class="guest-btn" id="btn-adult-minus">−</button>
-                                <span class="guest-count" id="count-adult">2</span>
-                                <button type="button" class="guest-btn" id="btn-adult-plus">+</button>
-                            </div>
-                        </div>
-                        <div class="guest-row">
-                            <div class="guest-row-text">
-                                <div class="g-title">Trẻ em</div>
-                                <div class="g-desc">Độ tuổi 0 - 12</div>
-                            </div>
-                            <div class="guest-controls">
-                                <button type="button" class="guest-btn" id="btn-child-minus" disabled>−</button>
-                                <span class="guest-count" id="count-child">0</span>
-                                <button type="button" class="guest-btn" id="btn-child-plus">+</button>
-                            </div>
-                        </div>
-                        <div class="guest-row">
-                            <div class="guest-row-text">
-                                <div class="g-title">Phòng</div>
-                            </div>
-                            <div class="guest-controls">
-                                <button type="button" class="guest-btn" id="btn-room-minus" disabled>−</button>
-                                <span class="guest-count" id="count-room">1</span>
-                                <button type="button" class="guest-btn" id="btn-room-plus">+</button>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-                <button type="submit" class="btn-search-main" id="btn-search">
-                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
-                    Tìm kiếm
+            </div>
+            <div class="search-item">
+                <button type="submit" class="search-btn">
+                    <i class="fas fa-search"></i> Tìm Phòng
                 </button>
-            </form>
+            </div>
+        </form>
+    </div>
+</section>
+
+<!-- HIGHLIGHTS -->
+<div class="highlights-strip">
+    <div class="highlights-container">
+        <div class="highlight-item">
+            <div class="highlight-icon"><i class="fa-solid fa-map-location-dot"></i></div>
+            <div>
+                <div class="highlight-text">Vị trí đắc địa</div>
+                <div class="highlight-subtext">Trung tâm, thuận tiện di chuyển</div>
+            </div>
+        </div>
+        <div class="highlight-item">
+            <div class="highlight-icon"><i class="fa-solid fa-gem"></i></div>
+            <div>
+                <div class="highlight-text">Tiện nghi vượt trội</div>
+                <div class="highlight-subtext">Đạt chuẩn quốc tế 5 sao</div>
+            </div>
+        </div>
+        <div class="highlight-item">
+            <div class="highlight-icon"><i class="fa-solid fa-tags"></i></div>
+            <div>
+                <div class="highlight-text">Cam kết giá tốt nhất</div>
+                <div class="highlight-subtext">Không phụ phí ẩn, minh bạch</div>
+            </div>
+        </div>
+        <div class="highlight-item">
+            <div class="highlight-icon"><i class="fa-solid fa-bell-concierge"></i></div>
+            <div>
+                <div class="highlight-text">Dịch vụ phòng 24/7</div>
+                <div class="highlight-subtext">Hỗ trợ tận tâm, chuyên nghiệp</div>
+            </div>
         </div>
     </div>
 </div>
+
+<!-- AMENITIES -->
+<section class="section-wrapper">
+    <div class="container">
+        <div class="section-header">
+            <span class="section-pill">TIỆN NGHI VƯỢT TRỘI</span>
+            <h2 class="section-title">Dịch Vụ Tiện Ích</h2>
+            <p class="section-desc">Chúng tôi mang đến những tiện ích nội khu và dịch vụ chất lượng cao nhất nhằm đáp ứng mọi nhu cầu của bạn trong suốt kỳ nghỉ.</p>
+        </div>
+        
+        <div class="amenities-grid">
+            <div class="amenity-card">
+                <div class="amenity-icon-wrap">
+                    <img src="https://cdn-icons-png.flaticon.com/512/3233/3233515.png" alt="Spa">
+                </div>
+                <h3 class="amenity-title">Spa & Thư Giãn</h3>
+                <p class="amenity-desc">Tận hưởng các liệu trình spa cao cấp giúp bạn thư giãn tinh thần và phục hồi năng lượng sau những ngày dài làm việc căng thẳng.</p>
+                <a href="#" class="amenity-link">Tìm hiểu thêm <i class="fa-solid fa-chevron-right"></i></a>
+            </div>
+            <div class="amenity-card">
+                <div class="amenity-icon-wrap">
+                    <img src="https://cdn-icons-png.flaticon.com/512/3170/3170733.png" alt="Restaurant">
+                </div>
+                <h3 class="amenity-title">Nhà Hàng 5 Sao</h3>
+                <p class="amenity-desc">Khám phá tinh hoa ẩm thực từ các đầu bếp danh tiếng, với thực đơn đa dạng từ Á sang Âu trong không gian vô cùng sang trọng.</p>
+                <a href="#" class="amenity-link">Xem thực đơn hôm nay <i class="fa-solid fa-chevron-right"></i></a>
+            </div>
+            <div class="amenity-card">
+                <div class="amenity-icon-wrap">
+                    <img src="https://cdn-icons-png.flaticon.com/512/3133/3133742.png" alt="Pool">
+                </div>
+                <h3 class="amenity-title">Hồ Bơi Vô Cực</h3>
+                <p class="amenity-desc">Hòa mình vào làn nước xanh mát tại hồ bơi vô cực, thưởng thức ly cocktail mát lạnh và ngắm nhìn toàn cảnh thành phố tuyệt đẹp.</p>
+                <a href="#" class="amenity-link">Khám phá ngay <i class="fa-solid fa-chevron-right"></i></a>
+            </div>
+        </div>
+    </div>
+</section>
 
 <!-- FEATURED ROOMS -->
-<div class="section">
-    <div class="section-header">
-        <h2 class="section-title">Tìm phòng phù hợp</h2>
-        <p class="section-sub">Khám phá <a href="/rooms">những phòng được yêu cầu nhiều nhất</a> của chúng tôi.</p>
-    </div>
-    <div class="rooms-grid">
-        <a href="/rooms/R03" class="room-card" id="room-card-1">
-            <div class="room-card-img">
-                <img src="https://images.unsplash.com/photo-1631049307264-da0ec9d70304?w=600&q=80" alt="Phòng Deluxe">
-                <div class="room-card-badge">Phòng cao cấp</div>
-                <div class="room-card-rating">⭐ 4.8</div>
-            </div>
-            <div class="room-card-body">
-                <div class="room-card-type">Suite Deluxe</div>
-                <div class="room-card-name">Phòng Deluxe Hướng Biển</div>
-                <div class="room-card-desc">Phòng rộng rãi với tầm nhìn toàn cảnh, giường king và tiện nghi cao cấp.</div>
-                <div class="room-card-footer">
-                    <div class="room-card-price">
-                        <span class="price-amount">2.500.000</span>
-                        <span class="price-unit">₫/đêm</span>
-                    </div>
-                    <span class="btn-view-room">Xem phòng <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 12h14M12 5l7 7-7 7"/></svg></span>
-                </div>
-            </div>
-        </a>
-        <a href="/rooms/R01" class="room-card" id="room-card-2">
-            <div class="room-card-img">
-                <img src="https://images.unsplash.com/photo-1611892440504-42a792e24d32?w=600&q=80" alt="Phòng Executive">
-                <div class="room-card-badge">Phòng tiêu chuẩn</div>
-                <div class="room-card-rating">⭐ 4.7</div>
-            </div>
-            <div class="room-card-body">
-                <div class="room-card-type">Phòng Tiêu Chuẩn</div>
-                <div class="room-card-name">Phòng Executive Hướng Phố</div>
-                <div class="room-card-desc">Phòng tiện nghi dành cho doanh nhân, bàn làm việc lớn và tầm nhìn thành phố.</div>
-                <div class="room-card-footer">
-                    <div class="room-card-price">
-                        <span class="price-amount">1.800.000</span>
-                        <span class="price-unit">₫/đêm</span>
-                    </div>
-                    <span class="btn-view-room">Xem phòng <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 12h14M12 5l7 7-7 7"/></svg></span>
-                </div>
-            </div>
-        </a>
-        <a href="/rooms/R05" class="room-card" id="room-card-3">
-            <div class="room-card-img">
-                <img src="https://images.unsplash.com/photo-1582719508461-905c673771fd?w=600&q=80" alt="Penthouse">
-                <div class="room-card-badge">Penthouse</div>
-                <div class="room-card-rating">⭐ 5.0</div>
-            </div>
-            <div class="room-card-body">
-                <div class="room-card-type">Penthouse Biệt Thự</div>
-                <div class="room-card-name">Penthouse Oasis</div>
-                <div class="room-card-desc">Đẳng cấp tuyệt đỉnh với sân thượng riêng, hồ bơi và butler phục vụ 24/7.</div>
-                <div class="room-card-footer">
-                    <div class="room-card-price">
-                        <span class="price-amount">22.000.000</span>
-                        <span class="price-unit">₫/đêm</span>
-                    </div>
-                    <span class="btn-view-room">Xem phòng <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 12h14M12 5l7 7-7 7"/></svg></span>
-                </div>
-            </div>
-        </a>
-    </div>
-</div>
-
-<!-- DESTINATIONS -->
-<div style="background:#f8faff;">
-    <div class="section">
+<section class="section-wrapper rooms-wrapper" th:if="${featuredRooms != null and not #lists.isEmpty(featuredRooms)}">
+    <div class="container">
         <div class="section-header">
-            <h2 class="section-title">Điểm đến nổi bật</h2>
-            <p class="section-sub">Các lựa chọn phổ biến nhất cho du khách từ Việt Nam</p>
+            <span class="section-pill">KHÔNG GIAN LƯU TRÚ ĐỈNH CAO</span>
+            <h2 class="section-title">Hạng Phòng & Suites Nổi Bật</h2>
+            <p class="section-desc">Thiết kế không gian giao thoa giữa phong cách tối giản hiện đại và tiện nghi 5 sao, mang đến sự thư giãn trọn vẹn và tĩnh minh hoàn hảo nhất.</p>
         </div>
-        <div class="dest-grid">
-            <a href="/rooms?destination=Hà Nội" class="dest-card" id="dest-hanoi">
-                <img src="https://images.unsplash.com/photo-1555921015-5532091f6026?w=600&q=80" alt="Hà Nội">
-                <div class="dest-overlay"></div>
-                <div class="dest-info">
-                    <div class="dest-name">Hà Nội</div>
-                    <div class="dest-count">234 chỗ nghỉ</div>
-                </div>
-            </a>
-            <a href="/rooms?destination=Đà Nẵng" class="dest-card" id="dest-danang">
-                <img src="https://images.unsplash.com/photo-1559592413-7cec4d0cae2b?w=600&q=80" alt="Đà Nẵng">
-                <div class="dest-overlay"></div>
-                <div class="dest-info">
-                    <div class="dest-name">Đà Nẵng</div>
-                    <div class="dest-count">412 chỗ nghỉ</div>
-                </div>
-            </a>
-            <a href="/rooms?destination=Hồ Chí Minh" class="dest-card" id="dest-hcm">
-                <img src="https://images.unsplash.com/photo-1583417319070-4a69db38a482?w=600&q=80" alt="Hồ Chí Minh">
-                <div class="dest-overlay"></div>
-                <div class="dest-info">
-                    <div class="dest-name">TP. Hồ Chí Minh</div>
-                    <div class="dest-count">587 chỗ nghỉ</div>
-                </div>
-            </a>
-            <a href="/rooms?destination=Hội An" class="dest-card" id="dest-hoian">
-                <img src="https://images.unsplash.com/photo-1555562772-2775f0f35cb3?w=600&q=80" alt="Hội An">
-                <div class="dest-overlay"></div>
-                <div class="dest-info">
-                    <div class="dest-name">Hội An</div>
-                    <div class="dest-count">178 chỗ nghỉ</div>
-                </div>
-            </a>
-        </div>
-    </div>
-</div>
 
-<!-- WHY US -->
-<div class="section">
-    <div class="section-header">
-        <h2 class="section-title">Vì sao chọn HTD Hotel?</h2>
-    </div>
-    <div class="why-grid">
-        <div class="why-card">
-            <div class="why-icon">🎫</div>
-            <div class="why-title">Đặt ngay, thanh toán tại chỗ</div>
-            <div class="why-text">Miễn phí hủy cho hầu hết các phòng. Linh hoạt theo lịch trình của bạn.</div>
+        <div class="filter-tabs">
+            <div class="filter-tab active">Tất cả</div>
+            <div class="filter-tab">Deluxe</div>
+            <div class="filter-tab">Executive Suite</div>
+            <div class="filter-tab">Penthouse City View</div>
+            <div class="filter-tab">Beachfront Bungalow</div>
         </div>
-        <div class="why-card">
-            <div class="why-icon">⭐</div>
-            <div class="why-title">Hơn 300 triệu đánh giá</div>
-            <div class="why-text">Thông tin đáng tin cậy từ hàng triệu du khách thực sự.</div>
-        </div>
-        <div class="why-card">
-            <div class="why-icon">🌍</div>
-            <div class="why-title">Hơn 2 triệu chỗ nghỉ</div>
-            <div class="why-text">Khách sạn, căn hộ, resort và nhiều loại hình lưu trú khác.</div>
-        </div>
-        <div class="why-card">
-            <div class="why-icon">🎧</div>
-            <div class="why-title">Hỗ trợ khách hàng 24/7</div>
-            <div class="why-text">Đội ngũ hỗ trợ luôn sẵn sàng giúp đỡ bạn mọi lúc mọi nơi.</div>
-        </div>
-    </div>
-</div>
 
-<!-- PROMO BANNER -->
-<div class="section" style="padding-top:0;">
-    <div class="promo-banner">
-        <div class="promo-text">
-            <h2 class="promo-title">Ưu đãi mùa du lịch — Tiết kiệm đến 20%</h2>
-            <p class="promo-desc">Đăng nhập để nhận ưu đãi Genius tại hàng trăm khách sạn trên toàn quốc.</p>
+        <div class="rooms-grid">
+            <div th:each="room, iterStat : ${featuredRooms}" class="room-card">
+                <div class="room-img">
+                    <div class="room-badge-top" 
+                         th:classappend="${iterStat.index == 0 ? 'badge-orange' : (iterStat.index == 1 ? 'badge-blue' : 'badge-purple')}"
+                         th:text="${iterStat.index == 0 ? 'PHỔ BIẾN NHẤT' : (iterStat.index == 1 ? 'HẠNG THƯƠNG GIA' : 'VIP NHẤT')}">
+                    </div>
+                    <img th:if="${room.imageUrls != null and not #lists.isEmpty(room.imageUrls)}" th:src="${room.imageUrls[0]}" alt="Phòng">
+                    <img th:unless="${room.imageUrls != null and not #lists.isEmpty(room.imageUrls)}" src="https://images.unsplash.com/photo-1611892440504-42a792e24d32?w=600&q=80" alt="Phòng mặc định">
+                    
+                    <div class="room-price-overlay">
+                        <i class="fa-solid fa-star"></i> 4.9 (284+)
+                    </div>
+                </div>
+                
+                <div class="room-content">
+                    <a th:href="@{/rooms/{id}(id=${room.id})}" class="room-title" th:text="${room.roomTypeName + ' - ' + room.roomNumber}">Loại Phòng</a>
+                    
+                    <div class="room-meta">
+                        <div class="meta-item"><i class="fa-solid fa-users"></i> <th:block th:text="${room.capacity}"></th:block> Khách</div>
+                        <div class="meta-item"><i class="fa-solid fa-bed"></i> 1 Giường lớn</div>
+                        <div class="meta-item"><i class="fa-solid fa-maximize"></i> <th:block th:text="${room.area}"></th:block> m²</div>
+                    </div>
+                    
+                    <ul class="room-features">
+                        <li><i class="fa-solid fa-check-circle"></i> Miễn phí Buffet sáng giới hạn</li>
+                        <li><i class="fa-solid fa-check-circle"></i> Bồn tắm ngâm thảo mộc thư thái</li>
+                        <li><i class="fa-solid fa-check-circle"></i> Đồ uống Minibar bổ sung mỗi ngày</li>
+                    </ul>
+
+                    <div class="room-footer">
+                        <div class="room-price-block">
+                            <span class="price-label">Giá mỗi đêm</span>
+                            <div class="price-current"><span th:text="${#numbers.formatDecimal(room.price, 0, 'COMMA', 0, 'POINT')}">1,500,000</span><span class="price-unit">₫</span></div>
+                        </div>
+                        <a th:href="@{/rooms/{id}(id=${room.id})}" class="btn-book">Đặt ngay <i class="fa-solid fa-arrow-right"></i></a>
+                    </div>
+                </div>
+            </div>
         </div>
-        <a href="/rooms" class="btn-promo" id="btn-promo">Khám phá ngay</a>
+
+        <div style="text-align: center;">
+            <a href="/rooms" class="btn-view-all">Xem tất cả hạng phòng & suites <i class="fa-solid fa-arrow-right"></i></a>
+        </div>
     </div>
-</div>
+</section>
+
+<!-- OFFER BANNER -->
+<section class="offer-wrapper">
+    <div class="container">
+        <div class="offer-banner">
+            <div class="offer-content">
+                <div class="offer-pill"><i class="fa-solid fa-bolt"></i> Ưu đãi đặc biệt mùa hè</div>
+                <h2 class="offer-title">Kỳ Nghỉ Trong Mơ, Giá Bất Ngờ!</h2>
+                <p class="offer-desc">Nhận ngay ưu đãi giảm giá lên đến <strong>30%</strong> khi đặt phòng trước 14 ngày. Trải nghiệm dịch vụ 5 sao với mức giá không thể hấp dẫn hơn, tận hưởng các đặc quyền miễn phí.</p>
+                
+                <ul class="offer-features">
+                    <li><i class="fa-solid fa-check"></i> Bữa sáng Buffet miễn phí</li>
+                    <li><i class="fa-solid fa-check"></i> Tặng liệu trình Spa VIP</li>
+                    <li><i class="fa-solid fa-check"></i> Miễn phí nhận phòng sớm</li>
+                    <li><i class="fa-solid fa-check"></i> Đưa đón sân bay 2 chiều</li>
+                </ul>
+                
+                <a href="/offers" class="btn-yellow">Xem Chi Tiết Ngay <i class="fa-solid fa-arrow-right"></i></a>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- TESTIMONIAL -->
+<section class="testimonial-section">
+    <div class="container">
+        <div class="stars">
+            <i class="fa-solid fa-star"></i>
+            <i class="fa-solid fa-star"></i>
+            <i class="fa-solid fa-star"></i>
+            <i class="fa-solid fa-star"></i>
+            <i class="fa-solid fa-star"></i>
+        </div>
+        <p class="quote">"Không gian về đêm bên hồ bơi thực sự tuyệt mỹ như một bức tranh. Dịch vụ ẩm thực và sự ân cần của nhân viên HTD Hotel đã biến kỳ nghỉ kỷ niệm của gia đình tôi thành một kỷ niệm vô giá."</p>
+        <div class="author-info">
+            <div class="author-avatar">TN</div>
+            <div class="author-details">
+                <div class="author-name">Trần Ngọc Nam</div>
+                <div class="author-role">Khách hàng VIP - Đã lưu trú phòng Penthouse</div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- REGISTRATION CTA -->
+<section class="registration-cta">
+    <div class="container">
+        <h2>Tiết kiệm thời gian, tiết kiệm tiền bạc!</h2>
+        <p>Đăng ký nhận ưu đãi độc quyền hoặc tạo tài khoản thành viên ngay hôm nay.</p>
+        <form class="registration-form">
+            <input type="email" placeholder="Địa chỉ email của bạn" required>
+            <button type="submit">Đăng ký nhận tin</button>
+        </form>
+        <div class="registration-links">
+            Chưa có tài khoản? <a href="/register">Tạo tài khoản miễn phí</a>
+        </div>
+    </div>
+</section>
 
 <div th:replace="~{fragments/footer :: footer}"></div>
+
 <script>
-    const guestTrigger = document.getElementById('guest-trigger');
-    const guestPopover = document.getElementById('guest-popover');
-    const inpGuests = document.getElementById('inp-guests');
-
-    let counts = { adult: 2, child: 0, room: 1 };
-
-    function updateGuests() {
-        document.getElementById('count-adult').textContent = counts.adult;
-        document.getElementById('count-child').textContent = counts.child;
-        document.getElementById('count-room').textContent = counts.room;
-
-        document.getElementById('btn-adult-minus').disabled = counts.adult <= 1;
-        document.getElementById('btn-child-minus').disabled = counts.child <= 0;
-        document.getElementById('btn-room-minus').disabled = counts.room <= 1;
-
-        const totalGuests = counts.adult + counts.child;
-        inpGuests.value = `${totalGuests} Khách, ${counts.room} Phòng`;
-    }
-
-    guestTrigger.addEventListener('click', (e) => {
-        e.stopPropagation();
-        guestPopover.classList.toggle('active');
-    });
-
-    guestPopover.addEventListener('click', (e) => e.stopPropagation());
-    document.addEventListener('click', () => guestPopover.classList.remove('active'));
-
-    ['adult', 'child', 'room'].forEach(type => {
-        document.getElementById(`btn-${type}-minus`).addEventListener('click', () => {
-            if (counts[type] > (type === 'child' ? 0 : 1)) {
-                counts[type]--;
-                updateGuests();
-            }
-        });
-        document.getElementById(`btn-${type}-plus`).addEventListener('click', () => {
-            counts[type]++;
-            updateGuests();
-        });
+    document.addEventListener('DOMContentLoaded', function() {
+        const tomorrow = new Date();
+        tomorrow.setDate(tomorrow.getDate() + 1);
+        const yyyy = tomorrow.getFullYear();
+        let mm = tomorrow.getMonth() + 1;
+        let dd = tomorrow.getDate();
+        if (dd < 10) dd = '0' + dd;
+        if (mm < 10) mm = '0' + mm;
+        
+        document.getElementById('checkOutInput').value = yyyy + '-' + mm + '-' + dd;
+        
+        const homeNav = document.getElementById('nav-home');
+        if(homeNav) homeNav.classList.add('active');
     });
 </script>
 </body>
 </html>
+

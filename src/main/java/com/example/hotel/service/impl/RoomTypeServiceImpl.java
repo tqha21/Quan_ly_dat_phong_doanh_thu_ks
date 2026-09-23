@@ -19,8 +19,17 @@ public class RoomTypeServiceImpl implements RoomTypeService {
     private final RoomTypeRepository roomTypeRepository;
 
     @Override
+    @org.springframework.cache.annotation.Cacheable("roomTypes")
     public List<RoomTypeDTO> getAllRoomTypes() {
         return roomTypeRepository.findAll().stream().map(this::mapToDTO).collect(Collectors.toList());
+    }
+
+    @Override
+    public org.springframework.data.domain.Page<RoomTypeDTO> getRoomTypesPaginated(String search, org.springframework.data.domain.Pageable pageable) {
+        if (search != null && !search.trim().isEmpty()) {
+            return roomTypeRepository.findByNameContainingIgnoreCase(search.trim(), pageable).map(this::mapToDTO);
+        }
+        return roomTypeRepository.findAll(pageable).map(this::mapToDTO);
     }
 
     @Override
@@ -32,6 +41,7 @@ public class RoomTypeServiceImpl implements RoomTypeService {
 
     @Override
     @Transactional
+    @org.springframework.cache.annotation.CacheEvict(value = "roomTypes", allEntries = true)
     public void saveRoomType(RoomTypeDTO dto) {
         RoomType entity;
         if (dto.getId() == null || dto.getId().isEmpty()) {
@@ -54,6 +64,7 @@ public class RoomTypeServiceImpl implements RoomTypeService {
 
     @Override
     @Transactional
+    @org.springframework.cache.annotation.CacheEvict(value = "roomTypes", allEntries = true)
     public void deleteRoomType(String id) {
         RoomType entity = roomTypeRepository.findById(id)
                 .orElseThrow(() -> new RuntimeException("Không tìm thấy loại phòng"));

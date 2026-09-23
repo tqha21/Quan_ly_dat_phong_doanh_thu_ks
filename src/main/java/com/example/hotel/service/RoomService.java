@@ -8,5 +8,6 @@ public interface RoomService {
     RoomDTO getRoomById(String id);
     void saveRoom(RoomDTO roomDTO);
     void deleteRoom(String id);
-    List<RoomDTO> searchAvailableRooms(java.time.LocalDate checkIn, java.time.LocalDate checkOut);
+    List<RoomDTO> searchAvailableRooms(java.time.LocalDate checkIn, java.time.LocalDate checkOut, int minCapacity);
+    org.springframework.data.domain.Page<RoomDTO> searchAvailableRoomsWithFilters(com.example.hotel.dto.RoomSearchRequest request, org.springframework.data.domain.Pageable pageable);
 }

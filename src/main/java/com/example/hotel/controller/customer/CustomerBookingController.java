@@ -24,6 +24,7 @@ public class CustomerBookingController {
     private final BookingService bookingService;
     private final RoomService roomService;
     private final HotelServiceRepository hotelServiceRepository;
+    private final com.example.hotel.service.PaymentService paymentService;
 
     @GetMapping("/create")
     public String showBookingForm(@RequestParam String roomId,
@@ -47,6 +48,7 @@ public class CustomerBookingController {
     public String submitBooking(@Valid @ModelAttribute("bookingRequest") BookingRequest request,
                                 BindingResult bindingResult,
                                 Principal principal,
+                                jakarta.servlet.http.HttpServletRequest httpRequest,
                                 Model model) {
         if (bindingResult.hasErrors()) {
             model.addAttribute("room", roomService.getRoomById(request.getRoomId()));
@@ -54,8 +56,19 @@ public class CustomerBookingController {
         }
 
         try {
-            bookingService.createBooking(request, principal.getName());
-            return "redirect:/customer/bookings/history?success";
+            com.example.hotel.dto.BookingDTO bookingDTO = bookingService.createBooking(request, principal.getName());
+            
+            if ("VNPAY".equals(request.getPaymentMethod())) {
+                String paymentUrl = paymentService.createVNPayPaymentUrl(
+                        bookingDTO.getId(),
+                        bookingDTO.getTotalAmount().longValue(),
+                        httpRequest
+                );
+                return "redirect:" + paymentUrl;
+            } else {
+                // CASH or others
+                return "redirect:/api/v1/payment/cash-return?bookingId=" + bookingDTO.getId();
+            }
         } catch (Exception e) {
             model.addAttribute("errorMessage", e.getMessage());
             model.addAttribute("room", roomService.getRoomById(request.getRoomId()));

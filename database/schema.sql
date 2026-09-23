@@ -49,6 +49,7 @@ CREATE TABLE rooms (
     description VARCHAR(500),
     created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
     updated_at DATETIME DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+    version BIGINT DEFAULT 0,
     FOREIGN KEY (room_type_id) REFERENCES room_types(id)
 );
 

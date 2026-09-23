@@ -10,7 +10,13 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.ModelAttribute;
 
 import java.time.LocalDate;
+import java.time.temporal.ChronoUnit;
 import java.util.List;
+
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
+import org.springframework.web.bind.annotation.RequestParam;
 
 @Controller
 @RequiredArgsConstructor
@@ -25,17 +31,35 @@ public class PublicController {
         request.setCheckIn(LocalDate.now());
         request.setCheckOut(LocalDate.now().plusDays(1)); // Mặc định 1 đêm
         model.addAttribute("searchRequest", request);
+        
+        // Fetch some rooms for the homepage
+        List<com.example.hotel.dto.RoomDTO> allRooms = roomService.getAllRooms();
+        List<com.example.hotel.dto.RoomDTO> featuredRooms = allRooms.size() > 3 ? allRooms.subList(0, 3) : allRooms;
+        model.addAttribute("featuredRooms", featuredRooms);
+        
         return "customer/home";
     }
 
     @GetMapping("/rooms")
-    public String searchRooms(@ModelAttribute("searchRequest") RoomSearchRequest request, Model model) {
+    public String searchRooms(@ModelAttribute("searchRequest") RoomSearchRequest request, 
+                              @RequestParam(value = "page", defaultValue = "0") int page,
+                              @RequestParam(value = "size", defaultValue = "10") int size,
+                              Model model) {
         try {
             if (request.getCheckIn() == null) request.setCheckIn(LocalDate.now());
             if (request.getCheckOut() == null) request.setCheckOut(LocalDate.now().plusDays(1));
             
-            List<RoomDTO> availableRooms = roomService.searchAvailableRooms(request.getCheckIn(), request.getCheckOut());
-            model.addAttribute("rooms", availableRooms);
+            Pageable pageable = PageRequest.of(page, size);
+            Page<RoomDTO> roomPage = roomService.searchAvailableRoomsWithFilters(request, pageable);
+            
+            long nights = ChronoUnit.DAYS.between(request.getCheckIn(), request.getCheckOut());
+            if (nights < 1) nights = 1;
+            int roomsNeeded = (request.getRoomCount() != null && request.getRoomCount() > 0) ? request.getRoomCount() : 1;
+            
+            model.addAttribute("nights", nights);
+            model.addAttribute("roomsNeeded", roomsNeeded);
+            model.addAttribute("roomPage", roomPage);
+            model.addAttribute("rooms", roomPage.getContent());
             model.addAttribute("searchRequest", request);
             return "customer/rooms";
         } catch (IllegalArgumentException e) {
@@ -55,7 +79,7 @@ public class PublicController {
         return "customer/room-detail";
     }
 
-    @GetMapping("/403")
+    @org.springframework.web.bind.annotation.RequestMapping("/403")
     public String accessDenied() {
         return "403";
     }

@@ -9,16 +9,29 @@ import org.springframework.ui.Model;
 import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.annotation.*;
 
+import org.springframework.security.access.prepost.PreAuthorize;
+
 @Controller
 @RequestMapping("/admin/room-types")
+@PreAuthorize("hasRole('ADMIN')")
 @RequiredArgsConstructor
 public class RoomTypeController {
 
     private final RoomTypeService roomTypeService;
 
     @GetMapping
-    public String listRoomTypes(Model model) {
-        model.addAttribute("roomTypes", roomTypeService.getAllRoomTypes());
+    public String listRoomTypes(
+            @RequestParam(required = false) String search,
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "5") int size,
+            Model model) {
+        org.springframework.data.domain.Pageable pageable = org.springframework.data.domain.PageRequest.of(page, size);
+        org.springframework.data.domain.Page<RoomTypeDTO> roomTypesPage = roomTypeService.getRoomTypesPaginated(search, pageable);
+        model.addAttribute("roomTypes", roomTypesPage.getContent());
+        model.addAttribute("currentPage", page);
+        model.addAttribute("totalPages", roomTypesPage.getTotalPages());
+        model.addAttribute("search", search);
+        model.addAttribute("totalElements", roomTypesPage.getTotalElements());
         return "admin/room-types/index";
     }
 

@@ -45,6 +45,14 @@ public class CustomUserDetails implements UserDetails {
         return user.getRole().getCode();
     }
 
+    public String getTier() {
+        return user.getTier();
+    }
+    
+    public Integer getLoyaltyPoints() {
+        return user.getLoyaltyPoints();
+    }
+
     @Override
     public boolean isAccountNonExpired() {
         return true;

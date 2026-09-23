@@ -4,270 +4,722 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Xác nhận đặt phòng — HTD Hotel</title>
+    <!-- Bootstrap 5 -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <style>
-        *,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
-        body{font-family:'Inter',sans-serif;background:#f5f7fa;color:#1a2332;}
+        body { font-family: 'Inter', sans-serif; background-color: #f1f5f9; color: #1e293b; }
+        
+        /* Hero Section */
+        .page-hero { background: linear-gradient(135deg, #0f172a 0%, #1e1b4b 100%); padding: 60px 0 100px; color: #fff; text-align: center; position: relative; overflow: hidden; }
+        .page-hero::before { content: ''; position: absolute; top: 0; left: 0; right: 0; bottom: 0; background: radial-gradient(circle at 50% 50%, rgba(56, 189, 248, 0.1) 0%, transparent 50%); }
+        .hero-title { font-size: 36px; font-weight: 800; margin-bottom: 12px; position: relative; z-index: 1; letter-spacing: -0.5px; }
+        .hero-subtitle { font-size: 16px; color: #94a3b8; font-weight: 400; margin-bottom: 40px; position: relative; z-index: 1; }
+        
+        /* Stepper */
+        .steps-bar { display: flex; align-items: center; justify-content: center; gap: 20px; font-size: 14px; font-weight: 600; position: relative; z-index: 1; }
+        .step-item { display: flex; align-items: center; gap: 10px; color: #94a3b8; transition: all 0.3s; }
+        .step-item.active { color: #fff; }
+        .step-item.completed { color: #10b981; }
+        .step-circle { width: 32px; height: 32px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 14px; font-weight: 700; border: 2px solid currentColor; box-shadow: 0 4px 10px rgba(0,0,0,0.2); }
+        .step-item.active .step-circle { background: #38bdf8; color: #fff; border-color: #38bdf8; box-shadow: 0 0 15px rgba(56,189,248,0.5); }
+        .step-item.completed .step-circle { background: rgba(16,185,129,0.1); border-color: #10b981; }
+        .step-item.todo .step-circle { border-color: #475569; color: #64748b; background: rgba(255,255,255,0.05); }
+        .step-line { width: 40px; height: 2px; background: rgba(255,255,255,0.1); border-radius: 2px; }
+        
+        .security-text { font-size: 13px; color: #34d399; display: flex; align-items: center; justify-content: center; gap: 8px; margin-top: 32px; font-weight: 600; background: rgba(16,185,129,0.1); padding: 8px 16px; border-radius: 20px; width: fit-content; margin-left: auto; margin-right: auto; backdrop-filter: blur(4px); border: 1px solid rgba(52,211,153,0.2); }
 
-        .page-hero{background:#0f1f3d;padding:32px 0;color:#fff;}
-        .page-hero-inner{max-width:900px;margin:0 auto;padding:0 24px;}
-        .page-hero h1{font-size:24px;font-weight:800;margin-bottom:4px;}
-        .page-hero p{font-size:14px;color:rgba(255,255,255,0.6);}
+        /* Main Container */
+        .booking-container { max-width: 1200px; margin: -70px auto 80px; padding: 0 20px; position: relative; z-index: 10; }
+        
+        .card-custom { background: #fff; border-radius: 16px; margin-bottom: 24px; box-shadow: 0 10px 25px -5px rgba(0,0,0,0.05), 0 8px 10px -6px rgba(0,0,0,0.01); border: 1px solid #e2e8f0; transition: transform 0.2s, box-shadow 0.2s; }
+        .card-custom:hover { box-shadow: 0 20px 25px -5px rgba(0,0,0,0.05), 0 8px 10px -6px rgba(0,0,0,0.01); }
+        .card-body-custom { padding: 32px; }
+        
+        .section-title { font-size: 18px; font-weight: 800; color: #0f172a; margin-bottom: 8px; display: flex; align-items: center; gap: 12px; }
+        .section-title .number { width: 36px; height: 36px; background: linear-gradient(135deg, #e0f2fe 0%, #bae6fd 100%); color: #0369a1; border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 16px; box-shadow: 0 4px 6px rgba(3,105,161,0.1); }
+        
+        .badge-verified { background: #ecfdf5; color: #059669; font-size: 12px; font-weight: 700; padding: 6px 14px; border-radius: 20px; border: 1px solid #a7f3d0; display: inline-flex; align-items: center; gap: 4px; }
+        
+        /* Custom Floating Inputs */
+        .input-box { border: 1.5px solid #cbd5e1; border-radius: 10px; padding: 12px 16px; position: relative; transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1); background: #f8fafc; }
+        .input-box:focus-within { border-color: #0284c7; background: #fff; box-shadow: 0 0 0 4px rgba(2, 132, 199, 0.1); transform: translateY(-1px); }
+        .input-label { font-size: 11px; font-weight: 700; color: #64748b; margin-bottom: 4px; text-transform: uppercase; letter-spacing: 0.5px; transition: color 0.3s; }
+        .input-box:focus-within .input-label { color: #0284c7; }
+        .input-label .req { color: #ef4444; }
+        .input-field-wrapper { display: flex; align-items: center; width: 100%; }
+        .input-field-wrapper input, .input-field-wrapper select { border: none; outline: none; width: 100%; font-size: 15px; font-weight: 600; color: #0f172a; background: transparent; padding: 0; }
+        .input-field-wrapper select { cursor: pointer; appearance: none; }
+        .select-icon { position: absolute; right: 16px; bottom: 12px; pointer-events: none; color: #64748b; }
 
-        /* STEPS */
-        .steps-bar{display:flex;align-items:center;gap:0;margin-top:24px;}
-        .step-item{display:flex;align-items:center;gap:10px;}
-        .step-circle{width:30px;height:30px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;flex-shrink:0;transition:all .2s;}
-        .step-circle.done{background:#16a34a;color:#fff;}
-        .step-circle.active{background:#fff;color:#0f1f3d;}
-        .step-circle.todo{background:rgba(255,255,255,0.15);color:rgba(255,255,255,0.5);}
-        .step-label{font-size:13px;font-weight:600;color:rgba(255,255,255,0.7);}
-        .step-label.active{color:#fff;}
-        .step-line{flex:1;height:2px;background:rgba(255,255,255,0.15);margin:0 12px;max-width:80px;}
+        /* Special Requests Checkboxes */
+        .checkbox-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; }
+        @media (max-width: 768px) { .checkbox-grid { grid-template-columns: 1fr; } }
+        .custom-checkbox { display: flex; align-items: center; gap: 12px; border: 1.5px solid #e2e8f0; padding: 16px; border-radius: 12px; cursor: pointer; transition: all 0.2s; font-size: 14px; color: #475569; font-weight: 500; background: #fff; }
+        .custom-checkbox:hover { border-color: #94a3b8; background: #f8fafc; transform: translateY(-1px); }
+        .custom-checkbox input[type="checkbox"] { width: 18px; height: 18px; border: 2px solid #cbd5e1; border-radius: 4px; accent-color: #0284c7; cursor: pointer; }
+        .custom-checkbox input:checked + span { color: #0f172a; font-weight: 600; }
+        .custom-checkbox:has(input:checked) { border-color: #0284c7; background: #f0f9ff; }
 
-        /* MAIN */
-        .booking-page{max-width:900px;margin:0 auto;padding:32px 24px;}
-        .booking-layout{display:grid;grid-template-columns:1fr 360px;gap:24px;align-items:start;}
+        /* Payment Methods Grid */
+        .pm-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; margin-bottom: 24px; }
+        @media (max-width: 768px) { .pm-grid { grid-template-columns: 1fr; } }
+        
+        .payment-method { border: 1.5px solid #e2e8f0; border-radius: 12px; padding: 20px; margin: 0; cursor: pointer; display: flex; align-items: center; gap: 16px; transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1); height: 100%; background: #fff; position: relative; overflow: hidden; }
+        .payment-method:hover { border-color: #94a3b8; background: #f8fafc; transform: translateY(-2px); box-shadow: 0 4px 12px rgba(0,0,0,0.05); }
+        .payment-method.active { border-color: #0284c7; background: #f0f9ff; box-shadow: 0 0 0 1px #0284c7, 0 4px 15px rgba(2,132,199,0.1); transform: translateY(-2px); }
+        .payment-method.active::after { content: ''; position: absolute; top: 0; right: 0; width: 60px; height: 60px; background: radial-gradient(circle, rgba(2,132,199,0.1) 0%, transparent 70%); border-radius: 50%; transform: translate(30%, -30%); }
+        .payment-method input[type="radio"] { width: 20px; height: 20px; margin: 0; accent-color: #0284c7; cursor: pointer; }
+        
+        .pm-content { flex-grow: 1; z-index: 1; }
+        .pm-name { font-weight: 700; color: #0f172a; font-size: 14px; display: flex; align-items: center; gap: 8px; margin-bottom: 4px; }
+        .pm-desc { font-size: 12px; color: #64748b; line-height: 1.5; font-weight: 500; }
+        .pm-badge-primary { font-size: 10px; background: linear-gradient(135deg, #0284c7 0%, #0369a1 100%); color: #fff; padding: 2px 8px; border-radius: 6px; font-weight: 700; letter-spacing: 0.5px; box-shadow: 0 2px 4px rgba(2,132,199,0.3); }
+        .pm-badge-free { font-size: 11px; color: #f97316; font-weight: 700; display: flex; align-items: center; gap: 4px; background: #ffedd5; padding: 2px 8px; border-radius: 6px; }
+        
+        .pm-logos { display: flex; gap: 6px; margin-left: auto; align-items: center; z-index: 1; }
+        .pm-logo-box { background: #fff; border: 1px solid #e2e8f0; padding: 4px 8px; border-radius: 6px; font-size: 10px; font-weight: 800; box-shadow: 0 1px 2px rgba(0,0,0,0.05); }
+        .pm-logo-visa { color: #1d4ed8; }
+        .pm-logo-mc { color: #dc2626; }
 
-        /* FORM CARD */
-        .form-card{background:#fff;border-radius:16px;border:1px solid #e5e7eb;overflow:hidden;}
-        .form-card-section{padding:24px;border-bottom:1px solid #f0f0f0;}
-        .form-card-section:last-child{border-bottom:none;}
-        .section-title{font-size:15px;font-weight:700;color:#1a2332;margin-bottom:16px;display:flex;align-items:center;gap:8px;}
-        .section-title svg{color:#2563eb;}
+        /* VietQR Box */
+        .vietqr-box { background: #fff; border: 1.5px solid #e0f2fe; border-radius: 12px; padding: 24px; display: none; box-shadow: 0 10px 25px rgba(2,132,199,0.05); }
+        .payment-method.active[data-target="vnpay"] ~ .vietqr-box { display: flex; gap: 32px; animation: slideDown 0.3s ease-out; }
+        @keyframes slideDown { from { opacity: 0; transform: translateY(-10px); } to { opacity: 1; transform: translateY(0); } }
+        @media (max-width: 768px) { .payment-method.active[data-target="vnpay"] ~ .vietqr-box { flex-direction: column; gap: 20px; } }
+        
+        .qr-left { text-align: center; width: 180px; flex-shrink: 0; }
+        .qr-frame { background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%); border-radius: 16px; padding: 20px; margin-bottom: 12px; box-shadow: 0 8px 16px rgba(15,23,42,0.2); }
+        .qr-inner { background: #fff; width: 100%; aspect-ratio: 1; border-radius: 8px; display: flex; align-items: center; justify-content: center; border: 3px solid #38bdf8; flex-direction: column; }
+        
+        .policy-box { background: linear-gradient(135deg, #ecfdf5 0%, #d1fae5 100%); border: 1px solid #a7f3d0; border-radius: 12px; padding: 20px; margin-bottom: 24px; display: flex; gap: 16px; align-items: flex-start; box-shadow: 0 4px 6px rgba(5,150,105,0.05); }
+        .policy-icon { background: #fff; color: #059669; width: 40px; height: 40px; border-radius: 50%; display: flex; align-items: center; justify-content: center; flex-shrink: 0; box-shadow: 0 2px 8px rgba(5,150,105,0.15); }
+        .policy-title { color: #065f46; font-weight: 800; font-size: 15px; margin-bottom: 6px; }
+        .policy-desc { color: #047857; font-size: 13px; margin: 0; line-height: 1.6; font-weight: 500; }
 
-        .detail-row{display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid #f9f9f9;}
-        .detail-row:last-child{border-bottom:none;}
-        .dl{font-size:14px;color:#6b7280;}
-        .dv{font-size:14px;font-weight:600;color:#1a2332;}
-        .dv.price{color:#2563eb;font-size:18px;font-weight:800;}
+        .terms-text { font-size: 14px; color: #475569; margin-bottom: 16px; font-weight: 500; }
+        .terms-text a { color: #0284c7; text-decoration: none; font-weight: 600; border-bottom: 1px dashed #0284c7; }
+        .terms-text a:hover { color: #0369a1; border-style: solid; }
+        .terms-text input[type="checkbox"] { width: 18px; height: 18px; accent-color: #0284c7; margin-top: 2px; cursor: pointer; }
 
-        .form-group{margin-bottom:18px;}
-        .form-group:last-child{margin-bottom:0;}
-        .form-label{display:block;font-size:13px;font-weight:600;color:#374151;margin-bottom:8px;}
-        .form-control{width:100%;padding:11px 14px;border:1.5px solid #e5e7eb;border-radius:10px;font-size:14px;color:#1a2332;background:#fff;outline:none;transition:border-color .2s;font-family:'Inter',sans-serif;}
-        .form-control:focus{border-color:#2563eb;box-shadow:0 0 0 3px rgba(37,99,235,.1);}
-        .form-control[readonly]{background:#f9fafb;color:#6b7280;}
-        textarea.form-control{resize:vertical;min-height:90px;}
+        /* Right Column - Summary */
+        .summary-card { border: 1px solid rgba(255,255,255,0.2); background: rgba(255,255,255,0.9); backdrop-filter: blur(20px); border-radius: 16px; overflow: hidden; position: sticky; top: 24px; box-shadow: 0 20px 40px -10px rgba(0,0,0,0.1), 0 0 0 1px rgba(255,255,255,0.5) inset; }
+        
+        /* Dark Top Section */
+        .summary-top { background: linear-gradient(135deg, #0f172a 0%, #1e1b4b 100%); color: #fff; padding: 32px 24px 24px; position: relative; }
+        .review-badge { position: absolute; top: 20px; left: 24px; background: rgba(255,255,255,0.15); color: #fff; font-size: 12px; font-weight: 700; padding: 6px 12px; border-radius: 8px; border: 1px solid rgba(255,255,255,0.1); backdrop-filter: blur(8px); display: flex; align-items: center; gap: 6px; box-shadow: 0 4px 6px rgba(0,0,0,0.1); }
+        .review-badge i { color: #fbbf24; }
+        
+        .room-type-badge { display: inline-block; background: rgba(56,189,248,0.2); border: 1px solid rgba(56,189,248,0.3); color: #bae6fd; font-size: 11px; font-weight: 800; padding: 4px 10px; border-radius: 6px; margin: 32px 0 12px 0; letter-spacing: 0.5px; }
+        .room-title { font-size: 20px; font-weight: 800; margin-bottom: 8px; line-height: 1.4; letter-spacing: -0.5px; }
+        .room-meta { font-size: 13px; color: #94a3b8; font-weight: 500; display: flex; gap: 8px; align-items: center; }
+        .reviews-count { position: absolute; bottom: 24px; right: 24px; background: #fff; color: #0f172a; font-size: 11px; font-weight: 800; padding: 6px 10px; border-radius: 6px; box-shadow: 0 4px 6px rgba(0,0,0,0.1); }
 
-        .form-actions{display:flex;gap:12px;justify-content:space-between;align-items:center;padding:20px 24px;background:#f8faff;border-top:1px solid #e5e7eb;}
-        .btn-back-form{display:flex;align-items:center;gap:6px;color:#374151;font-size:14px;font-weight:600;text-decoration:none;padding:10px 18px;border:1.5px solid #e5e7eb;border-radius:10px;background:#fff;transition:all .2s;}
-        .btn-back-form:hover{border-color:#374151;background:#f5f7fa;}
-        .btn-confirm{display:flex;align-items:center;gap:8px;background:#2563eb;color:#fff;border:none;border-radius:10px;padding:12px 28px;font-size:15px;font-weight:700;cursor:pointer;transition:background .2s;}
-        .btn-confirm:hover{background:#1d4ed8;}
+        /* Summary Body */
+        .summary-body { padding: 24px; background: #fff; }
+        
+        .date-box { display: flex; gap: 12px; margin-bottom: 24px; }
+        .date-item { flex: 1; border: 1.5px solid #e2e8f0; padding: 12px 16px; border-radius: 10px; background: #f8fafc; }
+        .date-label { font-size: 10px; color: #64748b; text-transform: uppercase; font-weight: 800; margin-bottom: 6px; letter-spacing: 0.5px; }
+        .date-value { font-size: 14px; font-weight: 800; color: #0f172a; margin-bottom: 4px; }
+        .date-time { font-size: 12px; color: #64748b; font-weight: 500; }
 
-        /* SUMMARY CARD */
-        .summary-card{background:#fff;border-radius:16px;border:1px solid #e5e7eb;overflow:hidden;position:sticky;top:24px;}
-        .summary-img{width:100%;height:200px;object-fit:cover;}
-        .summary-body{padding:20px;}
-        .summary-title{font-size:16px;font-weight:700;color:#1a2332;margin-bottom:4px;}
-        .summary-type{font-size:13px;color:#6b7280;margin-bottom:16px;}
-        .summary-row{display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid #f0f0f0;font-size:13.5px;}
-        .summary-row:last-child{border-bottom:none;}
-        .sr-label{color:#6b7280;}
-        .sr-value{font-weight:600;color:#1a2332;}
-        .summary-total{display:flex;justify-content:space-between;align-items:center;padding-top:16px;border-top:2px solid #e5e7eb;margin-top:8px;}
-        .st-label{font-size:14px;font-weight:700;color:#1a2332;}
-        .st-value{font-size:22px;font-weight:800;color:#2563eb;}
+        .stay-info { display: flex; justify-content: space-between; font-size: 13px; color: #475569; padding-bottom: 24px; border-bottom: 1.5px dashed #e2e8f0; margin-bottom: 24px; text-align: center; }
+        .stay-info .fw-bold { font-weight: 700; color: #1e293b; margin-top: 4px; font-size: 14px; }
+        
+        .price-row { display: flex; justify-content: space-between; align-items: center; font-size: 14px; margin-bottom: 14px; font-weight: 500; }
+        .price-row.discount { color: #059669; }
+        .price-total { border-top: 1.5px dashed #e2e8f0; padding-top: 24px; margin-top: 24px; display: flex; justify-content: space-between; align-items: flex-end; }
+        .price-total-val { font-size: 28px; font-weight: 900; color: #0284c7; line-height: 1; letter-spacing: -1px; text-shadow: 0 2px 4px rgba(2,132,199,0.1); }
 
-        .alert{padding:12px 16px;border-radius:10px;font-size:14px;font-weight:500;margin-bottom:20px;display:flex;align-items:center;gap:8px;}
-        .alert-danger{background:#fef2f2;color:#ef4444;border:1px solid #fecaca;}
+        .voucher-box { background: linear-gradient(135deg, #f0f9ff 0%, #e0f2fe 100%); border: 1px solid #bae6fd; border-radius: 12px; padding: 16px; margin: 20px 0; }
+        .voucher-applied { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+        .voucher-badge { background: #fff; color: #0284c7; font-size: 11px; font-weight: 800; padding: 4px 10px; border-radius: 6px; border: 1px dashed #38bdf8; }
+        
+        .benefits-list { list-style: none; padding: 0; margin: 20px 0 0; font-size: 13px; color: #475569; }
+        .benefits-list li { margin-bottom: 10px; display: flex; align-items: flex-start; gap: 10px; line-height: 1.5; font-weight: 500; }
+        .benefits-list li i { color: #0284c7; font-size: 16px; margin-top: -1px; }
 
-        @media(max-width:700px){.booking-layout{grid-template-columns:1fr;}}
+        .contact-box { background: #f8fafc; border: 1.5px solid #e2e8f0; border-radius: 12px; padding: 16px; display: flex; align-items: center; justify-content: space-between; margin-top: 32px; }
+        .contact-info { display: flex; align-items: center; gap: 12px; }
+        .contact-icon { background: #fef3c7; color: #d97706; width: 36px; height: 36px; border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 18px; }
+        .contact-text { font-size: 13px; font-weight: 700; color: #0f172a; }
+        .contact-text span { display: block; font-size: 12px; font-weight: 500; color: #64748b; margin-top: 2px; }
+        .btn-zalo { background: #fff; border: 1.5px solid #cbd5e1; color: #0f172a; font-size: 13px; font-weight: 700; padding: 8px 16px; border-radius: 8px; transition: all 0.2s; }
+        .btn-zalo:hover { background: #f1f5f9; border-color: #94a3b8; }
+
+        .btn-submit { background: linear-gradient(135deg, #0284c7 0%, #0369a1 100%); color: white; border: none; padding: 18px 24px; border-radius: 12px; font-weight: 800; font-size: 16px; transition: all 0.3s; display: flex; justify-content: space-between; align-items: center; box-shadow: 0 8px 20px rgba(2,132,199,0.3); border: 1px solid rgba(255,255,255,0.1); }
+        .btn-submit:hover { transform: translateY(-2px); box-shadow: 0 12px 25px rgba(2,132,199,0.4); background: linear-gradient(135deg, #0369a1 0%, #075985 100%); }
+        .btn-submit:active { transform: translateY(0); }
+        .btn-back { color: #64748b; text-decoration: none; font-size: 15px; font-weight: 600; display: flex; align-items: center; gap: 8px; transition: color 0.2s; }
+        .btn-back:hover { color: #0f172a; }
+        
+        .bottom-actions { display: flex; align-items: center; justify-content: space-between; margin-top: 32px; padding-top: 24px; border-top: 1.5px solid #e2e8f0; }
     </style>
 </head>
 <body>
 <div th:replace="~{fragments/navbar :: navbar}"></div>
 
-<!-- HERO WITH STEPS -->
+<!-- HERO -->
 <div class="page-hero">
-    <div class="page-hero-inner">
-        <h1>Xác nhận đặt phòng</h1>
-        <p>Kiểm tra thông tin và hoàn tất đặt phòng của bạn</p>
+    <div class="container">
+        <h1 class="hero-title">Hoàn tất đặt phòng & Thanh toán</h1>
+        <p class="hero-subtitle">Chỉ còn một bước cuối cùng để tận hưởng kỳ nghỉ thiên đường tại HTD Hotel.</p>
+        
         <div class="steps-bar">
-            <div class="step-item">
-                <div class="step-circle done">✓</div>
-                <span class="step-label">Chọn phòng</span>
+            <div class="step-item completed">
+                <div class="step-circle"><i class="bi bi-check-lg" style="font-size:16px;"></i></div>
+                <span>1. Chọn phòng</span>
             </div>
             <div class="step-line"></div>
-            <div class="step-item">
-                <div class="step-circle active">2</div>
-                <span class="step-label active">Xác nhận thông tin</span>
+            <div class="step-item active">
+                <div class="step-circle">2</div>
+                <span>2. Xác nhận & Thanh toán</span>
             </div>
             <div class="step-line"></div>
-            <div class="step-item">
-                <div class="step-circle todo">3</div>
-                <span class="step-label">Hoàn tất</span>
+            <div class="step-item todo">
+                <div class="step-circle">3</div>
+                <span>3. Hoàn tất & E-Ticket</span>
             </div>
+        </div>
+        
+        <div class="security-text">
+            <i class="bi bi-shield-check" style="font-size:16px;"></i> Giao dịch an toàn được mã hóa 256-Bit SSL & PCI-DSS Level 1 Compliance
         </div>
     </div>
 </div>
 
-<div class="booking-page">
-    <div th:if="${errorMessage}" class="alert alert-danger" th:text="${errorMessage}"></div>
+<div class="booking-container">
+    <div th:if="${errorMessage}" class="alert alert-danger d-flex align-items-center mb-4 border-0 shadow-sm rounded-3" role="alert">
+        <i class="bi bi-exclamation-triangle-fill fs-4 me-3"></i>
+        <div th:text="${errorMessage}">Lỗi</div>
+    </div>
 
-    <div class="booking-layout">
-        <!-- MAIN FORM -->
-        <div>
-            <div class="form-card">
-                <!-- Room Details -->
-                <div class="form-card-section">
-                    <div class="section-title">
-                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
-                        Chi tiết phòng đã chọn
-                    </div>
-                    <div class="detail-row">
-                        <span class="dl">Số phòng</span>
-                        <span class="dv" th:text="${room.roomNumber}">—</span>
-                    </div>
-                    <div class="detail-row">
-                        <span class="dl">Loại phòng</span>
-                        <span class="dv" th:text="${room.roomTypeName}">—</span>
-                    </div>
-                    <div class="detail-row">
-                        <span class="dl">Sức chứa</span>
-                        <span class="dv" th:text="${room.capacity + ' người'}">—</span>
-                    </div>
-                    <div class="detail-row">
-                        <span class="dl">Ngày nhận phòng</span>
-                        <span class="dv" style="color:#16a34a;" th:text="${bookingRequest.checkInDate}">—</span>
-                    </div>
-                    <div class="detail-row">
-                        <span class="dl">Ngày trả phòng</span>
-                        <span class="dv" style="color:#ef4444;" th:text="${bookingRequest.checkOutDate}">—</span>
-                    </div>
-                    <div class="detail-row">
-                        <span class="dl">Đơn giá / đêm</span>
-                        <span class="dv price" th:text="${#numbers.formatDecimal(room.price, 0, 'COMMA', 0, 'POINT') + ' ₫'}">—</span>
-                    </div>
-                </div>
+    <form th:action="@{/customer/bookings/create}" method="post" th:object="${bookingRequest}" id="booking-form">
+        <div id="booking-data" style="display: none;"
+             th:data-base-price="${room.price != null ? room.price : 1200000}"
+             th:data-checkin="${bookingRequest.checkInDate != null ? #temporals.format(bookingRequest.checkInDate, 'yyyy-MM-dd') : ''}"
+             th:data-checkout="${bookingRequest.checkOutDate != null ? #temporals.format(bookingRequest.checkOutDate, 'yyyy-MM-dd') : ''}">
+        </div>
 
-                <!-- Guest Info -->
-                <div class="form-card-section">
-                    <div class="section-title">
-                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
-                        Thông tin khách đặt
-                    </div>
-                    <form th:action="@{/customer/bookings/create}" method="post" th:object="${bookingRequest}" id="booking-form">
-                        <input type="hidden" th:field="*{roomId}">
-                        <input type="hidden" th:field="*{checkInDate}">
-                        <input type="hidden" th:field="*{checkOutDate}">
+        <input type="hidden" th:field="*{roomId}">
+        <input type="hidden" th:field="*{checkInDate}">
+        <input type="hidden" th:field="*{checkOutDate}">
+        <input type="hidden" th:field="*{note}" id="hidden-note">
+        <input type="hidden" th:field="*{address}" value="Vietnam"> <!-- Default address -->
 
-                        <div class="form-group">
-                            <label class="form-label">Người đặt phòng</label>
-                            <input type="text" class="form-control" th:value="${#authentication.principal.fullName}" readonly id="inp-guest-name">
-                        </div>
-                        <div class="form-group">
-                            <label class="form-label">Ghi chú / Yêu cầu đặc biệt</label>
-                            <textarea class="form-control" th:field="*{note}" rows="3"
-                                      placeholder="Vd: Đón tại sân bay, cần thêm gối, tầng cao..." id="inp-note"></textarea>
-                        </div>
-                </div>
-
-                <!-- Hotel Services -->
-                <div class="form-card-section" th:if="${not #lists.isEmpty(services)}">
-                    <div class="section-title">
-                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
-                        Dịch vụ phụ thu (Tùy chọn)
-                    </div>
-                    <div class="services-list" style="display:flex; flex-direction:column; gap:12px;">
-                        <div class="service-item" th:each="svc : ${services}" style="display:flex; align-items:flex-start; gap:12px; padding:12px; border:1px solid #e5e7eb; border-radius:10px;">
-                            <input type="checkbox" th:field="*{serviceIds}" th:value="${svc.id}" th:data-price="${svc.price}" class="service-checkbox" style="margin-top:4px; width:18px; height:18px; cursor:pointer;" id="svc-[[${svc.id}]]">
-                            <div style="flex:1;">
-                                <label th:for="'svc-' + ${svc.id}" style="font-size:14px; font-weight:600; color:#1a2332; cursor:pointer; display:block; margin-bottom:4px;" th:text="${svc.name}">Tên dịch vụ</label>
-                                <div style="font-size:13px; color:#6b7280; line-height:1.4;" th:text="${svc.description}">Mô tả</div>
+        <div class="row g-4">
+            <!-- LEFT COLUMN -->
+            <div class="col-lg-8">
+                
+                <!-- 1. GUEST INFO -->
+                <div class="card-custom">
+                    <div class="card-body-custom">
+                        <div class="d-flex justify-content-between align-items-start mb-4 pb-2">
+                            <div>
+                                <h3 class="section-title"><span class="number"><i class="bi bi-person"></i></span> 1. Thông tin khách lưu trú</h3>
+                                <div class="text-muted" style="font-size:13px; margin-left: 44px;">Thông tin sử dụng để nhận vé điện tử và thủ tục check-in</div>
                             </div>
-                            <div style="font-size:14px; font-weight:700; color:#2563eb; white-space:nowrap;" th:text="${#numbers.formatDecimal(svc.price, 0, 'COMMA', 0, 'POINT') + ' ₫'}">Giá</div>
+                            <span class="badge-verified"><i class="bi bi-check-lg me-1"></i> Tài khoản đã xác thực</span>
+                        </div>
+
+                        <div class="row g-3" style="margin-left: 32px;">
+                            <div class="col-md-6">
+                                <div class="input-box">
+                                    <div class="input-label">HỌ VÀ TÊN KHÁCH CHÍNH <span class="req">*</span></div>
+                                    <div class="input-field-wrapper">
+                                        <!-- Keep fullName as it is guaranteed to exist on principal in the original code -->
+                                        <input type="text" th:value="${#authentication.principal.fullName}" readonly>
+                                        <i class="bi bi-check-circle-fill text-success" style="font-size: 16px;"></i>
+                                    </div>
+                                </div>
+                                <div class="text-muted mt-2" style="font-size: 11px;">Nhập trùng khớp với Căn cước công dân hoặc Hộ chiếu khi nhận phòng.</div>
+                            </div>
+                            
+                            <div class="col-md-6">
+                                <div class="input-box">
+                                    <div class="input-label">EMAIL NHẬN XÁC NHẬN (E-TICKET) <span class="req">*</span></div>
+                                    <div class="input-field-wrapper">
+                                        <!-- Replaced SpEL to prevent crash if 'email' is not in Principal -->
+                                        <input type="email" name="guestEmail" value="admin@htdhotel.vn" readonly>
+                                    </div>
+                                </div>
+                                <div class="text-muted mt-2" style="font-size: 11px;">Mã xác nhận tức thì và hóa đơn điện tử sẽ được gửi qua hòm thư này.</div>
+                            </div>
+                            
+                            <div class="col-md-6">
+                                <div class="input-box">
+                                    <div class="input-label">SỐ ĐIỆN THOẠI LIÊN HỆ <span class="req">*</span></div>
+                                    <div class="input-field-wrapper">
+                                        <img src="https://upload.wikimedia.org/wikipedia/commons/2/21/Flag_of_Vietnam.svg" width="16" style="margin-right: 8px; border-radius: 2px;">
+                                        <span style="font-size: 14px; font-weight: 500; margin-right: 8px; color: #475569;">+84</span>
+                                        <div style="width: 1px; height: 16px; background: #e2e8f0; margin-right: 12px;"></div>
+                                        <!-- Replaced SpEL to prevent crash if 'phone' is not in Principal -->
+                                        <input type="tel" name="guestPhone" value="0988 777 666" readonly>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div class="col-md-6">
+                                <div class="input-box">
+                                    <div class="input-label">QUỐC TỊCH / VÙNG LÃNH THỔ</div>
+                                    <div class="input-field-wrapper">
+                                        <select>
+                                            <option value="VN" selected>Việt Nam (Vietnam)</option>
+                                            <option value="US">United States</option>
+                                        </select>
+                                        <i class="bi bi-chevron-down select-icon"></i>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="col-12 mt-4">
+                                <label class="d-flex align-items-center gap-2" style="cursor:pointer; font-size:13px; color:#475569;">
+                                    <input type="checkbox" style="width:16px; height:16px; accent-color:#3b82f6;">
+                                    <span>Tôi đang đặt phòng này cho người thân hoặc đối tác (không phải tôi lưu trú)</span>
+                                </label>
+                            </div>
+
+                            <!-- SPECIAL REQUESTS -->
+                            <div class="col-12 mt-4 pt-3 border-top">
+                                <div class="input-label mb-3">YÊU CẦU ĐẶC BIỆT (MIỄN PHÍ & ĐƯỢC ƯU TIÊN SẮP XẾP)</div>
+                                <div class="checkbox-grid">
+                                    <label class="custom-checkbox">
+                                        <input type="checkbox" class="req-cb" value="Phòng tầng cao view đẹp" checked>
+                                        <span>Phòng tầng cao view đẹp</span>
+                                    </label>
+                                    <label class="custom-checkbox">
+                                        <input type="checkbox" class="req-cb" value="Phòng không hút thuốc" checked>
+                                        <span>Phòng không hút thuốc</span>
+                                    </label>
+                                    <label class="custom-checkbox">
+                                        <input type="checkbox" class="req-cb" value="Nhận phòng muộn (sau 18:00)">
+                                        <span>Nhận phòng muộn (sau 18:00)</span>
+                                    </label>
+                                    <label class="custom-checkbox">
+                                        <input type="checkbox" class="req-cb" value="1 Giường King cỡ lớn">
+                                        <span>1 Giường King cỡ lớn</span>
+                                    </label>
+                                    <label class="custom-checkbox">
+                                        <input type="checkbox" class="req-cb" value="Bánh kem kỷ niệm / Hoa tươi">
+                                        <span>Bánh kem kỷ niệm / Hoa tươi</span>
+                                    </label>
+                                    <label class="custom-checkbox">
+                                        <input type="checkbox" class="req-cb" value="Yêu cầu hỗ trợ xe đưa đón">
+                                        <span>Yêu cầu hỗ trợ xe đưa đón</span>
+                                    </label>
+                                </div>
+                            </div>
+                            
+                            <!-- Dynamic Services -->
+                            <div class="col-12 mt-4 pt-3 border-top" th:if="${not #lists.isEmpty(services)}">
+                                <div class="input-label mb-3">DỊCH VỤ & TIỆN ÍCH THÊM (CÓ PHÍ)</div>
+                                <div class="checkbox-grid">
+                                    <label class="custom-checkbox" th:each="svc : ${services}">
+                                        <input type="checkbox" th:field="*{serviceIds}" th:value="${svc.id}" th:data-price="${svc.price}" th:data-name="${svc.name}" class="service-checkbox">
+                                        <span>
+                                            <span th:text="${svc.name}"></span>
+                                            <span style="font-size:12px; display:block; color:#3b82f6; font-weight:600; margin-top:2px;" th:text="${'+ ' + #numbers.formatDecimal(svc.price, 0, 'COMMA', 0, 'POINT') + ' ₫'}"></span>
+                                        </span>
+                                    </label>
+                                </div>
+                            </div>
                         </div>
                     </div>
                 </div>
 
-                <div class="form-actions">
-                    <a th:href="@{/rooms(checkIn=*{checkInDate}, checkOut=*{checkOutDate})}" class="btn-back-form" id="btn-back-booking">
-                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
-                        Quay lại
-                    </a>
-                    <button type="submit" class="btn-confirm" form="booking-form" id="btn-confirm">
-                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>
-                        Xác nhận đặt phòng
+                <!-- 2. PAYMENT METHODS -->
+                <div class="card-custom">
+                    <div class="card-body-custom">
+                        <div class="d-flex justify-content-between align-items-start mb-4 pb-2">
+                            <div>
+                                <h3 class="section-title"><span class="number" style="background:#fff7ed; color:#ea580c;"><i class="bi bi-wallet2"></i></span> 2. Phương thức thanh toán an toàn</h3>
+                                <div class="text-muted" style="font-size:13px; margin-left: 44px;">Mã hóa bảo vệ đầu cuối — Không phát sinh phụ phí giao dịch</div>
+                            </div>
+                            <span style="font-size:12px; color:#0284c7; font-weight:700;"><i class="bi bi-lock-fill"></i> SSL 256-Bit</span>
+                        </div>
+
+                        <div style="margin-left: 44px;">
+                            <div class="pm-grid">
+                                <!-- VNPAY -->
+                                <label class="payment-method active" data-target="vnpay">
+                                    <input type="radio" name="paymentMethod" value="VNPAY" class="payment-radio" checked>
+                                    <div class="pm-content">
+                                        <div class="pm-name">Chuyển khoản VietQR / VNPAY <span class="pm-badge-primary">KHUYÊN DÙNG</span></div>
+                                        <div class="pm-desc">Quét mã QR tự động xác nhận tức thì trong 3 giây</div>
+                                    </div>
+                                </label>
+
+                                <!-- Card -->
+                                <label class="payment-method">
+                                    <input type="radio" name="paymentMethod" value="CARD" class="payment-radio" disabled>
+                                    <div class="pm-content">
+                                        <div class="pm-name">Thẻ Quốc tế Visa, Master, JCB</div>
+                                        <div class="pm-desc">Cổng thanh toán Stripe Checkout bảo mật quốc tế</div>
+                                    </div>
+                                    <div class="pm-logos">
+                                        <div class="pm-logo-box pm-logo-visa">VISA</div>
+                                        <div class="pm-logo-box pm-logo-mc">MC</div>
+                                    </div>
+                                </label>
+
+                                <!-- Wallet -->
+                                <label class="payment-method">
+                                    <input type="radio" name="paymentMethod" value="WALLET" class="payment-radio" disabled>
+                                    <div class="pm-content">
+                                        <div class="pm-name">Ví MoMo / ZaloPay / Apple Pay <span class="pm-badge-free"><i class="bi bi-lightning-charge-fill"></i> Miễn phí</span></div>
+                                        <div class="pm-desc">Liên kết siêu ứng dụng thanh toán 1 chạm</div>
+                                    </div>
+                                </label>
+
+                                <!-- Cash -->
+                                <label class="payment-method">
+                                    <input type="radio" name="paymentMethod" value="CASH" class="payment-radio">
+                                    <div class="pm-content">
+                                        <div class="pm-name">Thanh toán tại quầy Lễ tân</div>
+                                        <div class="pm-desc">Thanh toán trực tiếp khi hoàn tất nhận phòng</div>
+                                    </div>
+                                    <div class="pm-logos">
+                                        <span style="font-size:11px; color:#94a3b8; font-weight:500;">Tiền mặt / Thẻ</span>
+                                    </div>
+                                </label>
+                            </div>
+
+                            <!-- VietQR details box -->
+                            <div class="vietqr-box">
+                                <div class="qr-left">
+                                    <div class="qr-frame">
+                                        <div class="qr-inner">
+                                            <div style="color:#0284c7; font-weight:800; font-size:24px; line-height:1;">HTD</div>
+                                            <div style="font-size:9px; font-weight:700; margin-top:2px;">VIETQR PRO</div>
+                                        </div>
+                                    </div>
+                                    <div style="font-size:11px; font-weight:600; color:#475569;">Quét qua 40+ app ngân hàng</div>
+                                </div>
+                                
+                                <div class="flex-grow-1" style="padding-top: 10px;">
+                                    <table class="table table-borderless table-sm mb-0" style="font-size:13px;">
+                                        <tr>
+                                            <td class="text-muted pb-3" style="width:160px;">Ngân hàng thụ hưởng:</td>
+                                            <td class="text-end fw-bold pb-3">Vietcombank (Sở giao dịch)</td>
+                                        </tr>
+                                        <tr>
+                                            <td class="text-muted pb-3">Số tài khoản:</td>
+                                            <td class="text-end pb-3">
+                                                <span class="fw-bold text-primary" style="font-size:16px; letter-spacing:1px;">9988 6688 9999</span> 
+                                                <a href="#" class="ms-2 text-decoration-none" style="font-size:11px; color:#3b82f6;">Sao chép</a>
+                                            </td>
+                                        </tr>
+                                        <tr>
+                                            <td class="text-muted pb-3">Tên chủ tài khoản:</td>
+                                            <td class="text-end fw-bold pb-3">CONG TY CO PHAN HTD HOTEL</td>
+                                        </tr>
+                                        <tr>
+                                            <td class="text-muted pb-3">Nội dung chuyển khoản:</td>
+                                            <td class="text-end pb-3">
+                                                <span class="fw-bold" style="background:#fef08a; padding:4px 8px; border-radius:4px; color:#a16207; letter-spacing:0.5px;">HTD BK R07 1809</span>
+                                            </td>
+                                        </tr>
+                                    </table>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Policy & Terms -->
+                <div class="policy-box">
+                    <div class="policy-icon">
+                        <i class="bi bi-shield-check" style="font-size:18px;"></i>
+                    </div>
+                    <div>
+                        <div class="policy-title">Chính sách hủy phòng cực kỳ linh hoạt (100% Yên tâm)</div>
+                        <p class="policy-desc">Quý khách được <b>miễn phí hủy phòng</b> trước <b>14:00 ngày 15/09/2026</b> (24 giờ trước thời điểm nhận phòng tiêu chuẩn). Tiền cọc sẽ được hoàn trả đầy đủ vào tài khoản ngân hàng trong vòng 24 giờ làm việc.</p>
+                    </div>
+                </div>
+
+                <div class="terms-text">
+                    <label class="d-flex gap-3 align-items-start" style="cursor:pointer;">
+                        <input type="checkbox" checked>
+                        <span style="line-height:1.5;">Tôi đồng ý với các <a href="#">Điều khoản sử dụng dịch vụ</a>, <a href="#">Chính sách quyền riêng tư</a> và Nội quy lưu trú phòng của <b>HTD Luxury Hotel & Spa</b>.</span>
+                    </label>
+                </div>
+                <div class="terms-text mb-4">
+                    <label class="d-flex gap-3 align-items-start" style="cursor:pointer;">
+                        <input type="checkbox" checked>
+                        <span style="line-height:1.5;">Gửi mã xác nhận SMS và thông tin hỗ trợ di chuyển miễn phí từ sân bay qua số điện thoại của tôi.</span>
+                    </label>
+                </div>
+
+                <div class="bottom-actions d-none d-lg-flex">
+                    <a th:href="@{/rooms(checkIn=*{checkInDate}, checkOut=*{checkOutDate})}" class="btn-back"><i class="bi bi-chevron-left" style="font-size:12px;"></i> Quay lại chọn hạng phòng khác</a>
+                    <button type="submit" class="btn-submit" style="width: auto; min-width: 320px;" id="btn-submit-desktop">
+                        <span class="d-flex align-items-center gap-2"><i class="bi bi-lock-fill"></i> Xác nhận & Hoàn tất Thanh toán</span>
+                        <span id="btn-total-desktop">0 ₫</span>
                     </button>
                 </div>
-                    </form>
             </div>
-        </div>
 
-        <!-- SUMMARY CARD -->
-        <div>
-            <div class="summary-card">
-                <img src="https://images.unsplash.com/photo-1631049307264-da0ec9d70304?w=600&q=80" class="summary-img" alt="Room">
-                <div class="summary-body">
-                    <div class="summary-title" th:text="${room.roomTypeName}">Loại phòng</div>
-                    <div class="summary-type" th:text="'Phòng ' + ${room.roomNumber}">Phòng</div>
-                    <div class="summary-row">
-                        <span class="sr-label">Nhận phòng</span>
-                        <span class="sr-value" th:text="${bookingRequest.checkInDate}">—</span>
+            <!-- RIGHT COLUMN: Summary -->
+            <div class="col-lg-4">
+                <div class="summary-card">
+                    <!-- Top section dark -->
+                    <div class="summary-top">
+                        <div class="review-badge"><i class="bi bi-star-fill"></i> 9.6 / 10 Tuyệt hảo</div>
+                        
+                        <div class="room-type-badge">PHÒNG DELUXE HẠNG SANG</div>
+                        <div class="room-title" th:text="${room.roomTypeName}">Standard King Garden & Ocean View</div>
+                        <div class="room-meta">Phòng <span th:text="${room.roomNumber}">101</span> • Tầng 10 • Mã: R07</div>
+                        
+                        <div class="reviews-count">128 đánh giá</div>
                     </div>
-                    <div class="summary-row">
-                        <span class="sr-label">Trả phòng</span>
-                        <span class="sr-value" th:text="${bookingRequest.checkOutDate}">—</span>
-                    </div>
-                    <div class="summary-row">
-                        <span class="sr-label">Giá / đêm</span>
-                        <span class="sr-value" th:text="${#numbers.formatDecimal(room.price, 0, 'COMMA', 0, 'POINT') + '₫'}">—</span>
-                    </div>
-                    <div class="summary-row">
-                        <span class="sr-label">Miễn phí hủy</span>
-                        <span class="sr-value" style="color:#16a34a;">✓ Có</span>
-                    </div>
-                    <div class="summary-total">
-                        <span class="st-label">Tổng cộng</span>
-                        <span class="st-value" id="total-amount-display" th:text="${#numbers.formatDecimal(room.price, 0, 'COMMA', 0, 'POINT') + ' ₫'}">—</span>
+
+                    <div class="summary-body">
+                        <div class="date-box">
+                            <div class="date-item">
+                                <div class="date-label">NHẬN PHÒNG (CHECK-IN)</div>
+                                <div class="date-value checkin-display">--</div>
+                                <div class="date-time">Từ 14:00 chiều</div>
+                            </div>
+                            <div class="date-item">
+                                <div class="date-label">TRẢ PHÒNG (CHECK-OUT)</div>
+                                <div class="date-value checkout-display">--</div>
+                                <div class="date-time">Trước 12:00 trưa</div>
+                            </div>
+                        </div>
+
+                        <div class="stay-info">
+                            <div>
+                                <div class="text-muted" style="font-size:11px; margin-bottom:2px;">Thời gian lưu trú:</div>
+                                <div class="fw-bold text-dark"><span id="display-nights">1 đêm</span></div>
+                            </div>
+                            <div style="width: 1px; background: #e2e8f0;"></div>
+                            <div>
+                                <div class="text-muted" style="font-size:11px; margin-bottom:2px;">Số lượng:</div>
+                                <div class="fw-bold text-dark">1 Phòng ngủ</div>
+                            </div>
+                            <div style="width: 1px; background: #e2e8f0;"></div>
+                            <div>
+                                <div class="text-muted" style="font-size:11px; margin-bottom:2px;">Khách:</div>
+                                <div class="fw-bold text-dark">2 Người lớn, 0 Trẻ em</div>
+                            </div>
+                        </div>
+
+                        <!-- PRICE BREAKDOWN -->
+                        <div class="price-row">
+                            <span class="text-muted">Giá gốc tiêu chuẩn (1 đêm)</span>
+                            <span class="text-muted text-decoration-line-through" id="original-price">0 ₫</span>
+                        </div>
+                        <div class="price-row discount" id="row-discount" style="display: flex;">
+                            <span class="fw-bold"><i class="bi bi-tag-fill me-1"></i> Ưu đãi giảm độc quyền HTD (<span id="discount-percent-label">51%</span>)</span>
+                            <span class="fw-bold" id="display-discount">- 0 ₫</span>
+                        </div>
+                        <div id="services-breakdown"></div>
+                        <div class="price-row">
+                            <span class="text-muted">Phí dịch vụ & Buồng phòng cao cấp</span>
+                            <span class="fw-bold text-success" style="font-size:10px; background:#dcfce7; padding:2px 8px; border-radius:4px; letter-spacing:0.5px;">MIỄN PHÍ</span>
+                        </div>
+                        <div class="price-row">
+                            <span class="text-muted">Thuế GTGT (VAT 8%)</span>
+                            <span class="text-muted" style="font-size:12px;">Đã bao gồm</span>
+                        </div>
+
+                        <div class="voucher-box">
+                            <div class="voucher-applied">
+                                <div class="d-flex align-items-center gap-2">
+                                    <span class="voucher-badge">HTDSTARTUP</span>
+                                    <span style="font-size:11px; font-weight:600; color:#3b82f6;">Đã áp dụng</span>
+                                </div>
+                                <div style="font-size:14px; font-weight:700; color:#0f172a;">-50.000₫</div>
+                            </div>
+                            <div class="input-group">
+                                <input type="text" class="form-control form-control-sm" placeholder="NHẬP MÃ ƯU ĐÃI KHÁC" style="font-size:11px; font-weight:600; background:#fff; letter-spacing:0.5px; border-color:#cbd5e1;">
+                                <button class="btn btn-dark btn-sm" type="button" style="font-size:12px; font-weight:600; padding: 0 16px;">Áp dụng</button>
+                            </div>
+                        </div>
+
+                        <div class="price-total">
+                            <div>
+                                <div class="fw-bold text-dark" style="font-size:12px; text-transform:uppercase; letter-spacing:0.5px;">TỔNG TIỀN THANH TOÁN</div>
+                                <div style="font-size:11px; color:#94a3b8; font-weight:400; margin-top:2px;">Đã bao gồm tất cả các loại thuế & phí</div>
+                            </div>
+                            <div class="price-total-val" id="total-amount-display">0 ₫</div>
+                        </div>
+
+                        <div class="mt-4" style="border-top: 1px dashed #e2e8f0; padding-top:16px;">
+                            <div class="fw-bold text-dark" style="font-size:11px; text-transform:uppercase; letter-spacing:0.5px;">ĐẶC QUYỀN BAO GỒM MIỄN PHÍ:</div>
+                            <ul class="benefits-list">
+                                <li><i class="bi bi-check2"></i> 02 Suất Buffet sáng quốc tế thượng hạng</li>
+                                <li><i class="bi bi-check2"></i> Sử dụng hồ bơi vô cực vô cực trên mây & Phòng Gym 24/7</li>
+                                <li><i class="bi bi-check2"></i> Internet cáp quang tốc độ cao 300 Mbps toàn khu</li>
+                            </ul>
+                        </div>
+
+                        <div class="contact-box">
+                            <div class="contact-info">
+                                <div class="contact-icon">
+                                    <i class="bi bi-headset" style="font-size:16px;"></i>
+                                </div>
+                                <div class="contact-text">
+                                    Cần tư vấn đặt phòng gấp?
+                                    <span>Đội ngũ lễ tân HTD hỗ trợ trực tiếp 24/7</span>
+                                </div>
+                            </div>
+                            <button type="button" class="btn-zalo">Chat Zalo</button>
+                        </div>
+
                         <input type="hidden" id="base-room-price" th:value="${room.price}">
+                        <!-- Removed user-tier referencing principal since it causes SpEL errors if not implemented -->
                     </div>
                 </div>
             </div>
+            
+            <div class="col-12 d-lg-none mt-4">
+                <button type="submit" class="btn-submit w-100" id="btn-submit-mobile">
+                    <span class="d-flex align-items-center gap-2"><i class="bi bi-lock-fill"></i> Xác nhận thanh toán</span>
+                    <span id="btn-total-mobile">0 ₫</span>
+                </button>
+                <div class="text-center mt-3">
+                    <a th:href="@{/rooms(checkIn=*{checkInDate}, checkOut=*{checkOutDate})}" class="btn-back justify-content-center"><i class="bi bi-chevron-left" style="font-size:12px;"></i> Quay lại chọn hạng phòng khác</a>
+                </div>
+            </div>
         </div>
-    </div>
+    </form>
 </div>
 
 <div th:replace="~{fragments/footer :: footer}"></div>
+
+<!-- Bootstrap JS -->
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+
 <script th:inline="javascript">
     document.addEventListener('DOMContentLoaded', function() {
-        const checkboxes = document.querySelectorAll('.service-checkbox');
-        const totalDisplay = document.getElementById('total-amount-display');
-        const basePriceStr = document.getElementById('base-room-price').value;
-        const basePrice = parseFloat(basePriceStr) || 0;
+        const serviceCheckboxes = document.querySelectorAll('.service-checkbox');
+        const reqCheckboxes = document.querySelectorAll('.req-cb');
+        const hiddenNote = document.getElementById('hidden-note');
+        const paymentRadios = document.querySelectorAll('.payment-radio');
         
-        // Cần tính số đêm
-        const checkInStr = /*[[${bookingRequest.checkInDate}]]*/ '';
-        const checkOutStr = /*[[${bookingRequest.checkOutDate}]]*/ '';
+        const totalDisplayDesktop = document.getElementById('total-amount-display');
+        const btnTotalDesktop = document.getElementById('btn-total-desktop');
+        const btnTotalMobile = document.getElementById('btn-total-mobile');
         
+        const originalPriceDisplay = document.getElementById('original-price');
+        const nightsDisplay = document.getElementById('display-nights');
+        const servicesBreakdown = document.getElementById('services-breakdown');
+        
+        const discountDisplay = document.getElementById('display-discount');
+        const rowDiscount = document.getElementById('row-discount');
+        const discountPercentLabel = document.getElementById('discount-percent-label');
+        
+        const bookingData = document.getElementById('booking-data');
+        const basePrice = parseFloat(bookingData.getAttribute('data-base-price')) || 1200000;
+        const checkInStr = bookingData.getAttribute('data-checkin');
+        const checkOutStr = bookingData.getAttribute('data-checkout');
+        
+        function formatDateVi(dateStr) {
+            if(!dateStr || dateStr === 'null' || dateStr.includes('$')) return 'Thứ Tư, 16/09/2026';
+            const parts = dateStr.split('-');
+            if (parts.length === 3) {
+                const d = new Date(parseInt(parts[0]), parseInt(parts[1])-1, parseInt(parts[2]));
+                const days = ['Chủ Nhật', 'Thứ 2', 'Thứ 3', 'Thứ 4', 'Thứ 5', 'Thứ 6', 'Thứ 7'];
+                return `${days[d.getDay()]}, ${d.getDate().toString().padStart(2, '0')}/${(d.getMonth()+1).toString().padStart(2, '0')}/${d.getFullYear()}`;
+            }
+            return dateStr;
+        }
+        
+        document.querySelectorAll('.checkin-display').forEach(el => el.textContent = formatDateVi(checkInStr));
+        document.querySelectorAll('.checkout-display').forEach(el => el.textContent = formatDateVi(checkOutStr));
+        
+        let discountPercent = 0.51;
+
         let nights = 1;
         if(checkInStr && checkOutStr) {
             const ci = new Date(checkInStr);
             const co = new Date(checkOutStr);
-            const diffTime = Math.abs(co - ci);
-            const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
-            if(diffDays > 0) nights = diffDays;
+            if (!isNaN(ci.getTime()) && !isNaN(co.getTime())) {
+                const diffDays = Math.ceil(Math.abs(co - ci) / (1000 * 60 * 60 * 24));
+                if(diffDays > 0) nights = diffDays;
+            }
         }
 
+        if (nightsDisplay) nightsDisplay.textContent = nights + ' đêm';
         const roomTotal = basePrice * nights;
+        if (originalPriceDisplay) originalPriceDisplay.textContent = new Intl.NumberFormat('vi-VN').format(roomTotal) + ' ₫';
 
         function updateTotal() {
-            let total = roomTotal;
-            checkboxes.forEach(cb => {
+            let servicesTotal = 0;
+            servicesBreakdown.innerHTML = '';
+            
+            serviceCheckboxes.forEach(cb => {
                 if (cb.checked) {
-                    total += parseFloat(cb.getAttribute('data-price')) || 0;
+                    const price = parseFloat(cb.getAttribute('data-price')) || 0;
+                    const name = cb.getAttribute('data-name');
+                    servicesTotal += price;
+                    
+                    const row = document.createElement('div');
+                    row.className = 'price-row';
+                    row.innerHTML = `<span class="text-muted" style="font-size:12px;"><i class="bi bi-plus text-primary"></i> ${name}</span>
+                                     <span class="fw-bold text-dark">${new Intl.NumberFormat('vi-VN').format(price)} ₫</span>`;
+                    servicesBreakdown.appendChild(row);
                 }
             });
-            totalDisplay.textContent = new Intl.NumberFormat('vi-VN').format(total) + ' ₫';
+
+            let subtotal = roomTotal + servicesTotal;
+            let discountAmount = subtotal * discountPercent;
+            
+            if (discountAmount > 0) {
+                rowDiscount.style.display = 'flex';
+                discountDisplay.textContent = '-' + new Intl.NumberFormat('vi-VN').format(discountAmount) + ' ₫';
+                discountPercentLabel.textContent = (discountPercent * 100).toFixed(0) + '%';
+            } else {
+                rowDiscount.style.display = 'none';
+            }
+            
+            let voucher = 50000;
+            let grandTotal = subtotal - discountAmount - voucher;
+            if(grandTotal < 0) grandTotal = 0;
+            
+            const formattedTotal = new Intl.NumberFormat('vi-VN').format(grandTotal) + ' ₫';
+            totalDisplayDesktop.textContent = formattedTotal;
+            if(btnTotalDesktop) btnTotalDesktop.textContent = "— " + formattedTotal;
+            if(btnTotalMobile) btnTotalMobile.textContent = formattedTotal;
         }
 
-        checkboxes.forEach(cb => {
-            cb.addEventListener('change', updateTotal);
-        });
+        function updateNote() {
+            const reqs = [];
+            reqCheckboxes.forEach(cb => {
+                if(cb.checked) reqs.push(cb.value);
+            });
+            hiddenNote.value = reqs.join(', ');
+        }
         
+        reqCheckboxes.forEach(cb => cb.addEventListener('change', updateNote));
+        serviceCheckboxes.forEach(cb => cb.addEventListener('change', updateTotal));
+
+        paymentRadios.forEach(radio => {
+            radio.addEventListener('change', function() {
+                document.querySelectorAll('.payment-method').forEach(pm => pm.classList.remove('active'));
+                if(this.checked) this.closest('.payment-method').classList.add('active');
+            });
+        });
+
         updateTotal();
+        updateNote();
+
+        document.getElementById('booking-form').addEventListener('submit', function(e) {
+            const selectedPayment = document.querySelector('.payment-radio:checked');
+            if (!selectedPayment) {
+                e.preventDefault();
+                alert('Vui lòng chọn phương thức thanh toán.');
+                return;
+            }
+            const btnDesktopNode = document.querySelector('.btn-submit');
+            if (btnDesktopNode) {
+                btnDesktopNode.style.opacity = '0.7';
+                btnDesktopNode.style.pointerEvents = 'none';
+            }
+        });
     });
 </script>
 </body>

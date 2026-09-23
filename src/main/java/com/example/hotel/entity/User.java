@@ -37,6 +37,12 @@ public class User {
     @Column(nullable = false, length = 30)
     private String status = "ACTIVE";
 
+    @Column(length = 20)
+    private String tier = "BRONZE";
+
+    @Column(name = "loyalty_points")
+    private Integer loyaltyPoints = 0;
+
     @CreationTimestamp
     @Column(name = "created_at", updatable = false)
     private LocalDateTime createdAt;

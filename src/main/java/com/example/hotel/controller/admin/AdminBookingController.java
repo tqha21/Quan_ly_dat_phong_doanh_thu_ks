@@ -11,8 +11,11 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import java.util.List;
 
+import org.springframework.security.access.prepost.PreAuthorize;
+
 @Controller
 @RequestMapping("/admin/bookings")
+@PreAuthorize("hasAnyRole('ADMIN', 'STAFF')")
 @RequiredArgsConstructor
 public class AdminBookingController {
 
@@ -35,6 +38,7 @@ public class AdminBookingController {
             bookingService.updateBookingStatus(id, status);
             redirectAttributes.addFlashAttribute("successMessage", "Cập nhật trạng thái thành công.");
         } catch (Exception e) {
+            e.printStackTrace();
             redirectAttributes.addFlashAttribute("errorMessage", e.getMessage());
         }
         return "redirect:/admin/bookings";

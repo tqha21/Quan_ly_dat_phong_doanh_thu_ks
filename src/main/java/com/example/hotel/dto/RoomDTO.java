@@ -24,9 +24,16 @@ public class RoomDTO {
 
     private String description;
     
+    private String location;
+    
     private String status = "AVAILABLE"; // AVAILABLE, OCCUPIED, MAINTENANCE, INACTIVE
     
     private java.math.BigDecimal area;
     private java.util.List<String> imageUrls;
     private java.util.List<AmenityDTO> amenities;
+
+    // Các trường phục vụ hiển thị khuyến mãi
+    private java.math.BigDecimal originalPrice;
+    private java.math.BigDecimal discountAmount;
+    private String promoMessage;
 }

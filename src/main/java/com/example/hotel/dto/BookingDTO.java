@@ -14,6 +14,7 @@ public class BookingDTO {
     private LocalDate checkInDate;
     private LocalDate checkOutDate;
     private BigDecimal totalAmount;
+    private BigDecimal discountAmount;
     private String status; // PENDING, CONFIRMED, CHECKED_IN, CHECKED_OUT, CANCELLED
     private String note;
     private LocalDateTime createdAt;
