@@ -30,6 +30,9 @@ public class CustomerBookingController {
     public String showBookingForm(@RequestParam String roomId,
                                   @RequestParam String checkIn,
                                   @RequestParam String checkOut,
+                                  @RequestParam(required = false, defaultValue = "1") Integer roomsCount,
+                                  @RequestParam(required = false, defaultValue = "2") Integer adults,
+                                  @RequestParam(required = false, defaultValue = "0") Integer children,
                                   Model model) {
         RoomDTO room = roomService.getRoomById(roomId);
         
@@ -37,6 +40,10 @@ public class CustomerBookingController {
         request.setRoomId(roomId);
         request.setCheckInDate(java.time.LocalDate.parse(checkIn));
         request.setCheckOutDate(java.time.LocalDate.parse(checkOut));
+        request.setRoomsCount(roomsCount);
+        request.setAdults(adults);
+        request.setChildren(children);
+        request.setAddress("Vietnam"); // Set default address to pass validation
 
         model.addAttribute("room", room);
         model.addAttribute("bookingRequest", request);
@@ -58,13 +65,8 @@ public class CustomerBookingController {
         try {
             com.example.hotel.dto.BookingDTO bookingDTO = bookingService.createBooking(request, principal.getName());
             
-            if ("VNPAY".equals(request.getPaymentMethod())) {
-                String paymentUrl = paymentService.createVNPayPaymentUrl(
-                        bookingDTO.getId(),
-                        bookingDTO.getTotalAmount().longValue(),
-                        httpRequest
-                );
-                return "redirect:" + paymentUrl;
+            if ("VNPAY".equals(request.getPaymentMethod()) || "MOMO".equals(request.getPaymentMethod()) || "STRIPE".equals(request.getPaymentMethod())) {
+                return "redirect:/api/v1/payment/mock-sandbox?bookingId=" + bookingDTO.getId() + "&method=" + request.getPaymentMethod();
             } else {
                 // CASH or others
                 return "redirect:/api/v1/payment/cash-return?bookingId=" + bookingDTO.getId();

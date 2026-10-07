@@ -209,6 +209,7 @@
                         <tr>
                             <th class="th-check"><input type="checkbox" id="check-all" onclick="toggleAll(this)"></th>
                             <th>Số phòng</th>
+                            <th>Địa điểm</th>
                             <th>Loại phòng</th>
                             <th>Tầng</th>
                             <th>Giá cơ bản</th>
@@ -220,6 +221,7 @@
                         <tr th:each="r : ${rooms}" th:data-room="${r.roomNumber}">
                             <td class="td-check"><input type="checkbox" class="row-check"></td>
                             <td><span class="room-number" th:text="${r.roomNumber}"></span></td>
+                            <td><span style="font-weight: 500;" th:text="${r.location}">—</span></td>
                             <td><a th:href="@{/admin/room-types}" class="room-type-link" th:text="${r.roomTypeName}"></a></td>
                             <td th:text="${'Tầng ' + r.floor}">—</td>
                             <td th:text="${#numbers.formatDecimal(r.price, 0, 'COMMA', 0, 'POINT') + ' ₫'}">—</td>

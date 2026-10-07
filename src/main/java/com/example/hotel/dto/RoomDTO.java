@@ -3,6 +3,7 @@ package com.example.hotel.dto;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import lombok.Data;
+import org.springframework.web.multipart.MultipartFile;
 
 @Data
 public class RoomDTO {
@@ -31,6 +32,7 @@ public class RoomDTO {
     private java.math.BigDecimal area;
     private java.util.List<String> imageUrls;
     private java.util.List<AmenityDTO> amenities;
+    private java.util.List<MultipartFile> imageFiles;
 
     // Các trường phục vụ hiển thị khuyến mãi
     private java.math.BigDecimal originalPrice;

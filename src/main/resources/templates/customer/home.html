@@ -164,6 +164,28 @@
             box-shadow: 0 10px 20px rgba(0, 108, 228, 0.3);
         }
 
+        /* ===== GUEST POPOVER (from rooms.html) ===== */
+        .guest-popover {
+            position: absolute; top: calc(100% + 10px); right: 0;
+            background: #fff; border-radius: 12px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.2);
+            padding: 20px; width: 300px; z-index: 1000;
+            display: none; flex-direction: column; gap: 16px;
+        }
+        .guest-popover.active { display: flex; }
+        .guest-row { display: flex; justify-content: space-between; align-items: center; }
+        .guest-row-text .g-title { font-size: 14px; font-weight: 700; color: #1a2332; }
+        .guest-row-text .g-desc { font-size: 12px; color: #6b7280; }
+        .guest-controls { display: flex; align-items: center; gap: 12px; }
+        .guest-btn {
+            width: 32px; height: 32px; border-radius: 50%;
+            border: 1px solid #e5e7eb; background: #fff;
+            color: #2563eb; font-size: 18px; line-height: 1;
+            cursor: pointer; display: flex; align-items: center; justify-content: center;
+        }
+        .guest-btn:disabled { color: #9ca3af; border-color: #f3f4f6; cursor: not-allowed; }
+        .guest-count { font-size: 14px; font-weight: 600; width: 20px; text-align: center; }
+
         /* HIGHLIGHTS STRIP */
         .highlights-strip {
             background: var(--white);
@@ -414,14 +436,50 @@
                     <input type="date" name="checkOut" class="search-input" required id="checkOutInput">
                 </div>
             </div>
-            <div class="search-item">
+            <div class="search-item" style="position: relative;">
                 <div class="search-icon-wrap"><i class="fa-solid fa-user-group"></i></div>
-                <div class="search-input-group">
+                <div class="search-input-group" id="home-guest-trigger" style="cursor: pointer; width: 100%;">
                     <label class="search-label">Số Khách & Phòng</label>
-                    <input type="hidden" name="adults" value="2">
-                    <input type="hidden" name="children" value="0">
-                    <input type="hidden" name="roomCount" value="1">
-                    <input type="text" class="search-input" value="2 Người lớn, 0 Trẻ em" readonly>
+                    <input type="hidden" name="adults" id="home-hi-adults" value="2">
+                    <input type="hidden" name="children" id="home-hi-children" value="0">
+                    <input type="hidden" name="roomCount" id="home-hi-roomCount" value="1">
+                    <input type="text" class="search-input" id="home-inp-guests" value="2 Khách, 1 Phòng" readonly style="cursor: pointer;">
+                </div>
+                
+                <!-- Guest Popover for home -->
+                <div class="guest-popover" id="home-guest-popover">
+                    <div class="guest-row">
+                        <div class="guest-row-text">
+                            <div class="g-title">Người lớn</div>
+                            <div class="g-desc">Từ 13 tuổi trở lên</div>
+                        </div>
+                        <div class="guest-controls">
+                            <button type="button" class="guest-btn" id="home-btn-adult-minus" disabled>−</button>
+                            <span class="guest-count" id="home-count-adult">2</span>
+                            <button type="button" class="guest-btn" id="home-btn-adult-plus">+</button>
+                        </div>
+                    </div>
+                    <div class="guest-row">
+                        <div class="guest-row-text">
+                            <div class="g-title">Trẻ em</div>
+                            <div class="g-desc">Độ tuổi 0 - 12</div>
+                        </div>
+                        <div class="guest-controls">
+                            <button type="button" class="guest-btn" id="home-btn-child-minus" disabled>−</button>
+                            <span class="guest-count" id="home-count-child">0</span>
+                            <button type="button" class="guest-btn" id="home-btn-child-plus">+</button>
+                        </div>
+                    </div>
+                    <div class="guest-row">
+                        <div class="guest-row-text">
+                            <div class="g-title">Phòng</div>
+                        </div>
+                        <div class="guest-controls">
+                            <button type="button" class="guest-btn" id="home-btn-room-minus" disabled>−</button>
+                            <span class="guest-count" id="home-count-room">1</span>
+                            <button type="button" class="guest-btn" id="home-btn-room-plus">+</button>
+                        </div>
+                    </div>
                 </div>
             </div>
             <div class="search-item">
@@ -515,11 +573,11 @@
         </div>
 
         <div class="filter-tabs">
-            <div class="filter-tab active">Tất cả</div>
-            <div class="filter-tab">Deluxe</div>
-            <div class="filter-tab">Executive Suite</div>
-            <div class="filter-tab">Penthouse City View</div>
-            <div class="filter-tab">Beachfront Bungalow</div>
+            <div class="filter-tab active" data-type="" style="cursor:pointer;" onclick="filterRooms('')">Tất cả</div>
+            <div class="filter-tab" data-type="Deluxe" style="cursor:pointer;" onclick="filterRooms('Deluxe')">Deluxe</div>
+            <div class="filter-tab" data-type="Executive Suite" style="cursor:pointer;" onclick="filterRooms('Executive Suite')">Executive Suite</div>
+            <div class="filter-tab" data-type="Penthouse City View" style="cursor:pointer;" onclick="filterRooms('Penthouse City View')">Penthouse City View</div>
+            <div class="filter-tab" data-type="Beachfront Bungalow" style="cursor:pointer;" onclick="filterRooms('Beachfront Bungalow')">Beachfront Bungalow</div>
         </div>
 
         <div class="rooms-grid">
@@ -529,8 +587,7 @@
                          th:classappend="${iterStat.index == 0 ? 'badge-orange' : (iterStat.index == 1 ? 'badge-blue' : 'badge-purple')}"
                          th:text="${iterStat.index == 0 ? 'PHỔ BIẾN NHẤT' : (iterStat.index == 1 ? 'HẠNG THƯƠNG GIA' : 'VIP NHẤT')}">
                     </div>
-                    <img th:if="${room.imageUrls != null and not #lists.isEmpty(room.imageUrls)}" th:src="${room.imageUrls[0]}" alt="Phòng">
-                    <img th:unless="${room.imageUrls != null and not #lists.isEmpty(room.imageUrls)}" src="https://images.unsplash.com/photo-1611892440504-42a792e24d32?w=600&q=80" alt="Phòng mặc định">
+                    <img th:src="${iterStat.index == 0 ? 'https://images.unsplash.com/photo-1611892440504-42a792e24d32?w=600&q=80' : (iterStat.index == 1 ? 'https://images.unsplash.com/photo-1582719478250-c89cae4dc85b?w=600&q=80' : 'https://images.unsplash.com/photo-1590490360182-c33d57733427?w=600&q=80')}" alt="Phòng">
                     
                     <div class="room-price-overlay">
                         <i class="fa-solid fa-star"></i> 4.9 (284+)
@@ -555,7 +612,7 @@
                     <div class="room-footer">
                         <div class="room-price-block">
                             <span class="price-label">Giá mỗi đêm</span>
-                            <div class="price-current"><span th:text="${#numbers.formatDecimal(room.price, 0, 'COMMA', 0, 'POINT')}">1,500,000</span><span class="price-unit">₫</span></div>
+                            <div class="price-current"><span th:text="${#numbers.formatDecimal(room.price, 0, 'COMMA', 0, 'POINT').replace(',', '.')}">1.500.000</span><span class="price-unit"> ₫</span></div>
                         </div>
                         <a th:href="@{/rooms/{id}(id=${room.id})}" class="btn-book">Đặt ngay <i class="fa-solid fa-arrow-right"></i></a>
                     </div>
@@ -617,8 +674,8 @@
     <div class="container">
         <h2>Tiết kiệm thời gian, tiết kiệm tiền bạc!</h2>
         <p>Đăng ký nhận ưu đãi độc quyền hoặc tạo tài khoản thành viên ngay hôm nay.</p>
-        <form class="registration-form">
-            <input type="email" placeholder="Địa chỉ email của bạn" required>
+        <form class="registration-form" action="/register" method="get" onsubmit="handleNewsletterSubmit(event)">
+            <input type="email" id="newsletter-email" placeholder="Địa chỉ email của bạn" required>
             <button type="submit">Đăng ký nhận tin</button>
         </form>
         <div class="registration-links">
@@ -643,7 +700,83 @@
         
         const homeNav = document.getElementById('nav-home');
         if(homeNav) homeNav.classList.add('active');
+
+        // Guest Popover Logic for home.html
+        const guestTrigger = document.getElementById('home-guest-trigger');
+        const guestPopover = document.getElementById('home-guest-popover');
+        const inpGuests = document.getElementById('home-inp-guests');
+
+        let counts = { 
+            adult: parseInt(document.getElementById('home-hi-adults').value) || 2, 
+            child: parseInt(document.getElementById('home-hi-children').value) || 0, 
+            room: parseInt(document.getElementById('home-hi-roomCount').value) || 1 
+        };
+
+        function updateGuests() {
+            document.getElementById('home-count-adult').textContent = counts.adult;
+            document.getElementById('home-count-child').textContent = counts.child;
+            document.getElementById('home-count-room').textContent = counts.room;
+
+            document.getElementById('home-hi-adults').value = counts.adult;
+            document.getElementById('home-hi-children').value = counts.child;
+            document.getElementById('home-hi-roomCount').value = counts.room;
+
+            document.getElementById('home-btn-adult-minus').disabled = counts.adult <= 1;
+            document.getElementById('home-btn-child-minus').disabled = counts.child <= 0;
+            document.getElementById('home-btn-room-minus').disabled = counts.room <= 1;
+
+            const totalGuests = counts.adult + counts.child;
+            inpGuests.value = `${totalGuests} Khách, ${counts.room} Phòng`;
+        }
+
+        guestTrigger.addEventListener('click', (e) => {
+            e.stopPropagation();
+            guestPopover.classList.toggle('active');
+        });
+
+        guestPopover.addEventListener('click', (e) => e.stopPropagation());
+        document.addEventListener('click', () => guestPopover.classList.remove('active'));
+
+        ['adult', 'child', 'room'].forEach(type => {
+            document.getElementById(`home-btn-${type}-minus`).addEventListener('click', () => {
+                if (counts[type] > (type === 'child' ? 0 : 1)) {
+                    counts[type]--;
+                    updateGuests();
+                }
+            });
+            document.getElementById(`home-btn-${type}-plus`).addEventListener('click', () => {
+                counts[type]++;
+                updateGuests();
+            });
+        });
+        
+        // Initialize values
+        updateGuests();
     });
+
+    // Filter tabs logic
+    function filterRooms(type) {
+        // Update active tab UI
+        document.querySelectorAll('.filter-tab').forEach(tab => {
+            tab.classList.remove('active');
+            if (tab.dataset.type === type) tab.classList.add('active');
+        });
+        // Redirect to /rooms with roomType filter
+        if (type) {
+            window.location.href = '/rooms?roomType=' + encodeURIComponent(type);
+        } else {
+            window.location.href = '/rooms';
+        }
+    }
+
+    // Newsletter form
+    function handleNewsletterSubmit(e) {
+        e.preventDefault();
+        const email = document.getElementById('newsletter-email').value;
+        if (email) {
+            window.location.href = '/register?email=' + encodeURIComponent(email);
+        }
+    }
 </script>
 </body>
 </html>

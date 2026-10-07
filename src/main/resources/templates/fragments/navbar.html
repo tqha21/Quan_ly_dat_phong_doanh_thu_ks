@@ -20,12 +20,12 @@
             <button class="mobile-nav-toggle" onclick="toggleMobileMenu()">
                 <i class="fas fa-bars"></i>
             </button>
-            <button class="nav-icon-btn" id="nav-search-btn" title="Tìm kiếm">
+            <button class="nav-icon-btn" id="nav-search-btn" title="Tìm kiếm" onclick="window.location.href='/rooms'">
                 <i class="fas fa-search"></i>
             </button>
 
             <div sec:authorize="!isAuthenticated()" class="nav-auth-btns">
-                <a href="/login" class="nav-account-btn">
+                <a href="/auth/login" class="nav-account-btn">
                     <i class="far fa-user-circle"></i> Tài khoản
                 </a>
             </div>
@@ -55,7 +55,7 @@
                 </div>
             </div>
 
-            <a href="/rooms" class="btn-book-now">Đặt phòng ngay <i class="fas fa-arrow-right"></i></a>
+            <a href="/rooms" class="btn-book-now">Tìm phòng <i class="fas fa-search"></i></a>
         </div>
     </div>
 

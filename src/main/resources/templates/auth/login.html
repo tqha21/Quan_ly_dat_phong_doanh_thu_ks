@@ -136,4 +136,14 @@
     </div>
 </div>
 </body>
+<script>
+    // Nếu user vừa login thành công (không còn ở trang /login nữa),
+    // kiểm tra xem có URL nào cần redirect không
+    (function() {
+        var url = new URL(window.location.href);
+        var registered = url.searchParams.get('registered');
+        // Trang login - xóa sessionStorage nếu user đã register thành công để không bị redirect lạ
+        // (không làm gì thêm ở đây - redirect được xử lý ở trang chủ sau khi login)
+    })();
+</script>
 </html>

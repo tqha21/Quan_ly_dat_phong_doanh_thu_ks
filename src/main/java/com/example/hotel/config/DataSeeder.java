@@ -42,15 +42,12 @@ public class DataSeeder implements CommandLineRunner {
             System.out.println("✅ DataSeeder: Đã tạo Role mẫu.");
         }
 
-        if (roleRepository.findByCode("ROLE_INVESTOR").isEmpty()) {
-            roleRepository.save(new Role("R04", "ROLE_INVESTOR", "Investor", "Nhà đầu tư / Cổ đông", null, null, null));
-            System.out.println("✅ DataSeeder: Đã tạo thêm Role INVESTOR.");
-        }
+
 
         Role adminRole = roleRepository.findByCode("ROLE_ADMIN").orElseThrow();
         Role staffRole = roleRepository.findByCode("ROLE_STAFF").orElseThrow();
         Role customerRole = roleRepository.findByCode("ROLE_CUSTOMER").orElseThrow();
-        Role investorRole = roleRepository.findByCode("ROLE_INVESTOR").orElseThrow();
+
         
         // 1. Xử lý tài khoản Admin
         Optional<User> adminOpt = userRepository.findByEmail("admin@hotel.com");
@@ -122,31 +119,7 @@ public class DataSeeder implements CommandLineRunner {
             System.out.println("✅ DataSeeder: Đã reset mật khẩu và set hạng GOLD cho Customer.");
         }
 
-        // 4. Xử lý tài khoản Investor
-        Optional<User> inv1Opt = userRepository.findByEmail("investor1@hotel.com");
-        if (inv1Opt.isEmpty()) {
-            User inv1 = new User();
-            inv1.setId("U04");
-            inv1.setRole(investorRole);
-            inv1.setFullName("Investor One");
-            inv1.setEmail("investor1@hotel.com");
-            inv1.setPhone("0911111111");
-            inv1.setPassword(passwordEncoder.encode("123456"));
-            inv1.setStatus("ACTIVE");
-            userRepository.save(inv1);
-        }
-        Optional<User> inv2Opt = userRepository.findByEmail("investor2@hotel.com");
-        if (inv2Opt.isEmpty()) {
-            User inv2 = new User();
-            inv2.setId("U05");
-            inv2.setRole(investorRole);
-            inv2.setFullName("Investor Two");
-            inv2.setEmail("investor2@hotel.com");
-            inv2.setPhone("0922222222");
-            inv2.setPassword(passwordEncoder.encode("123456"));
-            inv2.setStatus("ACTIVE");
-            userRepository.save(inv2);
-        }
+
 
         // Tự động tạo Room Type mẫu nếu trống
         if (roomTypeRepository.count() == 0) {
@@ -228,10 +201,30 @@ public class DataSeeder implements CommandLineRunner {
         // Update room numbers to "01" - "100" and assign random locations
         try {
             jdbcTemplate.execute("UPDATE rooms SET room_number = LPAD(CAST(SUBSTRING(id, 2) AS UNSIGNED), 2, '0')");
-            jdbcTemplate.execute("UPDATE rooms SET location = CASE MOD(CAST(SUBSTRING(id, 2) AS UNSIGNED), 3) WHEN 0 THEN 'Hà Nội' WHEN 1 THEN 'TPHCM' ELSE 'Đà Nẵng' END");
-            System.out.println("✅ DataSeeder: Đã cập nhật số phòng từ 01 đến 100 và thêm địa chỉ (Hà Nội, TPHCM, Đà Nẵng).");
+            jdbcTemplate.execute("UPDATE rooms SET location = CASE MOD(CAST(SUBSTRING(id, 2) AS UNSIGNED), 6) WHEN 0 THEN 'Hà Nội' WHEN 1 THEN 'TP Hồ Chí Minh' WHEN 2 THEN 'Đà Nẵng' WHEN 3 THEN 'Nha Trang' WHEN 4 THEN 'Phú Quốc' ELSE 'Hạ Long' END WHERE location IS NULL OR location = '' OR location IN ('Hà Nội', 'TPHCM', 'Đà Nẵng')");
+            System.out.println("✅ DataSeeder: Đã cập nhật số phòng và phân bổ địa chỉ (Hà Nội, TPHCM, Đà Nẵng, Nha Trang, Phú Quốc, Hạ Long).");
         } catch (Exception e) {
             System.err.println("❌ DataSeeder: Lỗi khi cập nhật room_number và location: " + e.getMessage());
+        }
+
+        // Đảm bảo các mã khuyến mãi cho gói ưu đãi luôn sẵn sàng
+        try {
+            String[] promoSqls = {
+                "INSERT INTO promotions (id, code, description, discount_percentage, start_date, end_date, status) VALUES ('P01', 'SUMMER2026', 'Ưu đãi Chào Hè Rực Rỡ giảm 20%', 20.00, '2026-01-01', '2027-12-31', 'ACTIVE') ON DUPLICATE KEY UPDATE start_date='2026-01-01', end_date='2027-12-31', discount_percentage=20.00, status='ACTIVE'",
+                "INSERT INTO promotions (id, code, description, discount_percentage, start_date, end_date, status) VALUES ('P02', 'WELCOME', 'Giảm giá thành viên mới 5%', 5.00, '2026-01-01', '2027-12-31', 'ACTIVE') ON DUPLICATE KEY UPDATE start_date='2026-01-01', end_date='2027-12-31', status='ACTIVE'",
+                "INSERT INTO promotions (id, code, description, discount_percentage, start_date, end_date, status) VALUES ('P03', 'ROMANTIC', 'Gói Kỳ Nghỉ Lãng Mạn giảm 15%', 15.00, '2026-01-01', '2027-12-31', 'ACTIVE') ON DUPLICATE KEY UPDATE start_date='2026-01-01', end_date='2027-12-31', status='ACTIVE'",
+                "INSERT INTO promotions (id, code, description, discount_percentage, start_date, end_date, status) VALUES ('P04', 'WEEKEND', 'Ưu đãi Staycation Cuối Tuần giảm 15%', 15.00, '2026-01-01', '2027-12-31', 'ACTIVE') ON DUPLICATE KEY UPDATE start_date='2026-01-01', end_date='2027-12-31', status='ACTIVE'",
+                "INSERT INTO promotions (id, code, description, discount_percentage, start_date, end_date, status) VALUES ('P05', 'EARLYBIRD', 'Ưu đãi Đặt Sớm Early Bird giảm 35%', 35.00, '2026-01-01', '2027-12-31', 'ACTIVE') ON DUPLICATE KEY UPDATE start_date='2026-01-01', end_date='2027-12-31', status='ACTIVE'",
+                "INSERT INTO promotions (id, code, description, discount_percentage, start_date, end_date, status) VALUES ('P06', 'FAMILY', 'Gói Kỳ Nghỉ Gia Đình giảm 20%', 20.00, '2026-01-01', '2027-12-31', 'ACTIVE') ON DUPLICATE KEY UPDATE start_date='2026-01-01', end_date='2027-12-31', status='ACTIVE'",
+                "INSERT INTO promotions (id, code, description, discount_percentage, start_date, end_date, status) VALUES ('P07', 'BUSINESS', 'Đặc quyền Doanh Nhân Bleisure giảm 15%', 15.00, '2026-01-01', '2027-12-31', 'ACTIVE') ON DUPLICATE KEY UPDATE start_date='2026-01-01', end_date='2027-12-31', status='ACTIVE'",
+                "INSERT INTO promotions (id, code, description, discount_percentage, start_date, end_date, status) VALUES ('P08', 'PRIVE1000', 'Voucher Đặc Quyền HTD Privé giảm 10%', 10.00, '2026-01-01', '2027-12-31', 'ACTIVE') ON DUPLICATE KEY UPDATE start_date='2026-01-01', end_date='2027-12-31', status='ACTIVE'"
+            };
+            for (String sql : promoSqls) {
+                jdbcTemplate.execute(sql);
+            }
+            System.out.println("✅ DataSeeder: Đã cập nhật đầy đủ các mã khuyến mãi ưu đãi.");
+        } catch (Exception e) {
+            System.err.println("Note on promotions seeder: " + e.getMessage());
         }
 
         // Tự động thêm dữ liệu mẫu cho các bảng khác bằng JdbcTemplate
@@ -252,13 +245,16 @@ public class DataSeeder implements CommandLineRunner {
                         "('A02', 'Air Conditioning', 'ac_unit')," +
                         "('A03', 'TV', 'tv')," +
                         "('A04', 'Minibar', 'kitchen')," +
-                        "('A05', 'Bathtub', 'bathtub')");
+                        "('A05', 'Bathtub', 'bathtub')," +
+                        "('A06', 'Hồ bơi ngoài trời', 'pool')," +
+                        "('A07', 'Bãi đỗ xe an toàn', 'local_parking')," +
+                        "('A08', 'Bao gồm bữa sáng', 'restaurant')");
 
                 jdbcTemplate.execute("INSERT INTO room_type_amenities (room_type_id, amenity_id) VALUES " +
-                        "('RT01', 'A01'), ('RT01', 'A02'), ('RT01', 'A03')," +
-                        "('RT02', 'A01'), ('RT02', 'A02'), ('RT02', 'A03'), ('RT02', 'A04')," +
-                        "('RT03', 'A01'), ('RT03', 'A02'), ('RT03', 'A03'), ('RT03', 'A04'), ('RT03', 'A05')," +
-                        "('RT04', 'A01'), ('RT04', 'A02'), ('RT04', 'A03'), ('RT04', 'A04')");
+                        "('RT01', 'A01'), ('RT01', 'A02'), ('RT01', 'A03'), ('RT01', 'A07')," +
+                        "('RT02', 'A01'), ('RT02', 'A02'), ('RT02', 'A03'), ('RT02', 'A04'), ('RT02', 'A07'), ('RT02', 'A08')," +
+                        "('RT03', 'A01'), ('RT03', 'A02'), ('RT03', 'A03'), ('RT03', 'A04'), ('RT03', 'A05'), ('RT03', 'A06'), ('RT03', 'A07'), ('RT03', 'A08')," +
+                        "('RT04', 'A01'), ('RT04', 'A02'), ('RT04', 'A03'), ('RT04', 'A04'), ('RT04', 'A07'), ('RT04', 'A08')");
 
                 jdbcTemplate.execute("INSERT INTO room_images (id, room_id, image_url, is_primary) VALUES " +
                         "('RI01', 'R01', '/images/rooms/standard_1.jpg', true)," +
@@ -290,22 +286,7 @@ public class DataSeeder implements CommandLineRunner {
                 System.out.println("✅ DataSeeder: Đã chèn dữ liệu mẫu cho bookings, payments, reviews.");
             }
 
-            Integer shareCount = jdbcTemplate.queryForObject("SELECT COUNT(*) FROM investment_shares", Integer.class);
-            if (shareCount != null && shareCount == 0) {
-                jdbcTemplate.execute("INSERT INTO investment_shares (user_id, percentage, start_date, status, created_at, updated_at) VALUES " +
-                        "('U04', 60.0, '2020-01-01', 'ACTIVE', NOW(), NOW())," +
-                        "('U05', 40.0, '2020-01-01', 'ACTIVE', NOW(), NOW())");
-                System.out.println("✅ DataSeeder: Đã chèn dữ liệu mẫu cho investment_shares.");
-            }
 
-            Integer expenseCatCount = jdbcTemplate.queryForObject("SELECT COUNT(*) FROM expense_categories", Integer.class);
-            if (expenseCatCount != null && expenseCatCount == 0) {
-                jdbcTemplate.execute("INSERT INTO expense_categories (name, description, created_at, updated_at) VALUES " +
-                        "('Điện nước', 'Chi phí điện nước hàng tháng', NOW(), NOW())," +
-                        "('Lương nhân viên', 'Lương nhân sự', NOW(), NOW())," +
-                        "('Marketing', 'Chi phí quảng cáo', NOW(), NOW())");
-                System.out.println("✅ DataSeeder: Đã chèn dữ liệu mẫu cho expense_categories.");
-            }
 
         } catch (Exception e) {
             System.err.println("❌ DataSeeder: Lỗi khi chèn dữ liệu mở rộng: " + e.getMessage());

@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cấu hình PMS — HTD Hotel Admin</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        *,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+        body{font-family:'Inter',sans-serif;background:#f5f7fa;color:#1a2332;display:flex;min-height:100vh;}
+        .admin-wrapper{display:flex;width:100%;}
+        .admin-content{flex:1;display:flex;flex-direction:column;overflow:hidden;}
+        
+        .admin-topbar{background:#fff;border-bottom:1px solid #e5e7eb;padding:0 32px;height:64px;display:flex;align-items:center;gap:16px;position:sticky;top:0;z-index:100;}
+        .topbar-title{font-size:16px;font-weight:700;color:#1a2332;}
+        .topbar-avatar{margin-left:auto;width:38px;height:38px;background:linear-gradient(135deg,#2563eb,#7c3aed);border-radius:10px;display:flex;align-items:center;justify-content:center;color:#fff;}
+
+        .admin-main{flex:1;padding:32px;overflow-y:auto;display:flex;flex-direction:column;}
+        
+        .page-header { margin-bottom: 24px; display: flex; justify-content: space-between; align-items: flex-end; }
+        .page-title { font-size: 24px; font-weight: 800; color: #1a2332; letter-spacing: -0.5px; }
+        .page-sub { font-size: 14px; color: #6b7280; margin-top: 4px; }
+        
+        .btn-save {
+            background: #2563eb; color: #fff; border: none; font-weight: 600; font-size: 14px; padding: 10px 20px; border-radius: 8px; cursor: pointer; transition: all 0.2s; display: flex; align-items: center; gap: 8px;
+        }
+        .btn-save:hover { background: #1d4ed8; transform: translateY(-1px); box-shadow: 0 4px 12px rgba(37,99,235,0.2); }
+
+        .settings-container { display: flex; gap: 32px; align-items: flex-start; }
+        
+        .settings-nav {
+            width: 250px; background: #fff; border-radius: 12px; border: 1px solid #e5e7eb; padding: 12px; position: sticky; top: 32px; flex-shrink: 0;
+        }
+        .s-nav-item {
+            display: flex; align-items: center; gap: 12px; padding: 12px 16px; border-radius: 8px; font-size: 14px; font-weight: 600; color: #6b7280; text-decoration: none; transition: all 0.2s; cursor: pointer; margin-bottom: 4px; border: none; background: transparent; width: 100%; text-align: left; font-family: inherit;
+        }
+        .s-nav-item:hover { background: #f9fafb; color: #1a2332; }
+        .s-nav-item.active { background: #eff6ff; color: #2563eb; }
+        
+        .settings-content { flex: 1; display: flex; flex-direction: column; gap: 24px; }
+        
+        .s-panel { background: #fff; border-radius: 16px; border: 1px solid #e5e7eb; padding: 28px; display: none; }
+        .s-panel.active { display: block; animation: fadeIn 0.3s ease; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
+        
+        .s-panel-title { font-size: 18px; font-weight: 700; color: #1a2332; margin-bottom: 24px; padding-bottom: 16px; border-bottom: 1px solid #e5e7eb; display: flex; align-items: center; gap: 8px; }
+        
+        .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
+        .form-group { display: flex; flex-direction: column; gap: 8px; }
+        .form-group.full { grid-column: span 2; }
+        
+        .form-label { font-size: 13px; font-weight: 600; color: #4b5563; }
+        .form-input { padding: 12px 16px; border-radius: 8px; border: 1px solid #d1d5db; font-size: 14px; font-family: inherit; color: #1a2332; background: #fff; transition: all 0.2s; }
+        .form-input:focus { outline: none; border-color: #3b82f6; box-shadow: 0 0 0 3px rgba(59,130,246,0.1); }
+        .form-input:disabled { background: #f3f4f6; color: #9ca3af; cursor: not-allowed; }
+        
+        .form-text { font-size: 12px; color: #6b7280; }
+        
+        /* Toggle Switch */
+        .toggle-wrap { display: flex; align-items: center; justify-content: space-between; padding: 16px; border: 1px solid #e5e7eb; border-radius: 12px; margin-bottom: 16px; }
+        .toggle-info-title { font-size: 14px; font-weight: 600; color: #1a2332; margin-bottom: 2px; }
+        .toggle-info-desc { font-size: 12px; color: #6b7280; }
+        
+        .switch { position: relative; display: inline-block; width: 44px; height: 24px; }
+        .switch input { opacity: 0; width: 0; height: 0; }
+        .slider { position: absolute; cursor: pointer; top: 0; left: 0; right: 0; bottom: 0; background-color: #cbd5e1; transition: .3s; border-radius: 24px; }
+        .slider:before { position: absolute; content: ""; height: 18px; width: 18px; left: 3px; bottom: 3px; background-color: white; transition: .3s; border-radius: 50%; box-shadow: 0 2px 4px rgba(0,0,0,0.1); }
+        input:checked + .slider { background-color: #10b981; }
+        input:checked + .slider:before { transform: translateX(20px); }
+
+    </style>
+</head>
+<body>
+<div class="admin-wrapper">
+    <div th:replace="~{fragments/admin-sidebar :: sidebar}"></div>
+    
+    <div class="admin-content">
+        <div class="admin-topbar">
+            <span class="topbar-title">Cấu hình PMS</span>
+            <div class="topbar-avatar"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M12 12c2.7 0 4.8-2.1 4.8-4.8S14.7 2.4 12 2.4 7.2 4.5 7.2 7.2 9.3 12 12 12zm0 2.4c-3.2 0-9.6 1.6-9.6 4.8v2.4h19.2v-2.4c0-3.2-6.4-4.8-9.6-4.8z"/></svg></div>
+        </div>
+
+        <div class="admin-main">
+            <div class="page-header">
+                <div>
+                    <h1 class="page-title">Cài đặt Hệ thống PMS</h1>
+                    <p class="page-sub">Quản lý cấu hình chung, thông tin khách sạn và cổng thanh toán</p>
+                </div>
+                <button class="btn-save" onclick="saveSettings()"><i class="fa-solid fa-floppy-disk"></i> Lưu thay đổi</button>
+            </div>
+            
+            <div class="settings-container">
+                <!-- Navigation -->
+                <div class="settings-nav">
+                    <button class="s-nav-item active" onclick="switchTab('general')">
+                        <i class="fa-solid fa-hotel" style="width:20px;"></i> Thông tin chung
+                    </button>
+                    <button class="s-nav-item" onclick="switchTab('booking')">
+                        <i class="fa-solid fa-calendar-check" style="width:20px;"></i> Đặt phòng
+                    </button>
+                    <button class="s-nav-item" onclick="switchTab('payment')">
+                        <i class="fa-solid fa-credit-card" style="width:20px;"></i> Thanh toán VNPay
+                    </button>
+                    <button class="s-nav-item" onclick="switchTab('email')">
+                        <i class="fa-solid fa-envelope" style="width:20px;"></i> Cấu hình Email
+                    </button>
+                </div>
+                
+                <!-- Content -->
+                <div class="settings-content">
+                    
+                    <!-- Panel General -->
+                    <div class="s-panel active" id="tab-general">
+                        <h2 class="s-panel-title"><i class="fa-solid fa-hotel text-primary"></i> Thông tin khách sạn</h2>
+                        
+                        <div class="form-grid">
+                            <div class="form-group full">
+                                <label class="form-label">Tên khách sạn</label>
+                                <input type="text" class="form-input" value="HTD Hotel Luxury Resort & Spa">
+                            </div>
+                            <div class="form-group full">
+                                <label class="form-label">Địa chỉ</label>
+                                <input type="text" class="form-input" value="123 Ocean Blvd, Phường 1, TP Vũng Tàu, Việt Nam">
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">Hotline</label>
+                                <input type="text" class="form-input" value="0988 777 666">
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">Email liên hệ</label>
+                                <input type="email" class="form-input" value="contact@htdhotel.vn">
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">Website</label>
+                                <input type="text" class="form-input" value="https://htdhotel.vn">
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">Mã số thuế</label>
+                                <input type="text" class="form-input" value="0123456789">
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Panel Booking -->
+                    <div class="s-panel" id="tab-booking">
+                        <h2 class="s-panel-title"><i class="fa-solid fa-calendar-check text-primary"></i> Quy định đặt phòng</h2>
+                        
+                        <div class="form-grid mb-4">
+                            <div class="form-group">
+                                <label class="form-label">Giờ nhận phòng tiêu chuẩn (Check-in)</label>
+                                <input type="time" class="form-input" value="14:00">
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">Giờ trả phòng tiêu chuẩn (Check-out)</label>
+                                <input type="time" class="form-input" value="12:00">
+                            </div>
+                        </div>
+                        
+                        <div class="toggle-wrap mt-4">
+                            <div class="toggle-info">
+                                <div class="toggle-info-title">Cho phép khách tự hủy phòng</div>
+                                <div class="toggle-info-desc">Cho phép khách hàng tự hủy đơn đặt phòng qua website trước giờ check-in 24 tiếng.</div>
+                            </div>
+                            <label class="switch">
+                                <input type="checkbox" checked>
+                                <span class="slider"></span>
+                            </label>
+                        </div>
+                        
+                        <div class="toggle-wrap">
+                            <div class="toggle-info">
+                                <div class="toggle-info-title">Bật Overbooking (Bán vượt công suất)</div>
+                                <div class="toggle-info-desc">Hệ thống cho phép bán vượt 5% số lượng phòng thực tế để bù đắp tỉ lệ khách hủy (No-show).</div>
+                            </div>
+                            <label class="switch">
+                                <input type="checkbox">
+                                <span class="slider"></span>
+                            </label>
+                        </div>
+                    </div>
+                    
+                    <!-- Panel Payment -->
+                    <div class="s-panel" id="tab-payment">
+                        <h2 class="s-panel-title"><i class="fa-solid fa-credit-card text-primary"></i> Cổng thanh toán VNPay</h2>
+                        
+                        <div class="toggle-wrap mb-4">
+                            <div class="toggle-info">
+                                <div class="toggle-info-title">Kích hoạt VNPay</div>
+                                <div class="toggle-info-desc">Cho phép khách hàng thanh toán trực tuyến qua VNPay.</div>
+                            </div>
+                            <label class="switch">
+                                <input type="checkbox" checked>
+                                <span class="slider"></span>
+                            </label>
+                        </div>
+                        
+                        <div class="form-grid">
+                            <div class="form-group full">
+                                <label class="form-label">Môi trường</label>
+                                <select class="form-input">
+                                    <option value="sandbox" selected>Sandbox (Môi trường thử nghiệm)</option>
+                                    <option value="production">Production (Môi trường thực tế)</option>
+                                </select>
+                            </div>
+                            <div class="form-group full">
+                                <label class="form-label">Terminal ID (vnp_TmnCode)</label>
+                                <input type="text" class="form-input" value="TEST_TMN_CODE">
+                                <div class="form-text">Mã website của merchant trên hệ thống VNPay.</div>
+                            </div>
+                            <div class="form-group full">
+                                <label class="form-label">Secret Key (vnp_HashSecret)</label>
+                                <input type="password" class="form-input" value="TEST_HASH_SECRET_XYZ_ABC_123_456_789">
+                                <div class="form-text">Chuỗi bí mật dùng để tạo checksum. KHÔNG chia sẻ cho bất kỳ ai.</div>
+                            </div>
+                            <div class="form-group full">
+                                <label class="form-label">VNPay URL</label>
+                                <input type="text" class="form-input" value="https://sandbox.vnpayment.vn/paymentv2/vpcpay.html" disabled>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Panel Email -->
+                    <div class="s-panel" id="tab-email">
+                        <h2 class="s-panel-title"><i class="fa-solid fa-envelope text-primary"></i> Máy chủ gửi Email (SMTP)</h2>
+                        
+                        <div class="form-grid">
+                            <div class="form-group">
+                                <label class="form-label">SMTP Host</label>
+                                <input type="text" class="form-input" value="sandbox.smtp.mailtrap.io">
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">SMTP Port</label>
+                                <input type="text" class="form-input" value="2525">
+                            </div>
+                            <div class="form-group full">
+                                <label class="form-label">Tài khoản (Username)</label>
+                                <input type="text" class="form-input" value="test_user">
+                            </div>
+                            <div class="form-group full">
+                                <label class="form-label">Mật khẩu (Password)</label>
+                                <input type="password" class="form-input" value="test_password">
+                            </div>
+                            <div class="form-group full">
+                                <label class="form-label">Email gửi đi (From)</label>
+                                <input type="email" class="form-input" value="no-reply@htdhotel.vn">
+                            </div>
+                        </div>
+                    </div>
+                    
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    function switchTab(tabId) {
+        // Reset buttons
+        document.querySelectorAll('.s-nav-item').forEach(btn => btn.classList.remove('active'));
+        // Hide all panels
+        document.querySelectorAll('.s-panel').forEach(panel => panel.classList.remove('active'));
+        
+        // Active clicked button
+        event.currentTarget.classList.add('active');
+        // Show target panel
+        document.getElementById('tab-' + tabId).classList.add('active');
+    }
+    
+    function saveSettings() {
+        var btn = document.querySelector('.btn-save');
+        var originalHtml = btn.innerHTML;
+        btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Đang lưu...';
+        btn.disabled = true;
+        
+        // Mock API call
+        setTimeout(function() {
+            btn.innerHTML = '<i class="fa-solid fa-check"></i> Đã lưu thành công';
+            btn.style.background = '#10b981';
+            
+            setTimeout(function() {
+                btn.innerHTML = originalHtml;
+                btn.style.background = '';
+                btn.disabled = false;
+            }, 2000);
+        }, 800);
+    }
+</script>
+</body>
+</html>

@@ -30,4 +30,10 @@ public class RoomSearchRequest {
     private java.math.BigDecimal maxPrice;
     private String roomType;
     private String promoCode;
+
+    // Filter by Amenities
+    private Boolean amenityWifi;
+    private Boolean amenityPool;
+    private Boolean amenityParking;
+    private Boolean amenityBreakfast;
 }

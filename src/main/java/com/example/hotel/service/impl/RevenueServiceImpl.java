@@ -20,19 +20,27 @@ public class RevenueServiceImpl implements RevenueService {
     private final BookingRepository bookingRepository;
     private final RoomRepository roomRepository;
 
+    private List<RevenueDataDTO> mapRawToDTO(List<Object[]> rawData) {
+        return rawData.stream().map(obj -> {
+            String label = obj[0] != null ? obj[0].toString() : "";
+            BigDecimal revenue = obj[1] != null ? new BigDecimal(obj[1].toString()) : BigDecimal.ZERO;
+            return new RevenueDataDTO(label, revenue);
+        }).toList();
+    }
+
     @Override
     public List<RevenueDataDTO> getDailyRevenue() {
-        return bookingRepository.getDailyRevenue();
+        return mapRawToDTO(bookingRepository.getDailyRevenueRaw());
     }
 
     @Override
     public List<RevenueDataDTO> getMonthlyRevenue() {
-        return bookingRepository.getMonthlyRevenue();
+        return mapRawToDTO(bookingRepository.getMonthlyRevenueRaw());
     }
 
     @Override
     public List<RevenueDataDTO> getRevenueByRoomType() {
-        return bookingRepository.getRevenueByRoomType();
+        return mapRawToDTO(bookingRepository.getRevenueByRoomTypeRaw());
     }
 
     @Override

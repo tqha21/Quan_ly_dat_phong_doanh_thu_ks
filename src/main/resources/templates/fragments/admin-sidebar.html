@@ -52,14 +52,7 @@
                 <span class="badge-gold">4.9 <i class="fa-solid fa-star" style="font-size:8px;"></i></span>
             </a>
 
-            <a href="/admin/expenses" class="sidebar-link" id="sl-expenses">
-                <i class="fa-solid fa-file-invoice-dollar sl-icon"></i>
-                <span class="link-text">Quản lý Chi phí</span>
-            </a>
-            <a href="/investor/dashboard" class="sidebar-link" id="sl-investor" sec:authorize="hasAnyRole('ADMIN', 'INVESTOR')">
-                <i class="fa-solid fa-chart-pie sl-icon"></i>
-                <span class="link-text">Cổng Cổ đông</span>
-            </a>
+
         </nav>
 
         <div class="nav-section-title mt-4" sec:authorize="hasRole('ADMIN')">HỆ THỐNG</div>

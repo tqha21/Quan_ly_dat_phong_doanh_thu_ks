@@ -12,6 +12,6 @@ public class AdminMiscController {
 
     @GetMapping("/settings")
     public String comingSoon() {
-        return "admin/coming-soon";
+        return "admin/settings";
     }
 }

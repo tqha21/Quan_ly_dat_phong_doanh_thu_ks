@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title th:text="${method == 'MOMO' ? 'MoMo Sandbox Gateway' : (method == 'STRIPE' ? 'Stripe Sandbox Checkout' : 'VNPay Sandbox Gateway')}">Payment Sandbox</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+        body { font-family: 'Inter', sans-serif; background-color: #f3f4f6; color: #1f2937; min-height: 100vh; display: flex; align-items: center; justify-content: center; }
+        .sandbox-container { background: #fff; width: 100%; max-width: 480px; border-radius: 16px; box-shadow: 0 10px 25px rgba(0,0,0,0.1); overflow: hidden; margin: 20px; }
+        
+        .header { padding: 24px; text-align: center; color: #fff; }
+        .header.momo { background: #a50064; } /* MoMo pink */
+        .header.stripe { background: #635bff; } /* Stripe purple */
+        .header.vnpay { background: #005baa; } /* VNPay blue */
+        
+        .logo-box { width: 64px; height: 64px; background: #fff; border-radius: 16px; margin: 0 auto 16px; display: flex; align-items: center; justify-content: center; font-size: 32px; font-weight: 800; }
+        .momo .logo-box { color: #a50064; }
+        .stripe .logo-box { color: #635bff; }
+        .vnpay .logo-box { color: #005baa; font-size: 24px; }
+        
+        .header h1 { font-size: 20px; font-weight: 700; margin-bottom: 4px; }
+        .header p { font-size: 13px; opacity: 0.9; }
+        
+        .content { padding: 32px 24px; }
+        .sandbox-warning { background: #fef3c7; border: 1px dashed #f59e0b; color: #b45309; padding: 12px; border-radius: 8px; font-size: 13px; font-weight: 600; text-align: center; margin-bottom: 24px; display: flex; align-items: center; justify-content: center; gap: 8px; }
+        
+        .order-info { margin-bottom: 24px; border: 1px solid #e5e7eb; border-radius: 12px; padding: 16px; }
+        .info-row { display: flex; justify-content: space-between; margin-bottom: 12px; font-size: 14px; }
+        .info-row:last-child { margin-bottom: 0; padding-top: 12px; border-top: 1px dashed #e5e7eb; font-weight: 700; font-size: 18px; color: #111827; }
+        .info-label { color: #6b7280; font-weight: 500; }
+        .info-value { color: #111827; font-weight: 600; text-align: right; }
+        
+        .actions { display: flex; flex-direction: column; gap: 12px; }
+        .btn { width: 100%; padding: 14px; border-radius: 10px; font-size: 15px; font-weight: 700; cursor: pointer; transition: all 0.2s; border: none; display: flex; align-items: center; justify-content: center; gap: 8px; text-decoration: none; }
+        
+        .btn-primary { background: #0284c7; color: white; box-shadow: 0 4px 12px rgba(2, 132, 199, 0.2); }
+        .btn-primary:hover { background: #0369a1; transform: translateY(-2px); }
+        
+        .btn-cancel { background: #f3f4f6; color: #4b5563; border: 1px solid #d1d5db; }
+        .btn-cancel:hover { background: #e5e7eb; color: #1f2937; }
+        
+        /* Loading overlay */
+        .overlay { display: none; position: absolute; top: 0; left: 0; right: 0; bottom: 0; background: rgba(255,255,255,0.9); z-index: 10; flex-direction: column; align-items: center; justify-content: center; border-radius: 16px; }
+        .spinner { width: 40px; height: 40px; border: 4px solid #f3f3f3; border-top: 4px solid #0284c7; border-radius: 50%; animation: spin 1s linear infinite; margin-bottom: 16px; }
+        @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+        .overlay-text { font-size: 15px; font-weight: 600; color: #1f2937; text-align: center; }
+        .overlay-subtext { font-size: 13px; color: #6b7280; margin-top: 4px; text-align: center; }
+        
+        .footer { text-align: center; padding: 16px; font-size: 12px; color: #9ca3af; border-top: 1px solid #f3f4f6; }
+    </style>
+</head>
+<body>
+
+<div class="sandbox-container">
+    <!-- Header dynamically changes color based on method -->
+    <div class="header" th:classappend="${method == 'MOMO' ? 'momo' : (method == 'STRIPE' ? 'stripe' : 'vnpay')}">
+        <div class="logo-box">
+            <span th:if="${method == 'MOMO'}">M</span>
+            <i th:if="${method == 'STRIPE'}" class="fa-brands fa-stripe" style="font-size:42px;"></i>
+            <span th:if="${method == 'VNPAY'}">VNP</span>
+        </div>
+        <h1 th:text="${method == 'MOMO' ? 'Cổng thanh toán MoMo' : (method == 'STRIPE' ? 'Stripe Checkout' : 'Cổng thanh toán VNPay')}">Payment Gateway</h1>
+        <p>Môi trường thử nghiệm (Sandbox Environment)</p>
+    </div>
+    
+    <div class="content" style="position: relative;">
+        <!-- Loading Overlay -->
+        <div class="overlay" id="loadingOverlay">
+            <div class="spinner"></div>
+            <div class="overlay-text">Đang chờ xác nhận từ ngân hàng...</div>
+            <div class="overlay-subtext">Vui lòng không đóng trình duyệt lúc này</div>
+        </div>
+        
+        <div class="sandbox-warning" th:if="${method == 'STRIPE'}">
+            <i class="fa-solid fa-credit-card"></i> Giao diện nhập thẻ tín dụng quốc tế (Sandbox)
+        </div>
+        
+        <div class="order-info" th:if="${booking != null}">
+            <div class="info-row">
+                <span class="info-label">Mã đơn hàng</span>
+                <span class="info-value" th:text="${booking.bookingCode}">BK-1234</span>
+            </div>
+            <div class="info-row">
+                <span class="info-label">Khách hàng</span>
+                <span class="info-value" th:text="${booking.customer.fullName}">Quang Hà</span>
+            </div>
+            <div class="info-row">
+                <span class="info-label">Tổng tiền</span>
+                <span class="info-value" th:text="${#numbers.formatDecimal(booking.totalAmount, 0, 'COMMA', 0, 'POINT') + ' ₫'}">1,200,000 ₫</span>
+            </div>
+        </div>
+        
+        <div th:if="${method == 'VNPAY' || method == 'MOMO'}" style="text-align: center; margin-bottom: 24px; padding: 16px; border: 1px dashed #d1d5db; border-radius: 12px; background: #f9fafb;">
+            <p style="font-size: 13px; color: #4b5563; margin-bottom: 12px; font-weight: 600;">Vui lòng mở ứng dụng ngân hàng/MoMo để quét mã QR:</p>
+            <img src="/images/momo-qr.png" alt="Mã QR Thanh Toán" style="width: 100%; max-width: 280px; border-radius: 16px; box-shadow: 0 4px 12px rgba(0,0,0,0.1);">
+        </div>
+        
+        <div class="actions">
+            <!-- Simulated Realistic Check -->
+            <button class="btn btn-primary" th:data-url="@{/api/v1/payment/mock-return(bookingId=${bookingId}, status='success')}" onclick="simulateBankCheck(this)">
+                Tôi đã chuyển khoản xong
+            </button>
+            
+            <a href="#" class="btn btn-cancel" th:href="@{/api/v1/payment/mock-return(bookingId=${bookingId}, status='fail')}">
+                Hủy giao dịch
+            </a>
+        </div>
+    </div>
+    
+    <div class="footer">
+        HTD Hotel Management System &copy; 2026
+    </div>
+</div>
+
+<script>
+    function simulateBankCheck(btn) {
+        var url = btn.getAttribute('data-url');
+        var overlay = document.getElementById('loadingOverlay');
+        
+        // Hiện màn hình loading giả lập call API
+        overlay.style.display = 'flex';
+        
+        // Thay đổi text để tạo cảm giác thật
+        setTimeout(function() {
+            document.querySelector('.overlay-text').innerText = "Đang xử lý giao dịch...";
+        }, 1500);
+        
+        // Sau 3 giây, tự động chuyển về luồng thành công
+        setTimeout(function() {
+            window.location.href = url;
+        }, 3000);
+    }
+</script>
+</body>
+</html>

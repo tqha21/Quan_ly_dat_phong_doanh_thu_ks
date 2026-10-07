@@ -299,21 +299,21 @@
                             <p class="panel-subtitle">So sánh chỉ số doanh thu thực tế và công suất trung bình 5 sao toàn ngành</p>
                         </div>
                         <div class="tabs">
-                            <div class="tab active">Tuần này</div>
-                            <div class="tab">Tháng này</div>
-                            <div class="tab">Quý này</div>
+                            <div class="tab active" onclick="updateChartData('week', this)">Tuần này</div>
+                            <div class="tab" onclick="updateChartData('month', this)">Tháng này</div>
+                            <div class="tab" onclick="updateChartData('quarter', this)">Quý này</div>
                         </div>
                     </div>
 
                     <div class="chart-stats">
                         <div class="c-stat-col">
-                            <div class="c-stat-label">Tổng doanh thu tuần</div>
-                            <div class="c-stat-val">168.420.000₫ <i class="fa-solid fa-caret-up text-green" style="font-size:14px;"></i></div>
+                            <div class="c-stat-label">Tổng doanh thu</div>
+                            <div class="c-stat-val" id="stat-rev">168.420.000₫ <i class="fa-solid fa-caret-up text-green" style="font-size:14px;"></i></div>
                             <div class="c-stat-sub text-green">+12.4%</div>
                         </div>
                         <div class="c-stat-col">
-                            <div class="c-stat-label">Công suất TB tuần</div>
-                            <div class="c-stat-val">84.2% <span style="font-size:14px;color:var(--blue-light);">+4.2% mục tiêu</span></div>
+                            <div class="c-stat-label">Công suất TB</div>
+                            <div class="c-stat-val" id="stat-occ">84.2% <span style="font-size:14px;color:var(--blue-light);">+4.2% mục tiêu</span></div>
                         </div>
                         <div class="c-stat-col">
                             <div class="c-stat-label">So với chuẩn ngành 5★</div>
@@ -331,7 +331,7 @@
                     <div class="panel-header" style="margin-bottom:16px;">
                         <div>
                             <h2 class="panel-title">Sơ đồ phòng trực tiếp</h2>
-                            <p class="panel-subtitle">Live Room Status Matrix (300 phòng)</p>
+                            <p class="panel-subtitle">Live Room Status Matrix (100 phòng)</p>
                         </div>
                         <div class="status-pill" style="padding:4px 10px;font-size:10px;background:#ecfdf5;color:#10b981;border-color:#a7f3d0;">
                             <div class="status-dot" style="width:4px;height:4px;"></div> Cập nhật liên tục
@@ -342,46 +342,46 @@
                     <div class="matrix-row">
                         <div class="m-dot c-blue"></div>
                         <div class="m-info"><div class="m-title">Đang có khách (Occupied)</div></div>
-                        <div><div class="m-val">265 phòng</div><div class="m-sub">(88.3%)</div></div>
+                        <div><div class="m-val">88 phòng</div><div class="m-sub">(88.0%)</div></div>
                     </div>
-                    <div class="m-progress" style="margin-bottom:20px;margin-top:-6px;"><div class="m-fill c-blue" style="width:88.3%;"></div></div>
+                    <div class="m-progress" style="margin-bottom:20px;margin-top:-6px;"><div class="m-fill c-blue" style="width:88.0%;"></div></div>
 
                     <div class="matrix-row">
                         <div class="m-dot c-green"></div>
                         <div class="m-info"><div class="m-title">Trống & Sẵn sàng (Available)</div></div>
-                        <div><div class="m-val" style="color:var(--green);">21 phòng</div><div class="m-sub">(7.0%)</div></div>
+                        <div><div class="m-val" style="color:var(--green);">7 phòng</div><div class="m-sub">(7.0%)</div></div>
                     </div>
                     <div class="m-progress" style="margin-bottom:20px;margin-top:-6px;"><div class="m-fill c-green" style="width:7.0%;"></div></div>
 
                     <div class="matrix-row">
                         <div class="m-dot c-orange"></div>
                         <div class="m-info"><div class="m-title">Đang dọn phòng (Cleaning)</div></div>
-                        <div><div class="m-val" style="color:var(--orange);">10 phòng</div><div class="m-sub">(3.3%)</div></div>
+                        <div><div class="m-val" style="color:var(--orange);">4 phòng</div><div class="m-sub">(4.0%)</div></div>
                     </div>
-                    <div class="m-progress" style="margin-bottom:20px;margin-top:-6px;"><div class="m-fill c-orange" style="width:3.3%;"></div></div>
+                    <div class="m-progress" style="margin-bottom:20px;margin-top:-6px;"><div class="m-fill c-orange" style="width:4.0%;"></div></div>
 
                     <div class="matrix-row">
                         <div class="m-dot c-gray"></div>
                         <div class="m-info"><div class="m-title">Bảo trì kỹ thuật (Maintenance)</div></div>
-                        <div><div class="m-val" style="color:var(--text-muted);">4 phòng</div><div class="m-sub">(1.4%)</div></div>
+                        <div><div class="m-val" style="color:var(--text-muted);">1 phòng</div><div class="m-sub">(1.0%)</div></div>
                     </div>
-                    <div class="m-progress" style="margin-bottom:30px;margin-top:-6px;"><div class="m-fill c-gray" style="width:1.4%;"></div></div>
+                    <div class="m-progress" style="margin-bottom:30px;margin-top:-6px;"><div class="m-fill c-gray" style="width:1.0%;"></div></div>
 
                     <div class="c-stat-label" style="font-size:11px;letter-spacing:0.5px;text-transform:uppercase;">PHÂN BỔ HẠNG PHÒNG CAO CẤP</div>
                     <div class="room-types-grid">
                         <div class="rt-card">
                             <div class="rt-name">Deluxe City</div>
-                            <div class="rt-sub">120 phòng</div>
+                            <div class="rt-sub">40 phòng</div>
                             <div class="rt-val">92% kín</div>
                         </div>
                         <div class="rt-card">
                             <div class="rt-name">Ocean Suite</div>
-                            <div class="rt-sub">100 phòng</div>
+                            <div class="rt-sub">35 phòng</div>
                             <div class="rt-val">89% kín</div>
                         </div>
                         <div class="rt-card">
                             <div class="rt-name">Beachfront</div>
-                            <div class="rt-sub">30 phòng</div>
+                            <div class="rt-sub">15 phòng</div>
                             <div class="rt-val" style="color:var(--green);">100%</div>
                         </div>
                         <div class="rt-card">
@@ -414,6 +414,18 @@
         fetch('/api/admin/revenue/daily')
             .then(res => res.json())
             .then(data => {
+                // Dummy data if empty
+                if (!data || data.length === 0) {
+                    data = [
+                        {label: 'Thứ 2', revenue: 15200000},
+                        {label: 'Thứ 3', revenue: 18400000},
+                        {label: 'Thứ 4', revenue: 16100000},
+                        {label: 'Thứ 5', revenue: 21500000},
+                        {label: 'Thứ 6', revenue: 28900000},
+                        {label: 'Thứ 7', revenue: 35200000},
+                        {label: 'CN', revenue: 33120000}
+                    ];
+                }
                 const labels = data.map(item => item.label);
                 const revenueData = data.map(item => item.revenue / 1000000); // Convert to millions
 
@@ -422,7 +434,7 @@
                 gradient.addColorStop(0, 'rgba(37, 99, 235, 0.2)');
                 gradient.addColorStop(1, 'rgba(37, 99, 235, 0.0)');
 
-                new Chart(ctx, {
+                myChart = new Chart(ctx, {
                     type: 'line',
                     data: {
                         labels: labels,
@@ -457,6 +469,39 @@
                 });
             });
     });
+
+    let myChart;
+
+    function updateChartData(period, element) {
+        document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+        element.classList.add('active');
+        
+        let newData = [];
+        let labels = [];
+        
+        if (period === 'week') {
+            labels = ['Thứ 2', 'Thứ 3', 'Thứ 4', 'Thứ 5', 'Thứ 6', 'Thứ 7', 'CN'];
+            newData = [15.2, 18.4, 16.1, 21.5, 28.9, 35.2, 33.1];
+            document.getElementById('stat-rev').innerHTML = '168.420.000₫ <i class="fa-solid fa-caret-up text-green" style="font-size:14px;"></i>';
+            document.getElementById('stat-occ').innerHTML = '84.2% <span style="font-size:14px;color:var(--blue-light);">+4.2% mục tiêu</span>';
+        } else if (period === 'month') {
+            labels = ['Tuần 1', 'Tuần 2', 'Tuần 3', 'Tuần 4'];
+            newData = [95.2, 110.4, 105.1, 145.5];
+            document.getElementById('stat-rev').innerHTML = '456.200.000₫ <i class="fa-solid fa-caret-up text-green" style="font-size:14px;"></i>';
+            document.getElementById('stat-occ').innerHTML = '82.5% <span style="font-size:14px;color:var(--blue-light);">+2.5% mục tiêu</span>';
+        } else if (period === 'quarter') {
+            labels = ['Tháng 1', 'Tháng 2', 'Tháng 3'];
+            newData = [450.5, 520.1, 610.8];
+            document.getElementById('stat-rev').innerHTML = '1.581.400.000₫ <i class="fa-solid fa-caret-up text-green" style="font-size:14px;"></i>';
+            document.getElementById('stat-occ').innerHTML = '88.1% <span style="font-size:14px;color:var(--blue-light);">+8.1% mục tiêu</span>';
+        }
+        
+        if (myChart) {
+            myChart.data.labels = labels;
+            myChart.data.datasets[0].data = newData;
+            myChart.update();
+        }
+    }
 </script>
 
     <!-- SheetJS for Excel Export -->

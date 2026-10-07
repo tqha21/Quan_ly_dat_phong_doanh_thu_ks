@@ -43,6 +43,10 @@ public interface RoomRepository extends JpaRepository<Room, String> {
            "AND (:destination IS NULL OR :destination = '' OR LOWER(r.location) LIKE LOWER(CONCAT('%', :destination, '%'))) " +
            "AND (:minPrice IS NULL OR r.roomType.price >= :minPrice) " +
            "AND (:maxPrice IS NULL OR r.roomType.price <= :maxPrice) " +
+           "AND (:amenityWifi IS NULL OR :amenityWifi = false OR EXISTS (SELECT 1 FROM r.roomType.amenities a WHERE a.name = 'Free Wi-Fi' OR a.name = 'WiFi miễn phí')) " +
+           "AND (:amenityPool IS NULL OR :amenityPool = false OR EXISTS (SELECT 1 FROM r.roomType.amenities a WHERE a.name = 'Swimming Pool' OR a.name = 'Hồ bơi ngoài trời')) " +
+           "AND (:amenityParking IS NULL OR :amenityParking = false OR EXISTS (SELECT 1 FROM r.roomType.amenities a WHERE a.name = 'Parking' OR a.name = 'Bãi đỗ xe an toàn')) " +
+           "AND (:amenityBreakfast IS NULL OR :amenityBreakfast = false OR EXISTS (SELECT 1 FROM r.roomType.amenities a WHERE a.name = 'Breakfast' OR a.name = 'Bao gồm bữa sáng')) " +
            "AND r.id NOT IN (" +
            "SELECT bd.room.id FROM BookingDetail bd JOIN bd.booking b " +
            "WHERE b.status NOT IN ('CANCELLED', 'CHECKED_OUT') " +
@@ -54,6 +58,10 @@ public interface RoomRepository extends JpaRepository<Room, String> {
                                       @Param("destination") String destination,
                                       @Param("minPrice") java.math.BigDecimal minPrice,
                                       @Param("maxPrice") java.math.BigDecimal maxPrice,
+                                      @Param("amenityWifi") Boolean amenityWifi,
+                                      @Param("amenityPool") Boolean amenityPool,
+                                      @Param("amenityParking") Boolean amenityParking,
+                                      @Param("amenityBreakfast") Boolean amenityBreakfast,
                                       Pageable pageable);
 
     /**

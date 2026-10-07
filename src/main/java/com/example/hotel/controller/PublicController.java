@@ -17,6 +17,7 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 @Controller
 @RequiredArgsConstructor
@@ -103,5 +104,33 @@ public class PublicController {
     @org.springframework.web.bind.annotation.ResponseBody
     public java.util.List<com.example.hotel.entity.User> debugUsers(com.example.hotel.repository.UserRepository userRepo) {
         return userRepo.findAll();
+    }
+
+    @GetMapping("/book-offer")
+    public String bookOffer(@RequestParam("roomType") String roomType,
+                            @RequestParam("checkIn") String checkIn,
+                            @RequestParam("checkOut") String checkOut,
+                            @RequestParam(value = "adults", defaultValue = "2") Integer adults,
+                            @RequestParam(value = "children", defaultValue = "0") Integer children,
+                            @RequestParam(value = "roomCount", defaultValue = "1") Integer roomCount,
+                            RedirectAttributes redirectAttributes) {
+        RoomSearchRequest req = new RoomSearchRequest();
+        req.setRoomType(roomType);
+        req.setCheckIn(LocalDate.parse(checkIn));
+        req.setCheckOut(LocalDate.parse(checkOut));
+        req.setAdults(adults);
+        req.setChildren(children);
+        req.setRoomCount(roomCount);
+        
+        Page<RoomDTO> rooms = roomService.searchAvailableRoomsWithFilters(req, PageRequest.of(0, 1));
+        if (rooms != null && !rooms.isEmpty()) {
+            RoomDTO room = rooms.getContent().get(0);
+            return "redirect:/customer/bookings/create?roomId=" + room.getId() + 
+                   "&checkIn=" + checkIn + "&checkOut=" + checkOut +
+                   "&adults=" + adults + "&children=" + children + "&roomsCount=" + roomCount;
+        } else {
+            redirectAttributes.addFlashAttribute("errorMessage", "Không tìm thấy phòng trống phù hợp với ưu đãi này trong thời gian đã chọn.");
+            return "redirect:/offers";
+        }
     }
 }

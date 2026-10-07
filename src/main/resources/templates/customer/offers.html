@@ -1,429 +1,2458 @@
 <!DOCTYPE html>
-<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<html lang="vi" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Ưu Đãi & Khuyến Mãi — HTD Hotel</title>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <title>Ưu Đãi &amp; Khuyến Mãi Nghỉ Dưỡng — HTD Hotel Luxury Resort &amp; Spa</title>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;0,700;0,800;1,600&family=Outfit:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Font Awesome 6 -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    
     <style>
         :root {
-            --primary: #0b1426;
-            --secondary: #0ea5e9;
-            --text-main: #1a2332;
-            --text-muted: #6b7280;
-            --bg-light: #f8fafc;
-            --border: #e2e8f0;
-            --green: #10b981;
-            --orange: #f59e0b;
+            --primary-navy: #070e1c;
+            --secondary-navy: #0b1426;
+            --surface-navy: #0f1c34;
+            --gold-accent: #dfa974;
+            --gold-hover: #c98a3c;
+            --gold-amber: #e5a65d;
+            --gold-light: rgba(223, 169, 116, 0.15);
+            --gold-border: rgba(223, 169, 116, 0.35);
+            --text-heading: #0f172a;
+            --text-body: #334155;
+            --text-muted: #64748b;
+            --text-light: #94a3b8;
+            --bg-page: #f6f8fb;
+            --border-card: #e2e8f0;
+            --border-light: #f1f5f9;
+            --shadow-sm: 0 4px 12px rgba(0,0,0,0.03);
+            --shadow-md: 0 10px 30px rgba(0,0,0,0.06);
+            --shadow-lg: 0 20px 45px rgba(0,0,0,0.09);
+            --badge-green: #10b981;
+            --badge-blue: #0284c7;
+            --badge-red: #ef4444;
+            --badge-amber: #f59e0b;
         }
+
         *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-        body { font-family: 'Inter', sans-serif; color: var(--text-main); background: var(--bg-light); overflow-x: hidden; }
-        a { text-decoration: none; }
-        
-        .container { max-width: 1200px; margin: 0 auto; padding: 0 24px; }
-
-        /* HERO SECTION */
-        .offers-hero {
-            position: relative; height: 60vh; min-height: 500px;
-            background: url('https://images.unsplash.com/photo-1543489822-c49534f3271f?w=1920&q=80') center/cover;
-            display: flex; flex-direction: column; justify-content: flex-end; align-items: center; text-align: center; color: #fff;
-            padding-bottom: 80px;
+        html { scroll-behavior: smooth; }
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            background-color: var(--bg-page);
+            color: var(--text-body);
+            line-height: 1.5;
+            overflow-x: hidden;
         }
-        .offers-hero::before { content: ""; position: absolute; inset: 0; background: linear-gradient(to bottom, rgba(11,20,38,0.7), rgba(11,20,38,0.95) 90%, var(--bg-light) 100%); }
-        .hero-content { position: relative; z-index: 10; max-width: 800px; padding: 0 24px; margin-bottom: 40px; }
-        .hero-badge { background: rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,0.2); padding: 6px 16px; border-radius: 100px; font-size: 11px; font-weight: 700; letter-spacing: 1px; display: inline-flex; align-items: center; gap: 6px; margin-bottom: 16px; text-transform: uppercase; }
-        .hero-title { font-size: 44px; font-weight: 800; line-height: 1.2; margin-bottom: 16px; letter-spacing: -1px; }
-        .hero-sub { font-size: 15px; color: rgba(255,255,255,0.7); max-width: 600px; margin-inline: auto; }
-        
-        /* BENEFITS ROW */
-        .benefits-row { position: relative; z-index: 10; display: flex; gap: 16px; max-width: 900px; margin: 0 auto; width: 100%; padding: 0 24px; }
-        .benefit-item { flex: 1; background: rgba(255,255,255,0.1); backdrop-filter: blur(12px); border: 1px solid rgba(255,255,255,0.15); padding: 20px; border-radius: 16px; display: flex; flex-direction: column; align-items: center; gap: 10px; color: #fff; text-align: center; transition: 0.3s; }
-        .benefit-item:hover { background: rgba(255,255,255,0.15); transform: translateY(-4px); }
-        .b-icon { font-size: 20px; color: var(--secondary); }
-        .b-text { font-size: 13px; font-weight: 600; }
+        a { text-decoration: none; color: inherit; }
+        button { font-family: inherit; }
 
-        /* CONTENT SECTION */
-        .content-section { padding: 40px 0 80px; }
+        .container {
+            max-width: 1240px;
+            margin: 0 auto;
+            padding: 0 24px;
+        }
 
-        /* FILTER TABS */
-        .filter-tabs { display: flex; justify-content: center; gap: 10px; margin-bottom: 50px; flex-wrap: wrap; }
-        .tab-pill { padding: 10px 24px; border-radius: 100px; font-size: 14px; font-weight: 600; color: var(--text-muted); border: 1px solid var(--border); background: #fff; cursor: pointer; transition: 0.3s; box-shadow: 0 4px 10px rgba(0,0,0,0.02); }
-        .tab-pill.active { background: var(--primary); color: #fff; border-color: var(--primary); }
-        .tab-pill:hover:not(.active) { background: #f1f5f9; color: var(--text-main); }
+        /* Book button (used in modals and cards) */
+        .btn-book-gold {
+            background: linear-gradient(135deg, #e5a65d 0%, #c98a3c 100%);
+            color: #0b1426;
+            font-size: 13px;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.8px;
+            padding: 10px 22px;
+            border-radius: 8px;
+            border: none;
+            cursor: pointer;
+            box-shadow: 0 4px 14px rgba(229, 166, 93, 0.3);
+            transition: all 0.25s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+        .btn-book-gold:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(229, 166, 93, 0.45);
+            background: linear-gradient(135deg, #f0b571 0%, #d49547 100%);
+            color: #000;
+        }
 
-        .section-title { font-size: 24px; font-weight: 800; margin-bottom: 24px; }
+        /* =========================================================
+           HERO SECTION
+           ========================================================= */
+        .hero-section {
+            position: relative;
+            min-height: 540px;
+            background: url('https://images.unsplash.com/photo-1540541338287-41700207dee6?w=1920&q=80') center center / cover no-repeat;
+            display: flex;
+            flex-direction: column;
+            justify-content: flex-end;
+            align-items: center;
+            padding: 70px 24px 60px;
+            text-align: center;
+            color: #fff;
+        }
+        .hero-section::before {
+            content: "";
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(180deg, 
+                rgba(7, 14, 28, 0.72) 0%, 
+                rgba(11, 20, 38, 0.85) 55%, 
+                rgba(11, 20, 38, 0.98) 92%, 
+                var(--bg-page) 100%);
+            pointer-events: none;
+        }
+        .hero-inner {
+            position: relative;
+            z-index: 5;
+            max-width: 860px;
+            margin: 0 auto 36px;
+        }
+        .hero-badge-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            background: rgba(255, 255, 255, 0.08);
+            border: 1px solid var(--gold-border);
+            backdrop-filter: blur(8px);
+            padding: 7px 18px;
+            border-radius: 100px;
+            font-size: 11px;
+            font-weight: 700;
+            letter-spacing: 1.5px;
+            color: var(--gold-accent);
+            text-transform: uppercase;
+            margin-bottom: 20px;
+        }
+        .hero-badge-pill i { font-size: 12px; }
+        .hero-title {
+            font-family: 'Playfair Display', Georgia, serif;
+            font-size: 46px;
+            font-weight: 700;
+            line-height: 1.22;
+            letter-spacing: -0.5px;
+            margin-bottom: 16px;
+            text-shadow: 0 4px 18px rgba(0,0,0,0.5);
+        }
+        .hero-sub {
+            font-size: 15px;
+            color: rgba(255,255,255,0.78);
+            font-weight: 400;
+            max-width: 650px;
+            margin: 0 auto;
+            line-height: 1.6;
+        }
 
-        /* OFFERS GRID */
-        .offers-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; margin-bottom: 60px; }
-        .offer-card { background: #fff; border-radius: 20px; overflow: hidden; box-shadow: 0 15px 40px rgba(0,0,0,0.05); border: 1px solid var(--border); display: flex; flex-direction: column; transition: 0.3s; }
-        .offer-card:hover { transform: translateY(-6px); box-shadow: 0 20px 40px rgba(0,0,0,0.08); }
-        
-        .oc-img { position: relative; height: 220px; }
-        .oc-img img { width: 100%; height: 100%; object-fit: cover; }
-        .badge-top-left { position: absolute; top: 16px; left: 16px; background: rgba(255,255,255,0.9); backdrop-filter: blur(4px); padding: 4px 10px; border-radius: 6px; font-size: 11px; font-weight: 800; display: flex; align-items: center; gap: 6px; }
-        .badge-red { color: #ef4444; }
-        .badge-blue { color: #0284c7; }
-        .badge-green { color: #10b981; }
-        
-        .badge-bottom-row { position: absolute; bottom: 12px; left: 16px; right: 16px; display: flex; justify-content: space-between; }
-        .badge-bottom-left { background: rgba(0,0,0,0.6); backdrop-filter: blur(4px); color: #fff; font-size: 11px; padding: 4px 8px; border-radius: 6px; font-weight: 500; display: flex; align-items: center; gap: 4px; }
-        .badge-bottom-right { background: var(--secondary); color: #fff; font-size: 10px; font-weight: 800; padding: 4px 8px; border-radius: 6px; text-transform: uppercase; letter-spacing: 0.5px; }
-        
-        .oc-body { padding: 24px; flex: 1; display: flex; flex-direction: column; }
-        .oc-title { font-size: 18px; font-weight: 800; margin-bottom: 8px; line-height: 1.3; }
-        .oc-desc { font-size: 13px; color: var(--text-muted); line-height: 1.5; margin-bottom: 20px; }
-        .oc-points { list-style: none; display: flex; flex-direction: column; gap: 8px; margin-bottom: 24px; flex: 1; }
-        .oc-points li { font-size: 12px; color: var(--text-muted); display: flex; align-items: flex-start; gap: 8px; font-weight: 500; }
-        .oc-points i { color: var(--green); margin-top: 2px; }
+        /* 4-Item Floating Benefits Glass Bar */
+        .benefits-glass-bar {
+            position: relative;
+            z-index: 6;
+            max-width: 1040px;
+            width: 100%;
+            margin: 0 auto;
+            background: rgba(15, 28, 52, 0.65);
+            backdrop-filter: blur(14px);
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            border-radius: 16px;
+            padding: 18px 24px;
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            box-shadow: 0 15px 35px rgba(0,0,0,0.25);
+        }
+        .benefit-col {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            padding: 6px 16px;
+            position: relative;
+        }
+        .benefit-col:not(:last-child)::after {
+            content: "";
+            position: absolute;
+            right: 0;
+            top: 20%;
+            height: 60%;
+            width: 1px;
+            background: rgba(255, 255, 255, 0.1);
+        }
+        .b-circle-icon {
+            width: 42px;
+            height: 42px;
+            border-radius: 50%;
+            background: rgba(223, 169, 116, 0.14);
+            border: 1px solid var(--gold-border);
+            color: var(--gold-accent);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 16px;
+            flex-shrink: 0;
+            transition: transform 0.25s ease;
+        }
+        .benefit-col:hover .b-circle-icon {
+            transform: scale(1.08);
+            background: rgba(223, 169, 116, 0.25);
+        }
+        .b-text-wrap { text-align: left; }
+        .b-heading {
+            font-size: 13px;
+            font-weight: 700;
+            color: #fff;
+            margin-bottom: 2px;
+            white-space: nowrap;
+        }
+        .b-desc {
+            font-size: 11px;
+            color: rgba(255,255,255,0.6);
+            white-space: nowrap;
+        }
 
-        .oc-footer { display: flex; justify-content: space-between; align-items: center; margin-top: auto; padding-top: 20px; border-top: 1px solid #f1f5f9; }
-        .oc-price-label { font-size: 11px; color: var(--text-muted); font-weight: 600; margin-bottom: 2px; }
-        .oc-price { font-size: 20px; font-weight: 800; color: var(--text-main); }
-        .oc-price span { font-size: 12px; font-weight: 500; color: var(--text-muted); }
-        
-        .btn-card { background: var(--primary); color: #fff; border: none; padding: 10px 18px; border-radius: 8px; font-size: 13px; font-weight: 700; cursor: pointer; transition: 0.3s; }
-        .btn-card:hover { background: #1a2332; }
-        .btn-card.outline { background: #f1f5f9; color: var(--text-main); }
-        .btn-card.outline:hover { background: #e2e8f0; }
+        /* =========================================================
+           FILTER TABS & STATUS BAR
+           ========================================================= */
+        .filter-section-wrap {
+            margin-top: 36px;
+            margin-bottom: 28px;
+        }
+        .filter-tabs-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            background: #fff;
+            border: 1px solid var(--border-card);
+            border-radius: 100px;
+            padding: 6px 8px 6px 10px;
+            box-shadow: var(--shadow-sm);
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+        .tabs-list {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            flex-wrap: wrap;
+        }
+        .tab-btn {
+            border: none;
+            background: transparent;
+            color: #64748b;
+            font-size: 12.5px;
+            font-weight: 700;
+            padding: 9px 18px;
+            border-radius: 100px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            white-space: nowrap;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        .tab-btn:hover:not(.active) {
+            color: var(--primary-navy);
+            background: #f1f5f9;
+        }
+        .tab-btn.active {
+            background: var(--primary-navy);
+            color: #fff;
+            box-shadow: 0 4px 12px rgba(11, 20, 38, 0.25);
+        }
 
-        /* BEST PRICE BANNER */
-        .best-price-banner { background: #e0f2fe; border: 1px dashed #7dd3fc; border-radius: 12px; padding: 16px 24px; display: flex; justify-content: space-between; align-items: center; margin-bottom: 80px; }
-        .bp-left { display: flex; align-items: center; gap: 12px; }
-        .bp-icon { width: 40px; height: 40px; background: #fff; color: #0284c7; border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 18px; }
-        .bp-text { font-size: 14px; font-weight: 700; color: #0c4a6e; }
-        .bp-sub { font-size: 12px; color: #0369a1; font-weight: 500; margin-top: 2px; }
-        .bp-link { font-size: 13px; font-weight: 700; color: #0284c7; }
+        /* Category Dropdown */
+        .category-dropdown-wrap {
+            position: relative;
+        }
+        .tab-btn-dropdown {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            border: 1px solid var(--border-card);
+            background: #f8fafc;
+            color: #475569;
+            font-size: 12.5px;
+            font-weight: 700;
+            padding: 9px 18px;
+            border-radius: 100px;
+            cursor: pointer;
+            transition: all 0.2s;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        .tab-btn-dropdown:hover {
+            background: #edf2f7;
+            color: #0f172a;
+        }
+        .dropdown-menu-custom {
+            position: absolute;
+            top: calc(100% + 8px);
+            left: 0;
+            background: #fff;
+            border: 1px solid var(--border-card);
+            border-radius: 14px;
+            box-shadow: var(--shadow-lg);
+            width: 220px;
+            padding: 8px;
+            display: none;
+            flex-direction: column;
+            gap: 4px;
+            z-index: 100;
+        }
+        .dropdown-menu-custom.show { display: flex; }
+        .dm-item {
+            padding: 8px 12px;
+            border-radius: 8px;
+            font-size: 13px;
+            font-weight: 600;
+            color: #334155;
+            background: none;
+            border: none;
+            text-align: left;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+        .dm-item:hover {
+            background: #f1f5f9;
+            color: var(--primary-navy);
+        }
 
-        /* NEWSLETTER VOUCHER */
-        .voucher-section { background: var(--primary); border-radius: 24px; padding: 60px; color: #fff; display: flex; align-items: center; justify-content: space-between; gap: 40px; margin-bottom: 80px; position: relative; overflow: hidden; }
-        .voucher-section::before { content: ""; position: absolute; right: 0; top: 0; bottom: 0; width: 40%; background: url('https://images.unsplash.com/photo-1542314831-068cd1dbfeeb?w=900&q=80') center/cover; opacity: 0.2; border-radius: 0 24px 24px 0; mask-image: linear-gradient(to right, transparent, black); -webkit-mask-image: linear-gradient(to right, transparent, black); }
-        .v-content { max-width: 500px; position: relative; z-index: 10; }
-        .v-badge { color: #38bdf8; font-size: 11px; font-weight: 800; margin-bottom: 16px; display: flex; align-items: center; gap: 6px; letter-spacing: 1px; }
-        .v-title { font-size: 32px; font-weight: 800; margin-bottom: 16px; line-height: 1.2; }
-        .v-desc { font-size: 15px; color: rgba(255,255,255,0.7); margin-bottom: 30px; line-height: 1.6; }
-        .v-features { display: flex; gap: 20px; font-size: 13px; font-weight: 600; color: #38bdf8; }
-        .v-features span { display: flex; align-items: center; gap: 6px; }
+        .filter-status-tag {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 12px;
+            font-weight: 600;
+            color: #475569;
+            padding: 6px 14px;
+        }
+        .filter-status-dot {
+            width: 7px;
+            height: 7px;
+            border-radius: 50%;
+            background: #f59e0b;
+            box-shadow: 0 0 6px rgba(245, 158, 11, 0.6);
+        }
 
-        .v-form { position: relative; z-index: 10; background: #fff; padding: 32px; border-radius: 20px; width: 400px; color: var(--text-main); box-shadow: 0 20px 40px rgba(0,0,0,0.2); }
-        .v-form h3 { font-size: 18px; font-weight: 800; margin-bottom: 20px; }
-        .vf-group { margin-bottom: 16px; }
-        .vf-group label { display: block; font-size: 12px; font-weight: 600; color: var(--text-muted); margin-bottom: 6px; }
-        .vf-group input { width: 100%; padding: 12px 16px; border: 1px solid var(--border); border-radius: 8px; font-size: 14px; outline: none; background: #f8fafc; font-family: inherit; }
-        .btn-voucher { width: 100%; background: var(--primary); color: #fff; border: none; padding: 14px; border-radius: 8px; font-size: 15px; font-weight: 700; cursor: pointer; transition: 0.3s; display: flex; justify-content: center; align-items: center; gap: 8px; }
-        .btn-voucher:hover { background: #1a2332; }
+        /* Section Heading Bar */
+        .section-header-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-end;
+            margin-bottom: 24px;
+        }
+        .sh-sub {
+            font-size: 11px;
+            font-weight: 800;
+            letter-spacing: 1.5px;
+            color: #b45309;
+            text-transform: uppercase;
+            margin-bottom: 4px;
+        }
+        .sh-title {
+            font-family: 'Outfit', sans-serif;
+            font-size: 26px;
+            font-weight: 800;
+            color: var(--text-heading);
+            letter-spacing: -0.3px;
+        }
+        .sh-guarantee-note {
+            font-size: 12.5px;
+            color: #64748b;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-weight: 500;
+        }
+        .sh-guarantee-note i { color: #f59e0b; }
 
-        /* FAQ */
-        .faq-section { text-align: center; max-width: 800px; margin: 0 auto 80px; }
-        .faq-badge { display: inline-block; background: #e0f2fe; color: #0284c7; font-size: 11px; font-weight: 800; padding: 4px 12px; border-radius: 100px; margin-bottom: 16px; letter-spacing: 1px; }
-        .faq-title { font-size: 28px; font-weight: 800; margin-bottom: 12px; }
-        .faq-sub { font-size: 15px; color: var(--text-muted); margin-bottom: 40px; }
-        
-        .faq-list { text-align: left; display: flex; flex-direction: column; gap: 12px; }
-        .faq-item { background: #fff; border: 1px solid var(--border); border-radius: 12px; padding: 20px 24px; cursor: pointer; display: flex; justify-content: space-between; align-items: center; transition: 0.3s; }
-        .faq-item:hover { border-color: var(--secondary); box-shadow: 0 4px 12px rgba(14, 165, 233, 0.05); }
-        .faq-q { font-size: 15px; font-weight: 600; color: var(--text-main); }
-        .faq-icon { color: var(--text-muted); }
+        /* =========================================================
+           OFFERS GRID (6 CARDS)
+           ========================================================= */
+        .offers-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 24px;
+            margin-bottom: 48px;
+        }
+        .offer-card {
+            background: #fff;
+            border: 1px solid var(--border-card);
+            border-radius: 18px;
+            overflow: hidden;
+            box-shadow: var(--shadow-sm);
+            display: flex;
+            flex-direction: column;
+            transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.3s ease, border-color 0.3s ease;
+            position: relative;
+        }
+        .offer-card:hover {
+            transform: translateY(-6px);
+            box-shadow: var(--shadow-lg);
+            border-color: #cbd5e1;
+        }
 
-        .faq-contact { margin-top: 30px; font-size: 14px; color: var(--text-muted); }
-        .faq-contact a { color: var(--secondary); font-weight: 600; }
+        /* Card Image Header */
+        .oc-media {
+            position: relative;
+            height: 215px;
+            overflow: hidden;
+            background: #0f1c34;
+        }
+        .oc-media img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: transform 0.5s ease;
+        }
+        .offer-card:hover .oc-media img {
+            transform: scale(1.05);
+        }
 
-        @media (max-width: 992px) {
+        /* Top-Left Badges */
+        .oc-badges-top-left {
+            position: absolute;
+            top: 14px;
+            left: 14px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            z-index: 2;
+        }
+        .badge-pill-tag {
+            font-size: 10px;
+            font-weight: 800;
+            letter-spacing: 0.5px;
+            padding: 4px 10px;
+            border-radius: 6px;
+            text-transform: uppercase;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.15);
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+        }
+        .b-green { background: #10b981; color: #fff; }
+        .b-blue { background: #0284c7; color: #fff; }
+        .b-gold { background: #f59e0b; color: #fff; }
+        .b-dark { background: #0b1426; color: #fff; }
+        .b-light { background: #ffffff; color: #0b1426; }
+        .b-red { background: #ef4444; color: #fff; }
+        .b-maroon { background: #991b1b; color: #fff; }
+        .b-slate { background: #334155; color: #fff; }
+
+        /* Wishlist Heart Button */
+        .oc-heart-btn {
+            position: absolute;
+            top: 14px;
+            right: 14px;
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.88);
+            backdrop-filter: blur(4px);
+            border: 1px solid rgba(255, 255, 255, 0.4);
+            color: #64748b;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 15px;
+            cursor: pointer;
+            z-index: 2;
+            transition: all 0.25s ease;
+        }
+        .oc-heart-btn:hover {
+            background: #fff;
+            color: #ef4444;
+            transform: scale(1.1);
+        }
+        .oc-heart-btn.active {
+            color: #ef4444;
+            background: #fee2e2;
+            border-color: #fca5a5;
+        }
+
+        /* Bottom Date Badge on Image */
+        .oc-validity-badge {
+            position: absolute;
+            bottom: 12px;
+            left: 14px;
+            background: rgba(11, 20, 38, 0.75);
+            backdrop-filter: blur(6px);
+            color: #fff;
+            font-size: 11px;
+            font-weight: 500;
+            padding: 4px 10px;
+            border-radius: 6px;
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            z-index: 2;
+        }
+        .oc-validity-badge i { font-size: 11px; color: #38bdf8; }
+
+        /* Card Content Body */
+        .oc-body {
+            padding: 22px 22px 20px;
+            display: flex;
+            flex-direction: column;
+            flex: 1;
+        }
+        .oc-meta-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 8px;
+        }
+        .oc-category-label {
+            font-size: 11px;
+            font-weight: 800;
+            letter-spacing: 0.8px;
+            text-transform: uppercase;
+            color: #0284c7;
+        }
+        .oc-badge-sub {
+            font-size: 10.5px;
+            font-weight: 700;
+            color: #94a3b8;
+            text-transform: uppercase;
+        }
+        .oc-title {
+            font-family: 'Outfit', sans-serif;
+            font-size: 18px;
+            font-weight: 800;
+            color: var(--text-heading);
+            line-height: 1.35;
+            margin-bottom: 8px;
+            display: -webkit-box;
+            -webkit-line-clamp: 1;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+        .oc-desc {
+            font-size: 12.5px;
+            color: var(--text-muted);
+            line-height: 1.55;
+            margin-bottom: 16px;
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+            min-height: 38px;
+        }
+
+        /* 3 Checklist Items */
+        .oc-checklist {
+            list-style: none;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            margin-bottom: 20px;
+            flex: 1;
+        }
+        .oc-checklist li {
+            font-size: 12px;
+            color: #475569;
+            display: flex;
+            align-items: flex-start;
+            gap: 8px;
+            line-height: 1.45;
+            font-weight: 500;
+        }
+        .oc-check-icon {
+            color: #d97706;
+            font-size: 13px;
+            margin-top: 1px;
+            flex-shrink: 0;
+        }
+
+        /* Card Footer */
+        .oc-footer {
+            margin-top: auto;
+            padding-top: 16px;
+            border-top: 1px solid var(--border-light);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+        .oc-price-box {
+            display: flex;
+            flex-direction: column;
+        }
+        .oc-old-price {
+            font-size: 11.5px;
+            color: #94a3b8;
+            text-decoration: line-through;
+            font-weight: 600;
+            line-height: 1.2;
+        }
+        .oc-current-price {
+            font-family: 'Outfit', sans-serif;
+            font-size: 19px;
+            font-weight: 800;
+            color: #b45309;
+            line-height: 1.1;
+        }
+        .oc-current-price span {
+            font-size: 12px;
+            font-weight: 600;
+            color: #64748b;
+        }
+
+        .oc-btns-group {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .btn-card-outline {
+            background: #fff;
+            border: 1px solid #cbd5e1;
+            color: #334155;
+            font-size: 12px;
+            font-weight: 700;
+            padding: 8px 14px;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.2s;
+            text-transform: uppercase;
+            letter-spacing: 0.4px;
+        }
+        .btn-card-outline:hover {
+            background: #f1f5f9;
+            border-color: #94a3b8;
+            color: #0f172a;
+        }
+        .btn-card-gold {
+            background: linear-gradient(135deg, #e5a65d 0%, #c98a3c 100%);
+            border: none;
+            color: #0b1426;
+            font-size: 12px;
+            font-weight: 800;
+            padding: 8px 16px;
+            border-radius: 8px;
+            cursor: pointer;
+            box-shadow: 0 4px 10px rgba(229, 166, 93, 0.25);
+            transition: all 0.2s;
+            text-transform: uppercase;
+            letter-spacing: 0.4px;
+        }
+        .btn-card-gold:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 14px rgba(229, 166, 93, 0.4);
+            color: #000;
+        }
+
+        /* =========================================================
+           PRICE GUARANTEE BANNER
+           ========================================================= */
+        .price-guarantee-banner {
+            background: #fffdf8;
+            border: 1.5px dashed #f59e0b;
+            border-radius: 14px;
+            padding: 20px 28px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 48px;
+            box-shadow: var(--shadow-sm);
+        }
+        .pgb-left {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+        .pgb-icon-badge {
+            width: 48px;
+            height: 48px;
+            border-radius: 12px;
+            background: #fef3c7;
+            color: #d97706;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 22px;
+            flex-shrink: 0;
+        }
+        .pgb-title-row {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 4px;
+        }
+        .pgb-title {
+            font-size: 15px;
+            font-weight: 800;
+            color: #78350f;
+        }
+        .pgb-tag {
+            background: #f59e0b;
+            color: #fff;
+            font-size: 10px;
+            font-weight: 800;
+            padding: 3px 8px;
+            border-radius: 4px;
+            letter-spacing: 0.5px;
+        }
+        .pgb-desc {
+            font-size: 12.5px;
+            color: #92400e;
+            max-width: 780px;
+            line-height: 1.5;
+        }
+        .pgb-link {
+            font-size: 13px;
+            font-weight: 800;
+            color: #b45309;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            white-space: nowrap;
+            padding: 8px 12px;
+            border-radius: 8px;
+            transition: all 0.2s;
+        }
+        .pgb-link:hover {
+            color: #78350f;
+            transform: translateX(3px);
+        }
+
+        /* =========================================================
+           VOUCHER PRIVÉ CARD (TWO COLUMNS)
+           ========================================================= */
+        .voucher-promo-box {
+            background: #fff;
+            border-radius: 24px;
+            overflow: hidden;
+            box-shadow: var(--shadow-lg);
+            display: grid;
+            grid-template-columns: 1.3fr 1fr;
+            margin-bottom: 60px;
+            border: 1px solid var(--border-card);
+        }
+        .vpb-dark-col {
+            background: linear-gradient(135deg, #070e1c 0%, #0f1c34 100%);
+            padding: 56px 48px;
+            color: #fff;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            position: relative;
+        }
+        .vpb-dark-col::before {
+            content: "";
+            position: absolute;
+            inset: 0;
+            background: radial-gradient(circle at top right, rgba(223, 169, 116, 0.12) 0%, transparent 60%);
+            pointer-events: none;
+        }
+        .vpb-badge-label {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            color: var(--gold-accent);
+            font-size: 11px;
+            font-weight: 800;
+            letter-spacing: 1.5px;
+            text-transform: uppercase;
+            margin-bottom: 14px;
+        }
+        .vpb-main-heading {
+            font-family: 'Playfair Display', Georgia, serif;
+            font-size: 32px;
+            font-weight: 700;
+            line-height: 1.25;
+            margin-bottom: 16px;
+        }
+        .vpb-gold-highlight {
+            color: var(--gold-accent);
+        }
+        .vpb-body-text {
+            font-size: 14px;
+            color: rgba(255,255,255,0.72);
+            line-height: 1.65;
+            margin-bottom: 32px;
+        }
+        .vpb-perks-row {
+            display: flex;
+            align-items: center;
+            gap: 28px;
+        }
+        .vpb-perk {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 13px;
+            font-weight: 600;
+            color: #cbd5e1;
+        }
+        .vpb-perk i {
+            color: var(--gold-accent);
+            font-size: 16px;
+        }
+
+        /* Right Form Column */
+        .vpb-form-col {
+            background: #fff;
+            padding: 44px 40px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+        .vpb-form-heading {
+            font-family: 'Outfit', sans-serif;
+            font-size: 20px;
+            font-weight: 800;
+            color: var(--text-heading);
+            margin-bottom: 4px;
+        }
+        .vpb-form-sub {
+            font-size: 12.5px;
+            color: var(--text-muted);
+            margin-bottom: 22px;
+        }
+        .vpb-form-group {
+            margin-bottom: 14px;
+        }
+        .vpb-label {
+            display: block;
+            font-size: 11px;
+            font-weight: 800;
+            color: #64748b;
+            text-transform: uppercase;
+            letter-spacing: 0.6px;
+            margin-bottom: 6px;
+        }
+        .vpb-input {
+            width: 100%;
+            padding: 12px 16px;
+            border: 1.5px solid #e2e8f0;
+            border-radius: 10px;
+            font-size: 14px;
+            outline: none;
+            background: #f8fafc;
+            color: var(--text-heading);
+            transition: all 0.2s;
+        }
+        .vpb-input:focus {
+            border-color: #0284c7;
+            background: #fff;
+            box-shadow: 0 0 0 3px rgba(2, 132, 199, 0.12);
+        }
+        .btn-submit-voucher {
+            width: 100%;
+            background: linear-gradient(135deg, #78350f 0%, #b45309 100%);
+            color: #fff;
+            font-size: 13.5px;
+            font-weight: 800;
+            letter-spacing: 0.8px;
+            text-transform: uppercase;
+            padding: 14px;
+            border-radius: 10px;
+            border: none;
+            cursor: pointer;
+            box-shadow: 0 4px 14px rgba(180, 83, 9, 0.3);
+            transition: all 0.25s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            margin-top: 6px;
+        }
+        .btn-submit-voucher:hover {
+            background: linear-gradient(135deg, #92400e 0%, #d97706 100%);
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(180, 83, 9, 0.4);
+        }
+        .vpb-fineprint {
+            font-size: 11px;
+            color: #94a3b8;
+            text-align: center;
+            margin-top: 12px;
+            line-height: 1.4;
+        }
+
+        /* =========================================================
+           FAQ ACCORDION SECTION
+           ========================================================= */
+        .faq-section-wrap {
+            max-width: 900px;
+            margin: 0 auto 60px;
+            text-align: center;
+        }
+        .faq-sub-badge {
+            font-size: 11px;
+            font-weight: 800;
+            letter-spacing: 1.5px;
+            color: #b45309;
+            text-transform: uppercase;
+            margin-bottom: 8px;
+        }
+        .faq-main-heading {
+            font-family: 'Outfit', sans-serif;
+            font-size: 28px;
+            font-weight: 800;
+            color: var(--text-heading);
+            margin-bottom: 8px;
+        }
+        .faq-caption {
+            font-size: 14px;
+            color: var(--text-muted);
+            margin-bottom: 32px;
+        }
+        .faq-accordion-list {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            text-align: left;
+        }
+        .faq-card-item {
+            background: #fff;
+            border: 1.5px solid #e2e8f0;
+            border-radius: 14px;
+            overflow: hidden;
+            transition: all 0.25s ease;
+        }
+        .faq-card-item:hover {
+            border-color: #cbd5e1;
+            box-shadow: var(--shadow-sm);
+        }
+        .faq-card-item.active {
+            border-color: #0284c7;
+            background: #fbfdff;
+        }
+        .faq-header-btn {
+            width: 100%;
+            background: none;
+            border: none;
+            padding: 18px 22px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            cursor: pointer;
+            text-align: left;
+            user-select: none;
+        }
+        .faq-question-text {
+            font-size: 14.5px;
+            font-weight: 700;
+            color: var(--text-heading);
+            line-height: 1.4;
+        }
+        .faq-chevron-icon {
+            color: #94a3b8;
+            font-size: 14px;
+            transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1), color 0.2s;
+            margin-left: 16px;
+            flex-shrink: 0;
+        }
+        .faq-card-item.active .faq-chevron-icon {
+            transform: rotate(180deg);
+            color: #0284c7;
+        }
+        .faq-answer-pane {
+            display: none;
+            padding: 0 22px 20px;
+            font-size: 13.5px;
+            color: #475569;
+            line-height: 1.65;
+            border-top: 1px dashed #e2e8f0;
+            padding-top: 14px;
+        }
+        .faq-card-item.active .faq-answer-pane {
+            display: block;
+            animation: faqFadeIn 0.25s ease;
+        }
+        @keyframes faqFadeIn {
+            from { opacity: 0; transform: translateY(-4px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* =========================================================
+           CONCIERGE CONSULTATION FLOATING BANNER
+           ========================================================= */
+        .concierge-consult-card {
+            background: #fff;
+            border: 1px solid var(--border-card);
+            border-radius: 18px;
+            padding: 22px 32px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 70px;
+            box-shadow: var(--shadow-sm);
+        }
+        .ccc-left {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+        .ccc-icon-wrap {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            background: #0f1c34;
+            color: var(--gold-accent);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+            flex-shrink: 0;
+        }
+        .ccc-title {
+            font-size: 15px;
+            font-weight: 800;
+            color: var(--text-heading);
+            margin-bottom: 2px;
+        }
+        .ccc-sub {
+            font-size: 13px;
+            color: var(--text-muted);
+        }
+        .ccc-actions {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+        }
+        .ccc-hotline-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            background: #f8fafc;
+            border: 1px solid #cbd5e1;
+            padding: 10px 18px;
+            border-radius: 100px;
+            font-size: 14px;
+            font-weight: 800;
+            color: var(--text-heading);
+            transition: all 0.2s;
+        }
+        .ccc-hotline-pill:hover {
+            border-color: #0284c7;
+            color: #0284c7;
+        }
+        .btn-concierge-chat {
+            background: #070e1c;
+            color: #fff;
+            font-size: 12.5px;
+            font-weight: 800;
+            letter-spacing: 0.6px;
+            text-transform: uppercase;
+            padding: 11px 22px;
+            border-radius: 100px;
+            border: none;
+            cursor: pointer;
+            transition: all 0.2s;
+            box-shadow: 0 4px 12px rgba(7, 14, 28, 0.25);
+        }
+        .btn-concierge-chat:hover {
+            background: #1e293b;
+            transform: translateY(-2px);
+        }
+
+        /* =========================================================
+           LUXURY FOOTER
+           ========================================================= */
+        .luxury-footer {
+            background: #070e1c;
+            color: #cbd5e1;
+            padding-top: 60px;
+            border-top: 1px solid rgba(255,255,255,0.08);
+        }
+        .footer-grid-layout {
+            display: grid;
+            grid-template-columns: 1.4fr 1fr 1.2fr 1.2fr;
+            gap: 40px;
+            margin-bottom: 50px;
+        }
+        .fc-brand-name {
+            font-family: 'Playfair Display', Georgia, serif;
+            font-size: 22px;
+            font-weight: 700;
+            color: #fff;
+            margin-bottom: 12px;
+        }
+        .fc-brand-desc {
+            font-size: 13px;
+            color: #94a3b8;
+            line-height: 1.65;
+            margin-bottom: 22px;
+        }
+        .fc-badges-wrap {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+        .fc-pill-badge {
+            background: rgba(255, 255, 255, 0.06);
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            color: var(--gold-accent);
+            font-size: 10px;
+            font-weight: 800;
+            letter-spacing: 0.8px;
+            padding: 6px 12px;
+            border-radius: 6px;
+            text-transform: uppercase;
+        }
+        .fc-heading {
+            font-size: 13px;
+            font-weight: 800;
+            letter-spacing: 1.2px;
+            text-transform: uppercase;
+            color: #fff;
+            margin-bottom: 20px;
+        }
+        .fc-links-list {
+            list-style: none;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+        .fc-links-list li a {
+            font-size: 13px;
+            color: #94a3b8;
+            transition: color 0.2s;
+        }
+        .fc-links-list li a:hover {
+            color: var(--gold-accent);
+        }
+        .fc-info-list {
+            list-style: none;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            font-size: 13px;
+            color: #94a3b8;
+        }
+        .fc-info-list li {
+            line-height: 1.5;
+        }
+        .fc-info-list a {
+            color: var(--gold-accent);
+            font-weight: 600;
+        }
+        .fc-newsletter-text {
+            font-size: 13px;
+            color: #94a3b8;
+            line-height: 1.55;
+            margin-bottom: 14px;
+        }
+        .fc-newsletter-form {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 20px;
+        }
+        .fc-nl-input {
+            flex: 1;
+            background: rgba(255, 255, 255, 0.08);
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            padding: 10px 14px;
+            border-radius: 8px;
+            font-size: 13px;
+            color: #fff;
+            outline: none;
+        }
+        .fc-nl-input:focus {
+            border-color: var(--gold-accent);
+        }
+        .fc-nl-btn {
+            background: linear-gradient(135deg, #e5a65d 0%, #c98a3c 100%);
+            border: none;
+            color: #0b1426;
+            font-size: 12px;
+            font-weight: 800;
+            padding: 10px 18px;
+            border-radius: 8px;
+            cursor: pointer;
+            text-transform: uppercase;
+        }
+        .fc-social-icons {
+            display: flex;
+            gap: 12px;
+        }
+        .fc-social-icon {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            background: rgba(255,255,255,0.06);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #cbd5e1;
+            font-size: 13px;
+            transition: all 0.2s;
+        }
+        .fc-social-icon:hover {
+            background: var(--gold-accent);
+            color: #0b1426;
+        }
+
+        .footer-bottom-bar {
+            border-top: 1px solid rgba(255, 255, 255, 0.08);
+            padding: 24px 0 32px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 12px;
+            color: #64748b;
+        }
+        .fbb-links {
+            display: flex;
+            gap: 20px;
+        }
+        .fbb-links a:hover { color: #cbd5e1; }
+
+        /* =========================================================
+           POPUP MODAL STYLES (Offer Detail, Booking Step, Voucher, Policy, Concierge)
+           ========================================================= */
+        .modal-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(7, 14, 28, 0.85);
+            backdrop-filter: blur(8px);
+            z-index: 9999;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 24px;
+            opacity: 0;
+            visibility: hidden;
+            pointer-events: none;
+            transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+        .modal-overlay.active {
+            opacity: 1;
+            visibility: visible;
+            pointer-events: auto;
+        }
+
+        /* Detail Modal Container */
+        .modal-card-large {
+            background: #fff;
+            width: 100%;
+            max-width: 1080px;
+            border-radius: 24px;
+            overflow: hidden;
+            box-shadow: 0 40px 80px rgba(0,0,0,0.4);
+            display: flex;
+            flex-direction: column;
+            max-height: 90vh;
+            transform: translateY(24px) scale(0.98);
+            transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+        .modal-overlay.active .modal-card-large {
+            transform: translateY(0) scale(1);
+        }
+
+        .om-header-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 16px 28px;
+            background: #fff;
+            border-bottom: 1px solid var(--border-card);
+            position: sticky;
+            top: 0;
+            z-index: 10;
+        }
+        .om-badge-tag {
+            background: linear-gradient(135deg, #0284c7, #2563eb);
+            color: #fff;
+            font-size: 11px;
+            font-weight: 800;
+            padding: 4px 12px;
+            border-radius: 100px;
+            letter-spacing: 0.5px;
+        }
+        .om-header-title {
+            font-size: 16px;
+            font-weight: 800;
+            color: var(--text-heading);
+            margin-left: 12px;
+        }
+        .om-close-btn {
+            background: #f1f5f9;
+            border: none;
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            color: #64748b;
+            font-size: 15px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.2s;
+        }
+        .om-close-btn:hover {
+            background: #fee2e2;
+            color: #ef4444;
+            transform: rotate(90deg);
+        }
+
+        /* Step 1 Two Columns */
+        .om-content-grid {
+            display: grid;
+            grid-template-columns: 44% 56%;
+            flex: 1;
+            overflow: hidden;
+        }
+        .om-gallery-pane {
+            background: #070e1c;
+            display: flex;
+            flex-direction: column;
+        }
+        .om-main-photo-wrap {
+            position: relative;
+            height: 330px;
+            overflow: hidden;
+        }
+        .om-main-photo {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: opacity 0.3s;
+        }
+        .om-gallery-arrow {
+            position: absolute;
+            top: 50%;
+            transform: translateY(-50%);
+            background: rgba(11,20,38,0.7);
+            color: #fff;
+            border: 1px solid rgba(255,255,255,0.2);
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 13px;
+            cursor: pointer;
+            z-index: 5;
+            transition: 0.2s;
+        }
+        .om-gallery-arrow:hover { background: #0284c7; }
+        .om-gallery-arrow.prev { left: 14px; }
+        .om-gallery-arrow.next { right: 14px; }
+        .om-counter-tag {
+            position: absolute;
+            bottom: 12px;
+            right: 14px;
+            background: rgba(0,0,0,0.6);
+            color: #fff;
+            font-size: 11px;
+            font-weight: 700;
+            padding: 3px 8px;
+            border-radius: 20px;
+        }
+
+        .om-thumbs-strip {
+            display: flex;
+            gap: 8px;
+            padding: 12px 14px;
+            background: #0b1426;
+            overflow-x: auto;
+        }
+        .om-thumb-img {
+            width: 68px;
+            height: 50px;
+            object-fit: cover;
+            border-radius: 6px;
+            cursor: pointer;
+            opacity: 0.6;
+            border: 2px solid transparent;
+            transition: 0.2s;
+            flex-shrink: 0;
+        }
+        .om-thumb-img.active {
+            opacity: 1;
+            border-color: var(--gold-accent);
+        }
+
+        .om-room-quickinfo {
+            background: #0f1c34;
+            color: #cbd5e1;
+            padding: 16px 20px;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            font-size: 12px;
+            border-top: 1px solid rgba(255,255,255,0.08);
+        }
+        .om-rq-item { display: flex; align-items: center; gap: 8px; }
+        .om-rq-item i { color: var(--gold-accent); width: 16px; }
+
+        /* Right Details Scrollable */
+        .om-details-pane {
+            padding: 28px 32px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+        }
+        .om-pkg-title {
+            font-family: 'Outfit', sans-serif;
+            font-size: 22px;
+            font-weight: 800;
+            color: var(--text-heading);
+            margin-bottom: 8px;
+            line-height: 1.3;
+        }
+        .om-stars-rating {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 13px;
+            color: #f59e0b;
+            margin-bottom: 14px;
+        }
+        .om-stars-rating span { color: #64748b; font-size: 12px; }
+        .om-pkg-desc {
+            font-size: 13.5px;
+            color: #475569;
+            line-height: 1.65;
+            margin-bottom: 22px;
+        }
+        .om-sec-heading {
+            font-size: 13px;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.8px;
+            color: var(--text-heading);
+            margin-bottom: 12px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .om-sec-heading i { color: #b45309; }
+
+        .om-highlights-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            margin-bottom: 24px;
+        }
+        .om-hl-card {
+            background: #f8fafc;
+            border: 1px solid var(--border-card);
+            border-radius: 10px;
+            padding: 10px 12px;
+            font-size: 12.5px;
+            color: #334155;
+            display: flex;
+            align-items: flex-start;
+            gap: 8px;
+            font-weight: 500;
+        }
+        .om-hl-card i { color: #10b981; margin-top: 2px; }
+
+        /* Itinerary Timeline */
+        .om-timeline-list {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            margin-bottom: 24px;
+        }
+        .om-tl-card {
+            display: flex;
+            gap: 12px;
+        }
+        .om-tl-num {
+            width: 26px;
+            height: 26px;
+            border-radius: 50%;
+            background: #f1f5f9;
+            border: 1.5px solid #cbd5e1;
+            color: #0f172a;
+            font-size: 11px;
+            font-weight: 800;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+        .om-tl-time { font-size: 11px; font-weight: 800; color: #0284c7; text-transform: uppercase; }
+        .om-tl-title { font-size: 13px; font-weight: 700; color: var(--text-heading); margin-bottom: 2px; }
+        .om-tl-text { font-size: 12px; color: #64748b; line-height: 1.45; }
+
+        /* Sticky Modal Footer */
+        .om-footer-pane {
+            background: #fff;
+            border-top: 1px solid var(--border-card);
+            padding: 18px 28px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+        .om-price-showcase {
+            display: flex;
+            flex-direction: column;
+        }
+        .om-price-lbl { font-size: 11px; color: #64748b; font-weight: 600; text-transform: uppercase; }
+        .om-price-val { font-family: 'Outfit', sans-serif; font-size: 24px; font-weight: 800; color: #b45309; }
+
+        .om-footer-actions { display: flex; gap: 10px; }
+
+        /* Step 2: Booking Config Panel */
+        .om-book-step-pane {
+            display: none;
+            flex-direction: column;
+            overflow-y: auto;
+            flex: 1;
+            padding: 32px 36px;
+            background: #f8fafc;
+        }
+        .om-book-step-pane.active { display: flex; }
+        .bsp-top-summary {
+            background: #fff;
+            border: 1.5px solid var(--border-card);
+            border-radius: 16px;
+            padding: 20px 24px;
+            margin-bottom: 24px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+        .bsp-room-name { font-size: 16px; font-weight: 800; color: var(--text-heading); }
+        .bsp-room-meta { font-size: 12.5px; color: #64748b; }
+        .bsp-price-box { text-align: right; }
+
+        .bsp-fields-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 16px;
+            margin-bottom: 20px;
+        }
+        .bsp-field-unit { display: flex; flex-direction: column; gap: 6px; }
+        .bsp-label { font-size: 11px; font-weight: 800; color: #475569; text-transform: uppercase; letter-spacing: 0.5px; }
+        .bsp-input {
+            padding: 12px 14px;
+            border: 1.5px solid #cbd5e1;
+            border-radius: 10px;
+            font-size: 14px;
+            font-weight: 600;
+            background: #fff;
+            outline: none;
+            transition: all 0.2s;
+        }
+        .bsp-input:focus { border-color: #0284c7; box-shadow: 0 0 0 3px rgba(2, 132, 199, 0.12); }
+        .bsp-guests-row { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 12px; margin-bottom: 20px; }
+
+        /* Small Modals: Voucher, Policy, Concierge */
+        .modal-card-small {
+            background: #fff;
+            width: 100%;
+            max-width: 480px;
+            border-radius: 22px;
+            padding: 36px 32px;
+            box-shadow: 0 30px 60px rgba(0,0,0,0.3);
+            text-align: center;
+            position: relative;
+            transform: translateY(20px) scale(0.98);
+            transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+        .modal-overlay.active .modal-card-small {
+            transform: translateY(0) scale(1);
+        }
+        .vm-party-icon { font-size: 44px; margin-bottom: 12px; }
+        .vm-code-container {
+            background: #f8fafc;
+            border: 2px dashed #0284c7;
+            border-radius: 14px;
+            padding: 14px 20px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin: 18px 0;
+        }
+        .vm-code-text {
+            font-family: monospace;
+            font-size: 22px;
+            font-weight: 900;
+            letter-spacing: 2px;
+            color: #0284c7;
+        }
+        .btn-copy-code {
+            background: #0284c7;
+            color: #fff;
+            border: none;
+            padding: 8px 14px;
+            border-radius: 8px;
+            font-size: 12px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+        .btn-copy-code:hover { background: #0369a1; }
+
+        /* Toast Container */
+        .toast-notifications-hub {
+            position: fixed;
+            bottom: 28px;
+            right: 28px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            z-index: 10000;
+            pointer-events: none;
+        }
+        .toast-pill-msg {
+            background: #0b1426;
+            color: #fff;
+            border: 1px solid rgba(255,255,255,0.15);
+            padding: 12px 20px;
+            border-radius: 12px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+            font-size: 13.5px;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            pointer-events: auto;
+            animation: toastPop 0.3s ease;
+        }
+        .toast-pill-msg i { color: #f59e0b; }
+        @keyframes toastPop {
+            from { transform: translateY(20px); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+
+        /* Responsive Breakpoints */
+        @media (max-width: 1024px) {
             .offers-grid { grid-template-columns: repeat(2, 1fr); }
-            .voucher-section { flex-direction: column; padding: 40px 24px; }
-            .v-form { width: 100%; }
+            .benefits-glass-bar { grid-template-columns: repeat(2, 1fr); gap: 16px; }
+            .benefit-col:nth-child(2)::after { display: none; }
+            .voucher-promo-box { grid-template-columns: 1fr; }
+            .footer-grid-layout { grid-template-columns: 1fr 1fr; }
+            .om-content-grid { grid-template-columns: 1fr; }
+            .om-gallery-pane { height: 280px; }
         }
         @media (max-width: 768px) {
-            .benefits-row { flex-direction: column; }
+            .nav-menu-links { display: none; }
+            .hero-title { font-size: 32px; }
+            .benefits-glass-bar { grid-template-columns: 1fr; }
+            .benefit-col::after { display: none !important; }
             .offers-grid { grid-template-columns: 1fr; }
+            .price-guarantee-banner { flex-direction: column; text-align: center; gap: 16px; }
+            .pgb-left { flex-direction: column; }
+            .concierge-consult-card { flex-direction: column; text-align: center; gap: 16px; }
+            .ccc-left { flex-direction: column; }
+            .footer-grid-layout { grid-template-columns: 1fr; }
+            .footer-bottom-bar { flex-direction: column; gap: 12px; text-align: center; }
+            .bsp-fields-grid { grid-template-columns: 1fr; }
+            .bsp-guests-row { grid-template-columns: 1fr; }
         }
     </style>
 </head>
 <body>
 
+<!-- Hidden user login check for dynamic JS handling -->
+<div id="loginStatus" th:attr="data-logged=__${#authorization.expression('isAuthenticated()')}__" style="display:none;"></div>
+
+<!-- =========================================================
+     MAIN NAVBAR (HTD HOTEL)
+     ========================================================= -->
 <div th:replace="~{fragments/navbar :: navbar}"></div>
 
-<!-- HERO -->
-<section class="offers-hero">
-    <div class="hero-content">
-        <div class="hero-badge"><i class="fa-solid fa-crown"></i> ĐẶC QUYỀN NGHỈ DƯỠNG THƯỢNG LƯU</div>
-        <h1 class="hero-title">Ưu Đãi & Khuyến Mãi Nghỉ Dưỡng</h1>
-        <p class="hero-sub">Tiết kiệm nhiều hơn cho kỳ nghỉ tuyệt vời của bạn với các chương trình chuyên biệt độc quyền tại HTD Hotel Luxury Resort & Spa.</p>
+<!-- =========================================================
+     HERO SECTION
+     ========================================================= -->
+<section class="hero-section">
+    <div class="hero-inner">
+        <div class="hero-badge-pill">
+            <i class="fa-solid fa-crown"></i> ĐẶC QUYỀN NGHỈ DƯỠNG THƯỢNG LƯU
+        </div>
+        <h1 class="hero-title">Ưu Đãi &amp; Khuyến Mãi Nghỉ Dưỡng</h1>
+        <p class="hero-sub">Tiết kiệm nhiều hơn cho kỳ nghỉ tuyệt vời của bạn với các chương trình chuyên biệt độc quyền tại HTD Hotel Luxury Resort &amp; Spa.</p>
     </div>
-    <div class="benefits-row">
-        <div class="benefit-item">
-            <i class="fa-solid fa-shield-halved b-icon"></i>
-            <span class="b-text">Đảm bảo giá tốt nhất</span>
+
+    <!-- 4 Benefits Floating Glass Bar -->
+    <div class="benefits-glass-bar">
+        <div class="benefit-col">
+            <div class="b-circle-icon"><i class="fa-solid fa-shield-halved"></i></div>
+            <div class="b-text-wrap">
+                <div class="b-heading">Cam kết giá tốt nhất</div>
+                <div class="b-desc">So khớp giá trực tiếp</div>
+            </div>
         </div>
-        <div class="benefit-item">
-            <i class="fa-regular fa-calendar-check b-icon"></i>
-            <span class="b-text">Linh hoạt hủy phòng</span>
+        <div class="benefit-col">
+            <div class="b-circle-icon"><i class="fa-regular fa-calendar-check"></i></div>
+            <div class="b-text-wrap">
+                <div class="b-heading">Linh hoạt hủy phòng</div>
+                <div class="b-desc">Hủy miễn phí trước 24h</div>
+            </div>
         </div>
-        <div class="benefit-item">
-            <i class="fa-solid fa-gem b-icon"></i>
-            <span class="b-text">Đặc quyền Vàng/Platinium</span>
+        <div class="benefit-col">
+            <div class="b-circle-icon"><i class="fa-solid fa-gem"></i></div>
+            <div class="b-text-wrap">
+                <div class="b-heading">Đặc quyền Privé</div>
+                <div class="b-desc">Nâng hạng &amp; quà chào mừng</div>
+            </div>
         </div>
-        <div class="benefit-item">
-            <i class="fa-solid fa-headset b-icon"></i>
-            <span class="b-text">Hỗ trợ khách hàng 24/7</span>
+        <div class="benefit-col">
+            <div class="b-circle-icon"><i class="fa-solid fa-bell-concierge"></i></div>
+            <div class="b-text-wrap">
+                <div class="b-heading">Quản gia riêng 24/7</div>
+                <div class="b-desc">Dịch vụ cao cấp tận tâm</div>
+            </div>
         </div>
     </div>
 </section>
 
-<div class="container content-section">
-    <!-- FILTER TABS -->
-    <div class="filter-tabs">
-        <div class="tab-pill active">Tất cả ưu đãi</div>
-        <div class="tab-pill">Mùa hè sôi động</div>
-        <div class="tab-pill">Trăng mật lãng mạn</div>
-        <div class="tab-pill">Ưu đãi đặt sớm</div>
-        <div class="tab-pill">Staycation cuối tuần</div>
-        <div class="tab-pill">Hạng mục HTD Privé</div>
+<!-- =========================================================
+     MAIN CONTENT WRAPPER
+     ========================================================= -->
+<main class="container">
+
+    <!-- FILTER TABS & STATUS ROW -->
+    <div class="filter-section-wrap">
+        <div class="filter-tabs-row">
+            <div class="tabs-list">
+                <button class="tab-btn active" onclick="filterCategory(this, 'all')">Tất Cả Ưu Đãi</button>
+                <button class="tab-btn" onclick="filterCategory(this, 'summer')">Mùa Hè Sôi Động</button>
+                <button class="tab-btn" onclick="filterCategory(this, 'romantic')">Kỳ Nghỉ Lãng Mạn</button>
+                <button class="tab-btn" onclick="filterCategory(this, 'weekend')">Staycation Cuối Tuần</button>
+                <button class="tab-btn" onclick="filterCategory(this, 'earlybird')">Ưu Đãi Đặt Sớm</button>
+                <button class="tab-btn" onclick="filterCategory(this, 'family')">Gói Gia Đình</button>
+
+                <!-- Category Dropdown -->
+                <div class="category-dropdown-wrap">
+                    <button class="tab-btn-dropdown" onclick="toggleCategoryDropdown()">
+                        Hạng Mục <i class="fa-solid fa-chevron-down" style="font-size:11px;"></i>
+                    </button>
+                    <div class="dropdown-menu-custom" id="categoryDropdownMenu">
+                        <button class="dm-item" onclick="filterCategory(null, 'all')">Tất cả ưu đãi</button>
+                        <button class="dm-item" onclick="filterCategory(null, 'business')">Doanh Nhân &amp; Bleisure</button>
+                        <button class="dm-item" onclick="filterCategory(null, 'romantic')">Trăng Mật &amp; Cặp Đôi</button>
+                        <button class="dm-item" onclick="filterCategory(null, 'family')">Gói Nghỉ Dưỡng Gia Đình</button>
+                        <button class="dm-item" onclick="filterCategory(null, 'earlybird')">Ưu Đãi Đặt Sớm 35%</button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="filter-status-tag">
+                <span class="filter-status-dot"></span>
+                <span id="filterCountLabel">Đang hiển thị 6 gói xuất sắc nhất</span>
+            </div>
+        </div>
     </div>
 
-    <h2 class="section-title">Gói Ưu Đãi Đang Áp Dụng</h2>
+    <!-- SECTION TITLE -->
+    <div class="section-header-bar">
+        <div>
+            <div class="sh-sub">Danh Sách Gói Nghỉ Chọn Lọc</div>
+            <h2 class="sh-title" id="gridTitle">Gói Ưu Đãi Đang Áp Dụng</h2>
+        </div>
+        <div class="sh-guarantee-note">
+            <i class="fa-solid fa-tag"></i> Cam kết giá tốt nhất trên kênh chính thức
+        </div>
+    </div>
 
-    <!-- OFFERS GRID -->
-    <div class="offers-grid">
-        <!-- Card 1 -->
-        <div class="offer-card">
-            <div class="oc-img">
-                <img src="https://images.unsplash.com/photo-1571896349842-33c89424de2d?w=900&q=80" alt="Resort">
-                <div class="badge-top-left badge-red"><i class="fa-solid fa-tag"></i> GIẢM 20%</div>
-                <div class="badge-bottom-row">
-                    <div class="badge-bottom-left"><i class="fa-regular fa-clock"></i> Hạn đến: 30/12/2026</div>
-                    <div class="badge-bottom-right" style="background:#10b981;">HOT CHOICE</div>
+    <!-- 6 CARDS GRID -->
+    <div class="offers-grid" id="offersGrid">
+
+        <!-- CARD 1: SUMMER SPECIAL -->
+        <article class="offer-card" data-category="summer">
+            <div class="oc-media">
+                <img src="https://images.unsplash.com/photo-1571896349842-33c89424de2d?w=900&q=80" alt="Chào Hè Rực Rỡ">
+                <div class="oc-badges-top-left">
+                    <span class="badge-pill-tag b-green">Giảm 20%</span>
+                    <span class="badge-pill-tag b-blue">Phổ Biến Nhất</span>
+                </div>
+                <button class="oc-heart-btn" onclick="toggleFavorite(event, 'summer')" id="fav-summer" title="Lưu ưu đãi">
+                    <i class="fa-regular fa-heart"></i>
+                </button>
+                <div class="oc-validity-badge">
+                    <i class="fa-regular fa-clock"></i> Áp dụng đến 31/08/2026
                 </div>
             </div>
             <div class="oc-body">
-                <h3 class="oc-title">Chào Hè Rực Rỡ — Nghỉ Dưỡng Trọn Vẹn</h3>
-                <p class="oc-desc">Đón nắng hè rực rỡ và bừng sáng kỳ nghỉ trong mơ bên vịnh biển xanh mát, thưởng thức hải sản.</p>
-                <ul class="oc-points">
-                    <li><i class="fa-solid fa-check"></i> Buffet sáng tiêu chuẩn 5 sao mỗi ngày</li>
-                    <li><i class="fa-solid fa-check"></i> Miễn phí xe không giới hạn vào trung tâm</li>
-                    <li><i class="fa-solid fa-check"></i> Tặng đồ uống chào mừng thượng hạng tại Sunset Lounge</li>
+                <div class="oc-meta-row">
+                    <span class="oc-category-label">Summer Special</span>
+                    <span class="oc-badge-sub">Trọn Gói</span>
+                </div>
+                <h3 class="oc-title">Chào Hè Rực Rỡ — Nghỉ Dưỡng Trọn...</h3>
+                <p class="oc-desc">Đón nắng rực rỡ tại bãi biển riêng tuyệt mỹ, thảnh thơi tái tạo năng lượng với hệ thống hồ bơi vô cực và ẩm thực hải sản thượng hạng.</p>
+                <ul class="oc-checklist">
+                    <li><i class="fa-solid fa-square-check oc-check-icon"></i> Buffet sáng + Ăn cao cấp mỗi ngày</li>
+                    <li><i class="fa-solid fa-square-check oc-check-icon"></i> Miễn phí vé vào Grand World &amp; phòng gym</li>
+                    <li><i class="fa-solid fa-square-check oc-check-icon"></i> Đồ uống đón mừng signature tại Sunset Lounge</li>
                 </ul>
                 <div class="oc-footer">
-                    <div>
-                        <div class="oc-price-label">Giá chỉ từ</div>
-                        <div class="oc-price">2.450.000đ<span>/đêm</span></div>
+                    <div class="oc-price-box">
+                        <span class="oc-old-price">3.060.000đ</span>
+                        <div class="oc-current-price">2.450.000đ <span>/ đêm</span></div>
                     </div>
-                    <button class="btn-card" onclick="window.location.href='/rooms'">Đặt phòng ngay</button>
+                    <div class="oc-btns-group">
+                        <button class="btn-card-outline" onclick="openOfferModal('summer', 0, false)">Chi Tiết</button>
+                        <button class="btn-card-gold" onclick="openOfferModal('summer', 0, true)">Đặt Ngay</button>
+                    </div>
                 </div>
             </div>
-        </div>
+        </article>
 
-        <!-- Card 2 -->
-        <div class="offer-card">
-            <div class="oc-img">
-                <img src="https://images.unsplash.com/photo-1514933651103-005eec06c04b?w=900&q=80" alt="Romantic">
-                <div class="badge-top-left badge-blue"><i class="fa-solid fa-heart"></i> GÓI ĐẶC BIỆT</div>
-                <div class="badge-bottom-row">
-                    <div class="badge-bottom-left"><i class="fa-regular fa-clock"></i> Trọn gói 3N2Đ Suite</div>
-                    <div class="badge-bottom-right" style="background:#8b5cf6;">KỶ NIỆM LÃNG MẠN</div>
+        <!-- CARD 2: ROMANTIC GETAWAY -->
+        <article class="offer-card" data-category="romantic">
+            <div class="oc-media">
+                <img src="https://images.unsplash.com/photo-1590490360182-c33d57733427?w=900&q=80" alt="Kỳ Nghỉ Lãng Mạn">
+                <div class="oc-badges-top-left">
+                    <span class="badge-pill-tag b-gold">Tiết Kiệm 15%</span>
+                    <span class="badge-pill-tag b-dark">Kỷ Niệm</span>
+                </div>
+                <button class="oc-heart-btn" onclick="toggleFavorite(event, 'romantic')" id="fav-romantic" title="Lưu ưu đãi">
+                    <i class="fa-regular fa-heart"></i>
+                </button>
+                <div class="oc-validity-badge">
+                    <i class="fa-regular fa-clock"></i> Áp dụng quanh năm
                 </div>
             </div>
             <div class="oc-body">
-                <h3 class="oc-title">Kỳ Nghỉ Lãng Mạn Cho Cặp Đôi (Romantic Getaway)</h3>
-                <p class="oc-desc">Khơi gợi từng khoảnh khắc ngọt ngào với không gian biển khơi riêng tư, hương hoa và nến.</p>
-                <ul class="oc-points">
-                    <li><i class="fa-solid fa-check"></i> Bữa tối ánh nến lãng mạn bên bờ biển kèm rượu vang</li>
-                    <li><i class="fa-solid fa-check"></i> 60 phút massage đôi tại Oasis Spa thiên nhiên</li>
-                    <li><i class="fa-solid fa-check"></i> Set up phòng lãng mạn với hoa tươi & sô-cô-la</li>
+                <div class="oc-meta-row">
+                    <span class="oc-category-label">Honeymoon &amp; Couple</span>
+                    <span class="oc-badge-sub">Trọn Gói</span>
+                </div>
+                <h3 class="oc-title">Kỳ Nghỉ Lãng Mạn (Romantic...</h3>
+                <p class="oc-desc">Khơi gợi xúc cảm thăng hoa trong không gian biệt lập, nến thơm và tiếng sóng biển êm dịu vỗ về khoảnh khắc lứa đôi thêm gắn kết.</p>
+                <ul class="oc-checklist">
+                    <li><i class="fa-solid fa-square-check oc-check-icon"></i> Nâng cấp Ocean Suite set up hoa tươi &amp; vang nổ</li>
+                    <li><i class="fa-solid fa-square-check oc-check-icon"></i> 60 phút trị liệu massage đôi tại Oasis Spa</li>
+                    <li><i class="fa-solid fa-square-check oc-check-icon"></i> Bữa tối 4 món dưới ánh nến lãng mạn kèm cocktail</li>
                 </ul>
                 <div class="oc-footer">
-                    <div>
-                        <div class="oc-price-label">Trọn gói từ</div>
-                        <div class="oc-price">5.800.000đ<span>/gói</span></div>
+                    <div class="oc-price-box">
+                        <span class="oc-old-price">7.500.000đ</span>
+                        <div class="oc-current-price">5.800.000đ <span>/ gói 2 ngày</span></div>
                     </div>
-                    <button class="btn-card" onclick="window.location.href='/rooms'">Xem chi tiết</button>
+                    <div class="oc-btns-group">
+                        <button class="btn-card-outline" onclick="openOfferModal('romantic', 0, false)">Chi Tiết</button>
+                        <button class="btn-card-gold" onclick="openOfferModal('romantic', 0, true)">Đặt Ngay</button>
+                    </div>
                 </div>
             </div>
-        </div>
+        </article>
 
-        <!-- Card 3 -->
-        <div class="offer-card">
-            <div class="oc-img">
-                <img src="https://images.unsplash.com/photo-1590490359683-658d3d23f972?w=900&q=80" alt="Room">
-                <div class="badge-top-left badge-green"><i class="fa-solid fa-mug-hot"></i> STAYCATION</div>
-                <div class="badge-bottom-row">
-                    <div class="badge-bottom-left"><i class="fa-regular fa-clock"></i> Thứ 6 đến CN</div>
-                    <div class="badge-bottom-right" style="background:#f59e0b;">CHỈ TỪ 2 ĐÊM</div>
+        <!-- CARD 3: WEEKEND ESCAPE -->
+        <article class="offer-card" data-category="weekend">
+            <div class="oc-media">
+                <img src="https://images.unsplash.com/photo-1540555700478-4be289fbecef?w=900&q=80" alt="Nạp Đầy Năng Lượng Cuối Tuần">
+                <div class="oc-badges-top-left">
+                    <span class="badge-pill-tag b-light">Staycation</span>
+                    <span class="badge-pill-tag b-gold">T6 - CN</span>
+                </div>
+                <button class="oc-heart-btn" onclick="toggleFavorite(event, 'weekend')" id="fav-weekend" title="Lưu ưu đãi">
+                    <i class="fa-regular fa-heart"></i>
+                </button>
+                <div class="oc-validity-badge">
+                    <i class="fa-regular fa-clock"></i> Áp dụng thứ 6 đến Chủ nhật
                 </div>
             </div>
             <div class="oc-body">
-                <h3 class="oc-title">Nạp Đầy Năng Lượng Cuối Tuần (Weekend Escape)</h3>
-                <p class="oc-desc">Trốn khỏi nhịp sống bận rộn để phục hồi thân tâm trí. Thảnh thơi trọn vẹn cuối tuần.</p>
-                <ul class="oc-points">
-                    <li><i class="fa-solid fa-check"></i> Miễn phí gia hạn trả phòng muộn đến 16:00</li>
-                    <li><i class="fa-solid fa-check"></i> Ưu đãi giảm 30% toàn bộ liệu trình tại Oasis Spa</li>
-                    <li><i class="fa-solid fa-check"></i> Đưa đón sân bay khứ hồi bằng Limousine cao cấp</li>
+                <div class="oc-meta-row">
+                    <span class="oc-category-label">Weekend Escape</span>
+                    <span class="oc-badge-sub">Mỗi Đêm</span>
+                </div>
+                <h3 class="oc-title">Nạp Đầy Năng Lượng Cuối Tuần</h3>
+                <p class="oc-desc">Trút bỏ mọi bận rộn của tuần làm việc, đắm mình trong làn nước ấm và thưởng thức tiệc trà chiều hoàng hôn sang trọng bên bờ đại dương.</p>
+                <ul class="oc-checklist">
+                    <li><i class="fa-solid fa-square-check oc-check-icon"></i> Tiệc trà chiều ngắm hoàng hôn tại hồ bơi vô cực</li>
+                    <li><i class="fa-solid fa-square-check oc-check-icon"></i> Giảm giá 30% toàn bộ dịch vụ trị liệu tại Oasis Spa</li>
+                    <li><i class="fa-solid fa-square-check oc-check-icon"></i> Set menu hải sản cao cấp tại nhà hàng Breeze</li>
                 </ul>
                 <div class="oc-footer">
-                    <div>
-                        <div class="oc-price-label">Giá chỉ từ</div>
-                        <div class="oc-price">3.150.000đ<span>/đêm</span></div>
+                    <div class="oc-price-box">
+                        <span class="oc-old-price">3.900.000đ</span>
+                        <div class="oc-current-price">1.450.000đ <span>/ đêm</span></div>
                     </div>
-                    <button class="btn-card" onclick="window.location.href='/rooms'">Đặt phòng ngay</button>
+                    <div class="oc-btns-group">
+                        <button class="btn-card-outline" onclick="openOfferModal('weekend', 0, false)">Chi Tiết</button>
+                        <button class="btn-card-gold" onclick="openOfferModal('weekend', 0, true)">Đặt Ngay</button>
+                    </div>
                 </div>
             </div>
-        </div>
+        </article>
 
-        <!-- Card 4 -->
-        <div class="offer-card">
-            <div class="oc-img">
-                <img src="https://images.unsplash.com/photo-1498654896293-37aacf113fd9?w=900&q=80" alt="Resort">
-                <div class="badge-top-left badge-red"><i class="fa-solid fa-bolt"></i> FLASHSALE GIẢM 35%</div>
-                <div class="badge-bottom-row">
-                    <div class="badge-bottom-left"><i class="fa-regular fa-clock"></i> Đặt trước 60 ngày</div>
-                    <div class="badge-bottom-right" style="background:#0ea5e9;">TIẾT KIỆM LỚN</div>
+        <!-- CARD 4: EARLY BIRD -->
+        <article class="offer-card" data-category="earlybird">
+            <div class="oc-media">
+                <img src="https://images.unsplash.com/photo-1582719478250-c89cae4dc85b?w=900&q=80" alt="Đặt Sớm Early Bird">
+                <div class="oc-badges-top-left">
+                    <span class="badge-pill-tag b-red">Flash Sale</span>
+                    <span class="badge-pill-tag b-dark">Trước 30 Ngày</span>
+                </div>
+                <button class="oc-heart-btn" onclick="toggleFavorite(event, 'earlybird')" id="fav-earlybird" title="Lưu ưu đãi">
+                    <i class="fa-regular fa-heart"></i>
+                </button>
+                <div class="oc-validity-badge">
+                    <i class="fa-regular fa-clock"></i> Đặt trước có thể lưu ngay
                 </div>
             </div>
             <div class="oc-body">
+                <div class="oc-meta-row">
+                    <span class="oc-category-label">Early Bird Special</span>
+                    <span class="oc-badge-sub">Tiết Kiệm Đến</span>
+                </div>
                 <h3 class="oc-title">Đặt Sớm — Ưu Đãi Cực Sốc (Early Bird)</h3>
-                <p class="oc-desc">Chủ động kế hoạch cho chuyến hành trình hoàn hảo và tận hưởng mức chiết khấu khủng nhất.</p>
-                <ul class="oc-points">
-                    <li><i class="fa-solid fa-check"></i> Áp dụng khi hoàn tất đặt phòng trước tối thiểu 60 ngày</li>
-                    <li><i class="fa-solid fa-check"></i> Miễn phí đổi ngày lưu trú 01 lần linh hoạt</li>
-                    <li><i class="fa-solid fa-check"></i> Nhân đôi điểm thưởng (x2 Points) cho hội viên Privé</li>
+                <p class="oc-desc">Lên kế hoạch kỳ nghỉ chu đáo để thụ hưởng mức giá ưu đãi tốt nhất năm kèm nhiều đặc quyền cộng thêm hấp dẫn cho các kỳ lưu trú dài ngày.</p>
+                <ul class="oc-checklist">
+                    <li><i class="fa-solid fa-square-check oc-check-icon"></i> Áp dụng cho mọi hạng phòng Deluxe &amp; Ocean Suite</li>
+                    <li><i class="fa-solid fa-square-check oc-check-icon"></i> Tặng vé du thuyền ngắm hoàng hôn vịnh biển triệu đô</li>
+                    <li><i class="fa-solid fa-square-check oc-check-icon"></i> Nhận đồ đón mừng VIP / Gói quà hội viên HTD Privé</li>
                 </ul>
                 <div class="oc-footer">
-                    <div>
-                        <div class="oc-price-label">Giá chỉ từ</div>
-                        <div class="oc-price">1.950.000đ<span>/đêm</span></div>
+                    <div class="oc-price-box">
+                        <span class="oc-old-price">2.600.000đ</span>
+                        <div class="oc-current-price">1.950.000đ <span>/ đêm</span></div>
                     </div>
-                    <button class="btn-card outline" onclick="window.location.href='/rooms'">Xem chi tiết</button>
+                    <div class="oc-btns-group">
+                        <button class="btn-card-outline" onclick="openOfferModal('earlybird', 0, false)">Chi Tiết</button>
+                        <button class="btn-card-gold" onclick="openOfferModal('earlybird', 0, true)">Đặt Ngay</button>
+                    </div>
                 </div>
             </div>
-        </div>
+        </article>
 
-        <!-- Card 5 -->
-        <div class="offer-card">
-            <div class="oc-img">
-                <img src="https://images.unsplash.com/photo-1600011689032-8b628b8a8747?w=900&q=80" alt="Family">
-                <div class="badge-top-left badge-blue"><i class="fa-solid fa-people-roof"></i> GIA ĐÌNH</div>
-                <div class="badge-bottom-row">
-                    <div class="badge-bottom-left"><i class="fa-regular fa-clock"></i> Áp dụng đến 31/12/2026</div>
-                    <div class="badge-bottom-right" style="background:#10b981;">PHÒNG VILLA SUITE</div>
+        <!-- CARD 5: FAMILY ESCAPE -->
+        <article class="offer-card" data-category="family">
+            <div class="oc-media">
+                <img src="https://images.unsplash.com/photo-1507525428034-b723cf961d3e?w=900&q=80" alt="Gói Gia Đình Family Escape">
+                <div class="oc-badges-top-left">
+                    <span class="badge-pill-tag b-green">Gia Đình</span>
+                    <span class="badge-pill-tag b-blue">Trẻ Em Miễn Phí</span>
+                </div>
+                <button class="oc-heart-btn" onclick="toggleFavorite(event, 'family')" id="fav-family" title="Lưu ưu đãi">
+                    <i class="fa-regular fa-heart"></i>
+                </button>
+                <div class="oc-validity-badge">
+                    <i class="fa-regular fa-clock"></i> Hạn sử dụng: 31/12/2026
                 </div>
             </div>
             <div class="oc-body">
-                <h3 class="oc-title">Family Escape — Kỳ Nghỉ Trọn Vẹn Tiếng Cười</h3>
-                <p class="oc-desc">Kỳ nghỉ gắn kết trọn niềm vui cho mọi thế hệ với chuỗi hoạt động thiết kế đặc sắc cho gia đình.</p>
-                <ul class="oc-points">
-                    <li><i class="fa-solid fa-check"></i> Không giới hạn vé tham gia công viên nước Kids & Family Fun</li>
-                    <li><i class="fa-solid fa-check"></i> Tặng set trà chiều gia đình phục vụ tại hồ bơi riêng</li>
-                    <li><i class="fa-solid fa-check"></i> Set up nôi em bé và vật dụng vệ sinh chuyên biệt miễn phí</li>
+                <div class="oc-meta-row">
+                    <span class="oc-category-label">Family Getaway</span>
+                    <span class="oc-badge-sub">3 Đêm + 4 Trẻ Em</span>
+                </div>
+                <h3 class="oc-title">Family Escape — Kỳ Nghỉ Trọn Vẹn...</h3>
+                <p class="oc-desc">Không gian rộng mở đầm ấm kết nối từng thành viên trong gia đình với các hoạt động giải trí đặc sắc và ẩm thực tươi ngon ngập tràn niềm vui.</p>
+                <ul class="oc-checklist">
+                    <li><i class="fa-solid fa-square-check oc-check-icon"></i> Tặng 01 vé công viên vui chơi Kids Club &amp; công viên nước</li>
+                    <li><i class="fa-solid fa-square-check oc-check-icon"></i> Miễn phí bữa sáng &amp; thực đơn dinh dưỡng cho 2 trẻ em</li>
+                    <li><i class="fa-solid fa-square-check oc-check-icon"></i> Đón tiễn sân bay 2 chiều bằng limousine sang trọng</li>
                 </ul>
                 <div class="oc-footer">
-                    <div>
-                        <div class="oc-price-label">Giá chỉ từ</div>
-                        <div class="oc-price">4.200.000đ<span>/đêm</span></div>
+                    <div class="oc-price-box">
+                        <span class="oc-old-price">5.500.000đ</span>
+                        <div class="oc-current-price">4.200.000đ <span>/ đêm</span></div>
                     </div>
-                    <button class="btn-card" onclick="window.location.href='/rooms'">Đặt phòng ngay</button>
+                    <div class="oc-btns-group">
+                        <button class="btn-card-outline" onclick="openOfferModal('family', 0, false)">Chi Tiết</button>
+                        <button class="btn-card-gold" onclick="openOfferModal('family', 0, true)">Đặt Ngay</button>
+                    </div>
                 </div>
             </div>
-        </div>
+        </article>
 
-        <!-- Card 6 -->
-        <div class="offer-card">
-            <div class="oc-img">
-                <img src="https://images.unsplash.com/photo-1556761175-5973dc0f32d7?w=900&q=80" alt="Business">
-                <div class="badge-top-left badge-green"><i class="fa-solid fa-briefcase"></i> BUSINESS</div>
-                <div class="badge-bottom-row">
-                    <div class="badge-bottom-left"><i class="fa-regular fa-clock"></i> Khách doanh nhân</div>
-                    <div class="badge-bottom-right" style="background:#6366f1;">4 GIỜ HỌP</div>
+        <!-- CARD 6: BUSINESS & BLEISURE -->
+        <article class="offer-card" data-category="business">
+            <div class="oc-media">
+                <img src="https://images.unsplash.com/photo-1556761175-5973dc0f32d7?w=900&q=80" alt="Doanh Nhân Bleisure">
+                <div class="oc-badges-top-left">
+                    <span class="badge-pill-tag b-maroon">HTD Privé</span>
+                    <span class="badge-pill-tag b-slate">Bleisure VIP</span>
+                </div>
+                <button class="oc-heart-btn" onclick="toggleFavorite(event, 'business')" id="fav-business" title="Lưu ưu đãi">
+                    <i class="fa-regular fa-heart"></i>
+                </button>
+                <div class="oc-validity-badge">
+                    <i class="fa-regular fa-clock"></i> Ưu tiên hội viên cao cấp
                 </div>
             </div>
             <div class="oc-body">
-                <h3 class="oc-title">Doanh Nhân & Bleisure — Công Tác Kết Hợp Nghỉ Dưỡng</h3>
-                <p class="oc-desc">Sự kết hợp hoàn hảo giữa không gian làm việc đẳng cấp và trải nghiệm tái tạo năng lượng.</p>
-                <ul class="oc-points">
-                    <li><i class="fa-solid fa-check"></i> Đặc quyền check-in tại Executive Club Lounge & khu vực VIP</li>
-                    <li><i class="fa-solid fa-check"></i> Miễn phí giặt ủi cao cấp 03 món trang phục mỗi ngày</li>
-                    <li><i class="fa-solid fa-check"></i> Ưu tiên dịch vụ đưa đón VIP chuyên biệt tại sân bay</li>
+                <div class="oc-meta-row">
+                    <span class="oc-category-label">Business &amp; Leisure</span>
+                    <span class="oc-badge-sub">Executive</span>
+                </div>
+                <h3 class="oc-title">Doanh Nhân &amp; Bleisure — Nghỉ Dưỡ...</h3>
+                <p class="oc-desc">Sự phối hợp hài hòa giữa không gian làm việc tĩnh lặng hiện đại và tiện ích tái tạo tâm thân thư thái chuẩn thượng lưu cho giới tinh hoa.</p>
+                <ul class="oc-checklist">
+                    <li><i class="fa-solid fa-square-check oc-check-icon"></i> Toàn quyền sử dụng Executive Club Lounge cả ngày</li>
+                    <li><i class="fa-solid fa-square-check oc-check-icon"></i> Miễn phí 03 trang phục phòng ngơi cao cấp giặt ngày</li>
+                    <li><i class="fa-solid fa-square-check oc-check-icon"></i> Dịch vụ phòng cao cấp và đưa đón xe riêng tại sân bay</li>
                 </ul>
                 <div class="oc-footer">
-                    <div>
-                        <div class="oc-price-label">Giá chỉ từ</div>
-                        <div class="oc-price">3.800.000đ<span>/đêm</span></div>
+                    <div class="oc-price-box">
+                        <span class="oc-old-price">4.600.000đ</span>
+                        <div class="oc-current-price">3.800.000đ <span>/ đêm</span></div>
                     </div>
-                    <button class="btn-card outline" onclick="window.location.href='/rooms'">Xem chi tiết</button>
+                    <div class="oc-btns-group">
+                        <button class="btn-card-outline" onclick="openOfferModal('business', 0, false)">Chi Tiết</button>
+                        <button class="btn-card-gold" onclick="openOfferModal('business', 0, true)">Đặt Ngay</button>
+                    </div>
                 </div>
             </div>
-        </div>
+        </article>
+
     </div>
 
-    <!-- BEST PRICE BANNER -->
-    <div class="best-price-banner">
-        <div class="bp-left">
-            <div class="bp-icon"><i class="fa-solid fa-award"></i></div>
+    <!-- BEST RATE GUARANTEE BANNER -->
+    <div class="price-guarantee-banner">
+        <div class="pgb-left">
+            <div class="pgb-icon-badge">
+                <i class="fa-solid fa-award"></i>
+            </div>
             <div>
-                <div class="bp-text">Cam Kết Giá Độc Quyền Trực Tiếp</div>
-                <div class="bp-sub">Đảm bảo luôn nhận được giá phòng thấp nhất và chiết khấu 10% cho dịch vụ ăn uống, spa khi đặt phòng trực tiếp tại website của chúng tôi.</div>
+                <div class="pgb-title-row">
+                    <span class="pgb-title">Cam Kết Giá Độc Quyền Trực Tiếp</span>
+                    <span class="pgb-tag">BEST RATE GUARANTEE</span>
+                </div>
+                <p class="pgb-desc">Nếu quý khách tìm thấy giá công khai thấp hơn ở bất kỳ đâu, HTD sẵn sàng áp dụng mức giá đó cùng ưu đãi giảm thêm 10%.</p>
             </div>
         </div>
-        <a href="/rooms" class="bp-link">Xem Chính Sách So Khớp Giá <i class="fa-solid fa-arrow-right"></i></a>
+        <a href="javascript:void(0)" onclick="openPriceGuaranteeModal()" class="pgb-link">
+            Xem Chính Sách So Khớp Giá <i class="fa-solid fa-arrow-right"></i>
+        </a>
     </div>
 
-    <!-- VOUCHER CTA -->
-    <div class="voucher-section">
-        <div class="v-content">
-            <div class="v-badge"><i class="fa-solid fa-envelope-open-text"></i> HTD PRIVÉ LOYALTY CLUB</div>
-            <h2 class="v-title">Nhận Ngay Voucher 1.000.000 VNĐ</h2>
-            <p class="v-desc">Đăng ký tham gia câu lạc bộ thượng lưu HTD Privé. Nhận ngay voucher giảm trực tiếp 1.000.000 VNĐ cho kỳ nghỉ đầu tiên, cùng quyền lợi tích điểm nâng hạng phòng, phục vụ bữa sáng tại phòng và đón tiễn miễn phí.</p>
-            <div class="v-features">
-                <span><i class="fa-solid fa-check-circle"></i> Nâng hạng phòng miễn phí</span>
-                <span><i class="fa-solid fa-check-circle"></i> Tích lũy điểm vô thời hạn</span>
+    <!-- VOUCHER PRIVÉ CARD (TWO COLUMNS) -->
+    <div class="voucher-promo-box" id="voucher-section">
+        <!-- Dark Left Column -->
+        <div class="vpb-dark-col">
+            <div class="vpb-badge-label">
+                <i class="fa-solid fa-crown"></i> HTD PRIVÉ LOYALTY CLUB
+            </div>
+            <h2 class="vpb-main-heading">
+                Nhận Ngay Voucher <span class="vpb-gold-highlight">1.000.000 VNĐ</span>
+            </h2>
+            <p class="vpb-body-text">
+                Đăng ký tham gia câu lạc bộ thượng khách HTD Privé. Nhận ngay voucher giảm trực tiếp 1.000.000 VNĐ cho kỳ nghỉ đầu tiên, cùng quyền lợi tích điểm nâng hạng phòng, phục vụ bữa sáng tại phòng và đón tiễn miễn phí.
+            </p>
+            <div class="vpb-perks-row">
+                <div class="vpb-perk">
+                    <i class="fa-solid fa-circle-check"></i>
+                    <span>Nâng hạng phòng miễn phí</span>
+                </div>
+                <div class="vpb-perk">
+                    <i class="fa-solid fa-infinity"></i>
+                    <span>Tích lũy điểm vô thời hạn</span>
+                </div>
             </div>
         </div>
-        <div class="v-form">
-            <h3>Đăng ký nhận mã voucher</h3>
-            <p style="font-size:12px;color:var(--text-muted);margin-bottom:20px;">Mã sẽ được gửi trực tiếp đến hộp thư của quý khách.</p>
-            <div class="vf-group">
-                <label>Họ và tên của quý khách</label>
-                <input type="text" placeholder="Nguyễn Văn A">
-            </div>
-            <div class="vf-group">
-                <label>Địa chỉ email nhận voucher</label>
-                <input type="email" placeholder="name@example.com">
-            </div>
-            <button class="btn-voucher"><i class="fa-solid fa-gift"></i> Nhận Voucher 1.000.000 VNĐ</button>
-            <p style="font-size:11px;color:var(--text-muted);text-align:center;margin-top:12px;">Bằng việc đăng ký, quý khách đồng ý với Điều khoản của HTD Privé.</p>
+
+        <!-- Right White Form Column -->
+        <div class="vpb-form-col">
+            <h3 class="vpb-form-heading">Đăng ký nhận mã voucher</h3>
+            <p class="vpb-form-sub">Mã số được gửi ngay đến hộp thư điện tử của quý khách.</p>
+            <form id="voucherClaimForm" onsubmit="handleVoucherSubmit(event)">
+                <div class="vpb-form-group">
+                    <label class="vpb-label" for="vcName">Họ và tên của quý khách</label>
+                    <input type="text" id="vcName" class="vpb-input" placeholder="Nguyễn Văn A" required>
+                </div>
+                <div class="vpb-form-group">
+                    <label class="vpb-label" for="vcEmail">Địa chỉ email nhận voucher</label>
+                    <input type="email" id="vcEmail" class="vpb-input" placeholder="name@example.com" required>
+                </div>
+                <div class="vpb-form-group">
+                    <label class="vpb-label" for="vcPhone">Số điện thoại liên lạc</label>
+                    <input type="tel" id="vcPhone" class="vpb-input" placeholder="09xx xxx xxx" required>
+                </div>
+                <button type="submit" class="btn-submit-voucher">
+                    <i class="fa-regular fa-envelope"></i> Nhận Voucher 1.000.000 VNĐ
+                </button>
+            </form>
+            <p class="vpb-fineprint">Bằng việc đăng ký, quý khách đồng ý với điều khoản cam kết thẻ đối tác của HTD Privé.</p>
         </div>
     </div>
 
-    <!-- FAQ -->
-    <div class="faq-section">
-        <div class="faq-badge">TƯ VẤN & HỖ TRỢ</div>
-        <h2 class="faq-title">Câu Hỏi Thường Gặp Về Ưu Đãi</h2>
-        <p class="faq-sub">Một vài câu hỏi nổi bật về chính sách thanh toán, hoàn hủy và cách thức áp dụng khuyến mãi tại HTD Hotel.</p>
-        
-        <div class="faq-list">
-            <div class="faq-item">
-                <div class="faq-q">1. Làm thế nào để áp dụng mã giảm giá voucher 1.000.000 VNĐ của HTD Privé?</div>
-                <div class="faq-icon"><i class="fa-solid fa-chevron-down"></i></div>
+    <!-- FAQ ACCORDION -->
+    <div class="faq-section-wrap">
+        <div class="faq-sub-badge">Tư Vấn &amp; Hỗ Trợ</div>
+        <h2 class="faq-main-heading">Câu Hỏi Thường Gặp Về Ưu Đãi</h2>
+        <p class="faq-caption">Một vài câu hỏi nổi bật về chính sách thanh toán hoàn hủy và cách thức áp dụng khuyến mại tại HTD Hotel.</p>
+
+        <div class="faq-accordion-list">
+            <!-- FAQ 1 -->
+            <div class="faq-card-item" onclick="toggleFaqAccordion(this)">
+                <button class="faq-header-btn">
+                    <span class="faq-question-text">1. Làm thế nào để áp dụng mã giảm giá voucher 1.000.000 VNĐ của HTD Privé?</span>
+                    <i class="fa-solid fa-chevron-down faq-chevron-icon"></i>
+                </button>
+                <div class="faq-answer-pane">
+                    Quý khách chỉ cần nhập mã <strong>PRIVE1000</strong> vào ô <em>Mã ưu đãi / Khuyến mại</em> khi tìm phòng hoặc tại bước xác nhận thanh toán trực tuyến. Hệ thống sẽ tự động khấu trừ 1.000.000 VNĐ vào tổng chi phí phòng cho mọi kỳ lưu trú từ 2 đêm trở lên.
+                </div>
             </div>
-            <div class="faq-item">
-                <div class="faq-q">2. Chính sách hủy phòng đối với các gói khuyến mãi đặc biệt như thế nào?</div>
-                <div class="faq-icon"><i class="fa-solid fa-chevron-down"></i></div>
+
+            <!-- FAQ 2 -->
+            <div class="faq-card-item" onclick="toggleFaqAccordion(this)">
+                <button class="faq-header-btn">
+                    <span class="faq-question-text">2. Chính sách hoàn hủy và dời lịch phòng đối với các gói khuyến mại?</span>
+                    <i class="fa-solid fa-chevron-down faq-chevron-icon"></i>
+                </button>
+                <div class="faq-answer-pane">
+                    Hầu hết các gói khuyến mại của HTD Hotel đều áp dụng chính sách <strong>Miễn phí hủy phòng trước 24 giờ</strong> so với ngày nhận phòng. Riêng với gói Đặt Sớm (Early Bird), quý khách được miễn phí thay đổi ngày lưu trú 01 lần linh hoạt mà không tính phí phụ thu.
+                </div>
             </div>
-            <div class="faq-item">
-                <div class="faq-q">3. Các chương trình khuyến mãi có được cộng dồn với ưu đãi thẻ ngân hàng đối tác không?</div>
-                <div class="faq-icon"><i class="fa-solid fa-chevron-down"></i></div>
+
+            <!-- FAQ 3 -->
+            <div class="faq-card-item" onclick="toggleFaqAccordion(this)">
+                <button class="faq-header-btn">
+                    <span class="faq-question-text">3. Dịch vụ đưa đón sân bay bằng xe limousine áp dụng như thế nào?</span>
+                    <i class="fa-solid fa-chevron-down faq-chevron-icon"></i>
+                </button>
+                <div class="faq-answer-pane">
+                    Dịch vụ limousine đưa đón sân bay khứ hồi miễn phí được tích hợp sẵn trong gói <em>Family Escape</em> và <em>Doanh Nhân &amp; Bleisure</em>. Sau khi hoàn tất đặt phòng, đội ngũ Concierge sẽ liên hệ trước 48h để xác nhận giờ hạ cánh và sắp xếp xe riêng sang trọng đón tiếp chu đáo.
+                </div>
             </div>
-            <div class="faq-item">
-                <div class="faq-q">4. Trẻ em đi cùng gia đình được hưởng các quyền lợi gì trong gói Family Escape?</div>
-                <div class="faq-icon"><i class="fa-solid fa-chevron-down"></i></div>
+
+            <!-- FAQ 4 -->
+            <div class="faq-card-item" onclick="toggleFaqAccordion(this)">
+                <button class="faq-header-btn">
+                    <span class="faq-question-text">4. Tôi có thể kết hợp nhiều ưu đãi hoặc voucher cùng một lúc không?</span>
+                    <i class="fa-solid fa-chevron-down faq-chevron-icon"></i>
+                </button>
+                <div class="faq-answer-pane">
+                    Chính sách đặc quyền trực tiếp của HTD Hotel cho phép cộng dồn 01 mã voucher nghỉ dưỡng (như PRIVE1000) cùng ưu đãi hoàn tiền tới 10% từ các thẻ ngân hàng liên kết cao cấp (Techcombank Priority, VPBank Diamond, VIB Premier).
+                </div>
             </div>
         </div>
-        <div class="faq-contact">
-            Bạn có câu hỏi riêng hoặc cần thiết kế gói nghỉ dưỡng doanh nghiệp / sự kiện? <a href="#">Liên hệ đội ngũ Concierge 24/7 <i class="fa-solid fa-arrow-right"></i></a>
+    </div>
+
+    <!-- CONCIERGE CONSULTATION CARD -->
+    <div class="concierge-consult-card">
+        <div class="ccc-left">
+            <div class="ccc-icon-wrap">
+                <i class="fa-solid fa-headset"></i>
+            </div>
+            <div>
+                <h4 class="ccc-title">Cần tư vấn lịch trình nghỉ dưỡng riêng biệt?</h4>
+                <p class="ccc-sub">Đội ngũ Quản gia Concierge sẵn sàng hỗ trợ quý khách lựa chọn gói phòng phù hợp nhất 24/7</p>
+            </div>
+        </div>
+        <div class="ccc-actions">
+            <a href="tel:19008888" class="ccc-hotline-pill">
+                <i class="fa-solid fa-phone" style="color:#0284c7;"></i> 1900 8888
+            </a>
+            <button class="btn-concierge-chat" onclick="openConciergeModal()">
+                Trò Chuyện Trực Tuyến
+            </button>
+        </div>
+    </div>
+
+</main>
+
+<!-- =========================================================
+     LUXURY FOOTER
+     ========================================================= -->
+<footer class="luxury-footer">
+    <div class="container">
+        <div class="footer-grid-layout">
+            <!-- Col 1: Brand & Awards -->
+            <div>
+                <h3 class="fc-brand-name">HTD Hotel &amp; Resort</h3>
+                <p class="fc-brand-desc">
+                    Khu nghỉ dưỡng biển 5 sao tiêu chuẩn quốc tế, hòa quyện giữa nét kiến trúc Đông Dương trang nhã và tiện nghi thượng lưu biệt lập.
+                </p>
+                <div class="fc-badges-wrap">
+                    <span class="fc-pill-badge"><i class="fa-solid fa-award"></i> Luxury Spa Award 2024</span>
+                    <span class="fc-pill-badge"><i class="fa-solid fa-star"></i> Condé Nast 5-Star</span>
+                </div>
+            </div>
+
+            <!-- Col 2: Quick Links -->
+            <div>
+                <h4 class="fc-heading">Liên Kết Nhanh</h4>
+                <ul class="fc-links-list">
+                    <li><a href="/rooms">Biệt Thự &amp; Suite Tầng Thượng</a></li>
+                    <li><a href="/offers">Các Gói Nghỉ Dưỡng Mùa Thu</a></li>
+                    <li><a href="/experience">Đầu Bếp Ẩm Thực Michelin</a></li>
+                    <li><a href="javascript:void(0)" onclick="scrollToVoucher()">Đặc Quyền Thẻ Bạn Privé</a></li>
+                </ul>
+            </div>
+
+            <!-- Col 3: Customer Care -->
+            <div>
+                <h4 class="fc-heading">Chăm Sóc Thượng Khách</h4>
+                <ul class="fc-info-list">
+                    <li>Bãi Dài, Bán Đảo Cam Ranh, Khánh Hòa, Việt Nam</li>
+                    <li>Hotline VIP: <strong>1900 8888</strong></li>
+                    <li>Email: reservation@htdresort.com</li>
+                    <li><a href="javascript:void(0)" onclick="openConciergeModal()">Yêu Cầu Quản Gia Riêng &rarr;</a></li>
+                </ul>
+            </div>
+
+            <!-- Col 4: Newsletter Privé -->
+            <div>
+                <h4 class="fc-heading">Bản Tin HTD Privé</h4>
+                <p class="fc-newsletter-text">
+                    Nhận thư mời đặc quyền tham gia các kỳ nghỉ dưỡng giới hạn và ẩm thực cao cấp.
+                </p>
+                <form class="fc-newsletter-form" onsubmit="handleFooterNewsletter(event)">
+                    <input type="email" class="fc-nl-input" placeholder="Địa chỉ email của bạn..." required>
+                    <button type="submit" class="fc-nl-btn">Gửi</button>
+                </form>
+                <div class="fc-social-icons">
+                    <a href="#" class="fc-social-icon" title="Toàn cầu"><i class="fa-solid fa-globe"></i></a>
+                    <a href="#" class="fc-social-icon" title="Bảo mật"><i class="fa-solid fa-shield-halved"></i></a>
+                    <a href="#" class="fc-social-icon" title="Chứng nhận"><i class="fa-solid fa-certificate"></i></a>
+                    <a href="#" class="fc-social-icon" title="Facebook"><i class="fa-brands fa-facebook-f"></i></a>
+                </div>
+            </div>
+        </div>
+
+        <div class="footer-bottom-bar">
+            <div>&copy; 2026 HTD Hotel &amp; Resort Collection. Bản quyền đã đăng ký.</div>
+            <div class="fbb-links">
+                <a href="#">Điều Khoản &amp; Bảo Mật</a>
+                <a href="#">Trình Tự Đặt Phòng</a>
+                <a href="#">Tiêu Chuẩn HTD Privé Elite</a>
+            </div>
+        </div>
+    </div>
+</footer>
+
+<!-- =========================================================
+     MODAL 1: OFFER DETAIL & BOOKING CONFIG (2 STEPS)
+     ========================================================= -->
+<div class="modal-overlay" id="offerDetailModal" onclick="handleModalOutsideClick(event)">
+    <div class="modal-card-large" id="modalCardInner">
+        <!-- Header -->
+        <div class="om-header-bar">
+            <div style="display:flex; align-items:center;">
+                <span class="om-badge-tag" id="omBadgeTag">GÓI ĐẶC BIỆT</span>
+                <span class="om-header-title" id="omHeaderTitle">Chi Tiết Gói Ưu Đãi</span>
+            </div>
+            <button class="om-close-btn" onclick="closeOfferModal()"><i class="fa-solid fa-xmark"></i></button>
+        </div>
+
+        <!-- STEP 1: Offer Detail & Photos -->
+        <div id="omStep1Wrapper" style="display:flex; flex-direction:column; overflow:hidden; flex:1;">
+            <div class="om-content-grid">
+                <!-- Left: Gallery -->
+                <div class="om-gallery-pane">
+                    <div class="om-main-photo-wrap">
+                        <button class="om-gallery-arrow prev" onclick="prevModalImg()" title="Ảnh trước"><i class="fa-solid fa-chevron-left"></i></button>
+                        <img src="" id="omMainPhoto" class="om-main-photo" alt="Ảnh phòng nghỉ dưỡng">
+                        <button class="om-gallery-arrow next" onclick="nextModalImg()" title="Ảnh tiếp theo"><i class="fa-solid fa-chevron-right"></i></button>
+                        <span class="om-counter-tag" id="omCounterTag">1 / 3</span>
+                    </div>
+                    <div class="om-thumbs-strip" id="omThumbsStrip"></div>
+                    <div class="om-room-quickinfo">
+                        <div class="om-rq-item"><i class="fa-solid fa-bed"></i> <span id="omRoomName">Ocean View Suite</span></div>
+                        <div class="om-rq-item"><i class="fa-solid fa-ruler-combined"></i> <span id="omRoomArea">75m²</span></div>
+                        <div class="om-rq-item"><i class="fa-solid fa-user-group"></i> <span id="omRoomCap">2 người lớn</span></div>
+                        <div class="om-rq-item"><i class="fa-solid fa-wifi"></i> <span>Wi-Fi tốc độ cao</span></div>
+                    </div>
+                </div>
+
+                <!-- Right: Details Scrollable -->
+                <div class="om-details-pane">
+                    <h2 class="om-pkg-title" id="omPkgTitle">Chào Hè Rực Rỡ — Nghỉ Dưỡng Trọn Vẹn</h2>
+                    <div class="om-stars-rating">
+                        ★★★★★ <span>Tiêu chuẩn 5 sao — HTD Hotel Luxury Resort &amp; Spa</span>
+                    </div>
+                    <p class="om-pkg-desc" id="omPkgDesc">Mô tả chi tiết gói ưu đãi.</p>
+
+                    <!-- Highlights Checklist -->
+                    <div class="om-sec-heading"><i class="fa-solid fa-bell-concierge"></i> Dịch vụ &amp; tiện ích đã bao gồm</div>
+                    <div class="om-highlights-grid" id="omHighlightsGrid"></div>
+
+                    <!-- Itinerary -->
+                    <div class="om-sec-heading"><i class="fa-solid fa-map-location-dot"></i> Lịch trình trải nghiệm gợi ý</div>
+                    <div class="om-timeline-list" id="omTimelineList"></div>
+                </div>
+            </div>
+
+            <!-- Sticky Footer for Step 1 -->
+            <div class="om-footer-pane">
+                <div class="om-price-showcase">
+                    <span class="om-price-lbl">Giá ưu đãi từ</span>
+                    <div class="om-price-val" id="omPriceVal">2.450.000đ <span>/ đêm</span></div>
+                </div>
+                <div class="om-footer-actions">
+                    <button class="btn-card-outline" onclick="viewRoomsInListing()"><i class="fa-solid fa-magnifying-glass"></i> Xem Phòng Phù Hợp</button>
+                    <button class="btn-book-gold" onclick="goToStep2Booking()"><i class="fa-regular fa-calendar-check"></i> Đặt Phòng Ngay</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- STEP 2: Booking Form -->
+        <div id="omStep2Wrapper" class="om-book-step-pane">
+            <div class="bsp-top-summary">
+                <div>
+                    <div class="bsp-room-name" id="bspRoomName">Superior Ocean View</div>
+                    <div class="bsp-room-meta" id="bspRoomMeta">32m² • Hướng biển • Wi-Fi miễn phí</div>
+                </div>
+                <div class="bsp-price-box">
+                    <span style="font-size:11px; color:#64748b; font-weight:700; text-transform:uppercase;">Giá áp dụng</span>
+                    <div style="font-size:22px; font-weight:800; color:#b45309;" id="bspPriceVal">2.450.000đ</div>
+                </div>
+            </div>
+
+            <h4 style="font-size:14px; font-weight:800; text-transform:uppercase; color:#0f172a; margin-bottom:14px;">
+                <i class="fa-regular fa-calendar" style="color:#0284c7;"></i> Chọn Ngày Lưu Trú
+            </h4>
+            <div class="bsp-fields-grid">
+                <div class="bsp-field-unit">
+                    <label class="bsp-label">Ngày nhận phòng *</label>
+                    <input type="date" id="bookCheckIn" class="bsp-input" onchange="calcStayNights()">
+                </div>
+                <div class="bsp-field-unit">
+                    <label class="bsp-label">Ngày trả phòng *</label>
+                    <input type="date" id="bookCheckOut" class="bsp-input" onchange="calcStayNights()">
+                </div>
+            </div>
+
+            <div id="stayNightsBadge" style="display:none; background:#eff6ff; border:1px solid #bfdbfe; color:#1d4ed8; padding:8px 14px; border-radius:8px; font-size:13px; font-weight:700; margin-bottom:20px;">
+                <i class="fa-solid fa-moon"></i> <span id="stayNightsText">2 đêm lưu trú</span>
+            </div>
+
+            <h4 style="font-size:14px; font-weight:800; text-transform:uppercase; color:#0f172a; margin-bottom:14px;">
+                <i class="fa-solid fa-users" style="color:#0284c7;"></i> Số Lượng Khách &amp; Phòng
+            </h4>
+            <div class="bsp-guests-row">
+                <div class="bsp-field-unit">
+                    <label class="bsp-label">Người lớn</label>
+                    <input type="number" id="bookAdults" class="bsp-input" min="1" max="10" value="2">
+                </div>
+                <div class="bsp-field-unit">
+                    <label class="bsp-label">Trẻ em</label>
+                    <input type="number" id="bookChildren" class="bsp-input" min="0" max="8" value="0">
+                </div>
+                <div class="bsp-field-unit">
+                    <label class="bsp-label">Số phòng</label>
+                    <input type="number" id="bookRooms" class="bsp-input" min="1" max="5" value="1">
+                </div>
+            </div>
+
+            <!-- Error message if date invalid -->
+            <div id="bookingDateError" style="display:none; background:#fee2e2; border:1px solid #fca5a5; color:#b91c1c; padding:10px 14px; border-radius:8px; font-size:13px; font-weight:600; margin-bottom:16px;">
+                <i class="fa-solid fa-triangle-exclamation"></i> <span id="bookingDateErrorMsg"></span>
+            </div>
+
+            <!-- Buttons -->
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-top:auto; padding-top:16px;">
+                <button class="btn-card-outline" onclick="backToStep1()"><i class="fa-solid fa-arrow-left"></i> Quay lại chi tiết</button>
+                <button class="btn-book-gold" onclick="executeBookingSearch()"><i class="fa-solid fa-calendar-check"></i> Đặt Phòng Ngay</button>
+            </div>
         </div>
     </div>
 </div>
 
-<div th:replace="~{fragments/footer :: footer}"></div>
+<!-- =========================================================
+     MODAL 2: VOUCHER CELEBRATION MODAL
+     ========================================================= -->
+<div class="modal-overlay" id="voucherModal" onclick="if(event.target===this) closeVoucherModal()">
+    <div class="modal-card-small">
+        <button class="om-close-btn" onclick="closeVoucherModal()" style="position:absolute; top:18px; right:18px;"><i class="fa-solid fa-xmark"></i></button>
+        <div class="vm-party-icon">🎉</div>
+        <span class="badge-pill-tag b-gold" style="margin-bottom:8px;">HTD PRIVÉ ELITE</span>
+        <h3 style="font-size:22px; font-weight:800; color:var(--text-heading); margin-bottom:6px;">Chúc Mừng Quý Khách!</h3>
+        <p style="font-size:13.5px; color:#64748b; line-height:1.5;">Chào mừng <strong id="vmGuestName" style="color:#0f172a;">Quý khách</strong>. Mã voucher 1.000.000 VNĐ đã sẵn sàng áp dụng cho kỳ nghỉ đầu tiên:</p>
+        
+        <div class="vm-code-container">
+            <span class="vm-code-text" id="voucherCodeDisplay">PRIVE1000</span>
+            <button class="btn-copy-code" id="btnCopyVoucher" onclick="copyVoucherToClipboard()"><i class="fa-regular fa-copy"></i> Sao chép</button>
+        </div>
+        
+        <p style="font-size:12px; color:#94a3b8; margin-bottom:20px;">Đã gửi email xác nhận tới <span id="vmGuestEmail" style="color:#0284c7; font-weight:600;"></span></p>
+        <div style="display:flex; gap:10px;">
+            <button class="btn-book-gold" style="flex:1; justify-content:center;" onclick="applyVoucherAndBook()"><i class="fa-solid fa-calendar-check"></i> Đặt Phòng &amp; Áp Dụng</button>
+            <button class="btn-card-outline" onclick="closeVoucherModal()">Để Sau</button>
+        </div>
+    </div>
+</div>
+
+<!-- =========================================================
+     MODAL 3: BEST RATE GUARANTEE POLICY MODAL
+     ========================================================= -->
+<div class="modal-overlay" id="pricePolicyModal" onclick="if(event.target===this) closePricePolicyModal()">
+    <div class="modal-card-small" style="max-width:560px; text-align:left;">
+        <button class="om-close-btn" onclick="closePricePolicyModal()" style="position:absolute; top:18px; right:18px;"><i class="fa-solid fa-xmark"></i></button>
+        <div style="display:flex; align-items:center; gap:12px; margin-bottom:16px;">
+            <div style="width:40px; height:40px; border-radius:10px; background:#fef3c7; color:#d97706; display:flex; align-items:center; justify-content:center; font-size:20px;">
+                <i class="fa-solid fa-shield-halved"></i>
+            </div>
+            <div>
+                <h3 style="font-size:18px; font-weight:800; color:var(--text-heading);">Chính Sách So Khớp Giá Tốt Nhất</h3>
+                <span style="font-size:12px; color:#b45309; font-weight:700;">BEST RATE GUARANTEE POLICY</span>
+            </div>
+        </div>
+        <p style="font-size:13.5px; color:#475569; line-height:1.6; margin-bottom:14px;">
+            HTD Hotel cam kết mang đến giá phòng ưu đãi nhất trên kênh website chính thức. Trong vòng 24 giờ sau khi đặt phòng, nếu quý khách tìm thấy mức giá công khai thấp hơn trên bất kỳ nền tảng nào:
+        </p>
+        <ul style="font-size:13px; color:#334155; line-height:1.6; margin-left:18px; margin-bottom:18px;">
+            <li>Chúng tôi áp dụng ngay mức giá thấp hơn đó cho toàn bộ kỳ nghỉ.</li>
+            <li><strong>Tặng thêm chiết khấu 10%</strong> trên giá đã so khớp.</li>
+            <li>Miễn phí nâng hạng phòng lên Ocean Suite (tùy tình trạng phòng sẵn có).</li>
+        </ul>
+        <div style="background:#f8fafc; border:1px solid #e2e8f0; border-radius:12px; padding:12px 16px; font-size:12px; color:#64748b; margin-bottom:20px;">
+            <i class="fa-solid fa-circle-info" style="color:#0284c7;"></i> Mức giá so khớp phải cùng loại phòng, ngày lưu trú, số lượng khách và điều kiện thanh toán.
+        </div>
+        <button class="btn-book-gold" style="width:100%; justify-content:center;" onclick="closePricePolicyModal(); window.location.href='/rooms';">
+            Tìm Phòng Đặt Trực Tiếp Ngay
+        </button>
+    </div>
+</div>
+
+<!-- =========================================================
+     MODAL 4: CONCIERGE SUPPORT MODAL
+     ========================================================= -->
+<div class="modal-overlay" id="conciergeModal" onclick="if(event.target===this) closeConciergeModal()">
+    <div class="modal-card-small" style="max-width:500px; text-align:left;">
+        <button class="om-close-btn" onclick="closeConciergeModal()" style="position:absolute; top:18px; right:18px;"><i class="fa-solid fa-xmark"></i></button>
+        <div style="display:flex; align-items:center; gap:12px; margin-bottom:20px;">
+            <div style="width:44px; height:44px; border-radius:12px; background:#070e1c; color:var(--gold-accent); display:flex; align-items:center; justify-content:center; font-size:20px;">
+                <i class="fa-solid fa-headset"></i>
+            </div>
+            <div>
+                <h3 style="font-size:18px; font-weight:800; color:var(--text-heading);">Đội Ngũ Quản Gia Concierge 24/7</h3>
+                <span style="font-size:12px; color:#64748b;">Hỗ trợ tư vấn gói phòng &amp; dịch vụ VIP</span>
+            </div>
+        </div>
+        <div style="display:flex; flex-direction:column; gap:12px; margin-bottom:24px;">
+            <div style="background:#f8fafc; border:1px solid #e2e8f0; border-radius:12px; padding:12px 16px; display:flex; align-items:center; gap:14px;">
+                <i class="fa-solid fa-phone" style="font-size:18px; color:#0284c7;"></i>
+                <div>
+                    <div style="font-size:11px; font-weight:700; color:#64748b; text-transform:uppercase;">Hotline Hỗ Trợ 24/7</div>
+                    <div style="font-size:16px; font-weight:800; color:var(--text-heading);">1900 8888 / 024 3999 8888</div>
+                </div>
+            </div>
+            <div style="background:#f8fafc; border:1px solid #e2e8f0; border-radius:12px; padding:12px 16px; display:flex; align-items:center; gap:14px;">
+                <i class="fa-solid fa-envelope" style="font-size:18px; color:#10b981;"></i>
+                <div>
+                    <div style="font-size:11px; font-weight:700; color:#64748b; text-transform:uppercase;">Email Chăm Sóc Khách Hàng</div>
+                    <div style="font-size:14px; font-weight:700; color:var(--text-heading);">reservation@htdresort.com</div>
+                </div>
+            </div>
+            <div style="background:#f8fafc; border:1px solid #e2e8f0; border-radius:12px; padding:12px 16px; display:flex; align-items:center; gap:14px;">
+                <i class="fa-solid fa-location-dot" style="font-size:18px; color:#f59e0b;"></i>
+                <div>
+                    <div style="font-size:11px; font-weight:700; color:#64748b; text-transform:uppercase;">Địa Chỉ Khu Nghỉ Dưỡng</div>
+                    <div style="font-size:13px; font-weight:600; color:var(--text-heading);">Bãi Dài, Bán Đảo Cam Ranh, Khánh Hòa</div>
+                </div>
+            </div>
+        </div>
+        <div style="display:flex; gap:10px;">
+            <a href="tel:19008888" class="btn-book-gold" style="flex:1; justify-content:center;"><i class="fa-solid fa-phone"></i> Gọi Hotline Ngay</a>
+            <button class="btn-card-outline" onclick="closeConciergeModal()">Đóng</button>
+        </div>
+    </div>
+</div>
+
+<!-- =========================================================
+     TOAST NOTIFICATIONS HUB
+     ========================================================= -->
+<div class="toast-notifications-hub" id="toastHub"></div>
+
+<!-- Core Script -->
+<script th:src="@{/js/offers-modal.js}"></script>
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        var offersLink = document.getElementById('nav-offers');
+        var homeLink = document.getElementById('nav-home');
+        if (offersLink) {
+            document.querySelectorAll('.nav-link-item').forEach(function(el) { el.classList.remove('active'); });
+            offersLink.classList.add('active');
+        }
+    });
+</script>
 
 </body>
 </html>

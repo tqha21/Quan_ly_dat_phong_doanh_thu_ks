@@ -241,8 +241,8 @@
                                 <div class="input-box">
                                     <div class="input-label">EMAIL NHẬN XÁC NHẬN (E-TICKET) <span class="req">*</span></div>
                                     <div class="input-field-wrapper">
-                                        <!-- Replaced SpEL to prevent crash if 'email' is not in Principal -->
-                                        <input type="email" name="guestEmail" value="admin@htdhotel.vn" readonly>
+                                        <!-- Use #authentication.name to get the logged in user's username/email -->
+                                        <input type="email" name="guestEmail" th:value="${#authentication.name}" readonly>
                                     </div>
                                 </div>
                                 <div class="text-muted mt-2" style="font-size: 11px;">Mã xác nhận tức thì và hóa đơn điện tử sẽ được gửi qua hòm thư này.</div>
@@ -353,7 +353,7 @@
 
                                 <!-- Card -->
                                 <label class="payment-method">
-                                    <input type="radio" name="paymentMethod" value="CARD" class="payment-radio" disabled>
+                                    <input type="radio" name="paymentMethod" value="STRIPE" class="payment-radio">
                                     <div class="pm-content">
                                         <div class="pm-name">Thẻ Quốc tế Visa, Master, JCB</div>
                                         <div class="pm-desc">Cổng thanh toán Stripe Checkout bảo mật quốc tế</div>
@@ -366,7 +366,7 @@
 
                                 <!-- Wallet -->
                                 <label class="payment-method">
-                                    <input type="radio" name="paymentMethod" value="WALLET" class="payment-radio" disabled>
+                                    <input type="radio" name="paymentMethod" value="MOMO" class="payment-radio">
                                     <div class="pm-content">
                                         <div class="pm-name">Ví MoMo / ZaloPay / Apple Pay <span class="pm-badge-free"><i class="bi bi-lightning-charge-fill"></i> Miễn phí</span></div>
                                         <div class="pm-desc">Liên kết siêu ứng dụng thanh toán 1 chạm</div>
@@ -384,45 +384,6 @@
                                         <span style="font-size:11px; color:#94a3b8; font-weight:500;">Tiền mặt / Thẻ</span>
                                     </div>
                                 </label>
-                            </div>
-
-                            <!-- VietQR details box -->
-                            <div class="vietqr-box">
-                                <div class="qr-left">
-                                    <div class="qr-frame">
-                                        <div class="qr-inner">
-                                            <div style="color:#0284c7; font-weight:800; font-size:24px; line-height:1;">HTD</div>
-                                            <div style="font-size:9px; font-weight:700; margin-top:2px;">VIETQR PRO</div>
-                                        </div>
-                                    </div>
-                                    <div style="font-size:11px; font-weight:600; color:#475569;">Quét qua 40+ app ngân hàng</div>
-                                </div>
-                                
-                                <div class="flex-grow-1" style="padding-top: 10px;">
-                                    <table class="table table-borderless table-sm mb-0" style="font-size:13px;">
-                                        <tr>
-                                            <td class="text-muted pb-3" style="width:160px;">Ngân hàng thụ hưởng:</td>
-                                            <td class="text-end fw-bold pb-3">Vietcombank (Sở giao dịch)</td>
-                                        </tr>
-                                        <tr>
-                                            <td class="text-muted pb-3">Số tài khoản:</td>
-                                            <td class="text-end pb-3">
-                                                <span class="fw-bold text-primary" style="font-size:16px; letter-spacing:1px;">9988 6688 9999</span> 
-                                                <a href="#" class="ms-2 text-decoration-none" style="font-size:11px; color:#3b82f6;">Sao chép</a>
-                                            </td>
-                                        </tr>
-                                        <tr>
-                                            <td class="text-muted pb-3">Tên chủ tài khoản:</td>
-                                            <td class="text-end fw-bold pb-3">CONG TY CO PHAN HTD HOTEL</td>
-                                        </tr>
-                                        <tr>
-                                            <td class="text-muted pb-3">Nội dung chuyển khoản:</td>
-                                            <td class="text-end pb-3">
-                                                <span class="fw-bold" style="background:#fef08a; padding:4px 8px; border-radius:4px; color:#a16207; letter-spacing:0.5px;">HTD BK R07 1809</span>
-                                            </td>
-                                        </tr>
-                                    </table>
-                                </div>
                             </div>
                         </div>
                     </div>
@@ -497,12 +458,12 @@
                             <div style="width: 1px; background: #e2e8f0;"></div>
                             <div>
                                 <div class="text-muted" style="font-size:11px; margin-bottom:2px;">Số lượng:</div>
-                                <div class="fw-bold text-dark">1 Phòng ngủ</div>
+                                <div class="fw-bold text-dark"><span th:text="${bookingRequest.roomsCount}">1</span> Phòng ngủ</div>
                             </div>
                             <div style="width: 1px; background: #e2e8f0;"></div>
                             <div>
                                 <div class="text-muted" style="font-size:11px; margin-bottom:2px;">Khách:</div>
-                                <div class="fw-bold text-dark">2 Người lớn, 0 Trẻ em</div>
+                                <div class="fw-bold text-dark"><span th:text="${bookingRequest.adults}">2</span> Người lớn, <span th:text="${bookingRequest.children}">0</span> Trẻ em</div>
                             </div>
                         </div>
 
@@ -569,7 +530,13 @@
                             <button type="button" class="btn-zalo">Chat Zalo</button>
                         </div>
 
+                        <!-- Hidden inputs to persist selected guests/rooms when form is submitted -->
+                        <input type="hidden" th:field="*{roomsCount}">
+                        <input type="hidden" th:field="*{adults}">
+                        <input type="hidden" th:field="*{children}">
+                        
                         <input type="hidden" id="base-room-price" th:value="${room.price}">
+                        <input type="hidden" id="rooms-count-js" th:value="${bookingRequest.roomsCount}">
                         <!-- Removed user-tier referencing principal since it causes SpEL errors if not implemented -->
                     </div>
                 </div>
@@ -644,7 +611,10 @@
         }
 
         if (nightsDisplay) nightsDisplay.textContent = nights + ' đêm';
-        const roomTotal = basePrice * nights;
+        
+        const roomsCountJsInput = document.getElementById('rooms-count-js');
+        const roomsCount = roomsCountJsInput ? (parseInt(roomsCountJsInput.value) || 1) : 1;
+        const roomTotal = basePrice * nights * roomsCount;
         if (originalPriceDisplay) originalPriceDisplay.textContent = new Intl.NumberFormat('vi-VN').format(roomTotal) + ' ₫';
 
         function updateTotal() {

@@ -18,7 +18,7 @@ public class AuthController {
 
     private final AuthService authService;
 
-    @GetMapping("/login")
+    @GetMapping({"/login", "/auth/login"})
     public String showLoginPage() {
         return "auth/login";
     }

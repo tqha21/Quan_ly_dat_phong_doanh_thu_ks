@@ -24,6 +24,10 @@ public class BookingRequest {
     @DateTimeFormat(pattern = "yyyy-MM-dd")
     private LocalDate checkOutDate;
 
+    private Integer roomsCount;
+    private Integer adults;
+    private Integer children;
+
     private String note;
     
     private java.util.List<String> serviceIds;

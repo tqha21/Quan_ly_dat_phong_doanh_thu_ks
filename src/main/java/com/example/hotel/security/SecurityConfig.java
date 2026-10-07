@@ -47,7 +47,7 @@ public class SecurityConfig {
             .csrf(csrf -> csrf.disable()) // Disable CSRF to allow STOMP/WebSocket without CSRF token
             .authorizeHttpRequests(authorize -> authorize
                 // Các trang công khai
-                .requestMatchers("/", "/home", "/rooms", "/rooms/**", "/register", "/login", "/css/**", "/js/**", "/images/**", "/debug/**", "/api/v1/payment/**", "/ws-hotel/**").permitAll()
+                .requestMatchers("/", "/home", "/rooms", "/rooms/**", "/register", "/login", "/auth/**", "/forgot-password", "/offers", "/experience", "/about", "/css/**", "/js/**", "/images/**", "/debug/**", "/api/v1/payment/**", "/ws-hotel/**").permitAll()
                 // Phân quyền theo Role (Ưu tiên khai báo các đường dẫn cụ thể trước)
                 .requestMatchers("/customer/**").hasAnyRole("CUSTOMER", "ADMIN")
                 .requestMatchers("/admin/users", "/admin/users/**", "/admin/settings", "/admin/settings/**").hasRole("ADMIN")
@@ -63,14 +63,16 @@ public class SecurityConfig {
                             .anyMatch(a -> a.getAuthority().equals("ROLE_ADMIN"));
                     boolean isStaff = authentication.getAuthorities().stream()
                             .anyMatch(a -> a.getAuthority().equals("ROLE_STAFF"));
-                    
-                    System.out.println("DEBUG REDIRECT: User authorities = " + authentication.getAuthorities());
-                    System.out.println("DEBUG REDIRECT: isAdmin = " + isAdmin + ", isStaff = " + isStaff);
-                    
+
                     if (isAdmin || isStaff) {
                         response.sendRedirect("/admin/dashboard");
                     } else {
-                        response.sendRedirect("/");
+                        // Redirect về trang đã lưu trước khi login (ví dụ /rooms), nếu không có thì về /
+                        org.springframework.security.web.savedrequest.SavedRequest savedRequest =
+                            new org.springframework.security.web.savedrequest.HttpSessionRequestCache()
+                                .getRequest(request, response);
+                        String targetUrl = (savedRequest != null) ? savedRequest.getRedirectUrl() : "/";
+                        response.sendRedirect(targetUrl);
                     }
                 })
                 .failureUrl("/login?error=true")
