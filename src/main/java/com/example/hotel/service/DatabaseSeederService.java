@@ -32,14 +32,12 @@ public class DatabaseSeederService {
     private final PaymentRepository paymentRepository;
     private final ReviewRepository reviewRepository;
     private final PromotionRepository promotionRepository;
-    private final SeasonalPriceRepository seasonalPriceRepository;
     private final ExpenseCategoryRepository expenseCategoryRepository;
     private final ExpenseRepository expenseRepository;
     private final InvestmentShareRepository investmentShareRepository;
     private final ProfitDistributionRepository profitDistributionRepository;
     private final ProfitDistributionDetailRepository profitDistributionDetailRepository;
     private final ChatMessageRepository chatMessageRepository;
-    private final NotificationRepository notificationRepository;
 
     private final Faker faker = new Faker(new Locale("vi"));
     private static final int BATCH_SIZE = 1000;
@@ -56,10 +54,9 @@ public class DatabaseSeederService {
             seedPayments();
             seedReviews();
             seedPromotions();
-            seedSeasonalPrices();
             seedExpenses();
             seedInvestmentsAndProfits();
-            seedChatAndNotifications();
+            seedChat();
             log.info("Database seeding completed successfully!");
         } catch (Exception e) {
             log.error("Error during database seeding: ", e);
@@ -275,22 +272,6 @@ public class DatabaseSeederService {
         promotionRepository.saveAll(promos);
     }
 
-    private void seedSeasonalPrices() {
-        if (seasonalPriceRepository.count() > 0) return;
-        log.info("Seeding Seasonal Prices...");
-        List<RoomType> types = roomTypeRepository.findAll();
-        List<SeasonalPrice> prices = new ArrayList<>();
-        for (int i = 0; i < BATCH_SIZE; i++) {
-            SeasonalPrice sp = new SeasonalPrice();
-            sp.setRoomType(types.get(faker.number().numberBetween(0, types.size())));
-            sp.setPrice(1500000.0);
-            sp.setStartDate(LocalDate.now());
-            sp.setEndDate(LocalDate.now().plusDays(10));
-            sp.setCreatedAt(LocalDateTime.now());
-            prices.add(sp);
-        }
-        seasonalPriceRepository.saveAll(prices);
-    }
 
     private void seedExpenses() {
         if (expenseCategoryRepository.count() > 0) return;
@@ -359,9 +340,9 @@ public class DatabaseSeederService {
         profitDistributionDetailRepository.saveAll(pdds);
     }
 
-    private void seedChatAndNotifications() {
+    private void seedChat() {
         if (chatMessageRepository.count() > 0) return;
-        log.info("Seeding Chats and Notifications...");
+        log.info("Seeding Chats...");
         List<User> users = userRepository.findAll();
         List<ChatMessage> chats = new ArrayList<>();
         for (int i = 0; i < BATCH_SIZE; i++) {
@@ -373,17 +354,5 @@ public class DatabaseSeederService {
             chats.add(cm);
         }
         chatMessageRepository.saveAll(chats);
-
-        List<Notification> notifs = new ArrayList<>();
-        for (int i = 0; i < BATCH_SIZE; i++) {
-            Notification n = new Notification();
-            n.setId(generateId());
-            n.setUser(users.get(faker.number().numberBetween(0, users.size())));
-            n.setTitle("Thông báo " + i);
-            n.setContent(faker.lorem().sentence());
-            n.setCreatedAt(LocalDateTime.now());
-            notifs.add(n);
-        }
-        notificationRepository.saveAll(notifs);
     }
 }
