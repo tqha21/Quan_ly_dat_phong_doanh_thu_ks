@@ -33,7 +33,7 @@ Dưới đây là bảng phân công công việc chi tiết cho các thành vi�
 |:---:|:---|:---|:---|
 | **1** | **Tạ Quang Hà** (Leader) | System Architect & Backend Core | - Thiết kế kiến trúc tổng thể, sơ đồ cơ sở dữ liệu (ERD).<br>- Cấu hình project, Spring Security (phân quyền Auth).<br>- Review code, merge code và quản lý Git/GitHub.<br>- Hỗ trợ giải quyết bug khó cho các thành viên. |
 | **2** | **Dương Thanh Tâm** | Backend Developer (Booking & Room) | - Viết API/Logic Quản lý Phòng (Room/RoomType).<br>- Xử lý thuật toán tìm kiếm phòng trống theo ngày.<br>- Logic Đặt phòng (Booking), xử lý trùng lặp đặt phòng. |
-| **3** | **Nguyễn Hữu Tú** | Frontend Developer (Customer) | - Code giao diện người dùng (Trang chủ, Tìm kiếm).<br>- Trang Chi tiết phòng, Lịch sử đặt phòng.<br>- Clone giao diện chuẩn UI/UX của Booking.com. |
+| **3** | **Nguyễn Hữu Tú** | Business Analyst (BA) | - Phân tích nghiệp vụ, phân tách tác nhân và viết tài liệu đặc tả yêu cầu (SRS).<br>- Mô hình hóa hệ thống (Use Case, Activity, Sequence) và đặc tả quy tắc nghiệp vụ (Business Rules).<br>- Xây dựng kịch bản kiểm thử (Test Cases) và nghiệm thu nghiệp vụ (UAT). |
 | **4** | **Nguyễn Quốc Dũng** | Fullstack Developer (Admin Panel) | - Xây dựng trang Dashboard quản trị cho Admin.<br>- Quản lý doanh thu, vẽ biểu đồ thống kê.<br>- Giao diện Quản lý User và duyệt Đơn đặt phòng. |
 | **5** | **Nguyễn Đăng Huân** | Backend & Integration | - Quản lý Dịch vụ đi kèm (Hotel Services).<br>- Xử lý chức năng Đánh giá (Review/Rating).<br>- (Tùy chọn) Tích hợp gửi Email tự động khi đặt phòng. |
 
